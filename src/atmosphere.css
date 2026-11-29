@@ -1,0 +1,276 @@
+/* Photography is decorative: records, controls and text remain on their own surface. */
+:root {
+  --photo-focus: url('/images/S__16040080_0.jpg');
+  --photo-day: url('/images/SaveClip.App_900368522_18456016294133513_2701852904009718790_n.jpg');
+  --photo-goals: url('/images/SaveClip.App_902094695_18456871273133513_6198578434822550752_n.jpg');
+  --photo-library: url('/images/SaveClip.App_902094699_18456644107133513_4155362646123200509_n.jpg');
+  --photo-food: url('/images/moods/steak.jpg');
+  --photo-exercise: url('/images/moods/pushups.jpg');
+  --inner-edge: #ffffffd9;
+  --inner-shade: #424d6620;
+  --card-depth:
+    inset 0 0 0 1px var(--inner-edge), inset 0 2px 3px #ffffff40,
+    inset 0 -7px 16px -12px var(--inner-shade), 0 12px 32px -26px #273a5159;
+}
+:root[data-theme='gold'] {
+  --inner-edge: #ffffff24;
+  --inner-shade: #000000a0;
+  --card-depth:
+    inset 0 0 0 1px var(--inner-edge), inset 0 2px 3px #ffffff0a,
+    inset 0 -9px 18px -12px var(--inner-shade), 0 12px 32px -26px #000000a0;
+}
+
+/* Equal visual balance regardless of the width of the tools on the right. */
+.app-header {
+  position: relative;
+}
+.header-actions {
+  margin-left: auto;
+}
+@media (min-width: 1251px) {
+  .fullpage-nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+  }
+}
+
+.app-shell[data-page='overview'],
+.app-shell[data-page='today'],
+.app-shell[data-page='tasks'] {
+  --page-photo: var(--photo-focus);
+}
+.app-shell[data-page='calendar'] {
+  --page-photo: var(--photo-day);
+}
+.app-shell[data-page='goals'] {
+  --page-photo: var(--photo-goals);
+}
+.app-shell[data-page='library'] {
+  --page-photo: var(--photo-library);
+}
+.app-shell[data-page='food'] {
+  --page-photo: none;
+}
+.app-shell[data-page='exercise'] {
+  --page-photo: var(--photo-exercise);
+}
+.ambient-photo {
+  position: absolute;
+  inset: 0;
+  background-image: var(--page-photo);
+  background-size: cover;
+  background-position: center 40%;
+  opacity: 0.065;
+  mask-image: linear-gradient(110deg, transparent 20%, #000 100%);
+}
+:root[data-theme='gold'] .ambient-photo {
+  opacity: 0.085;
+}
+
+:is(
+  .insight-tile,
+  .personal-scene,
+  .studio-bottom,
+  .studio-goal-cards > button,
+  .focus-session,
+  .daily-rail-note,
+  .goal-spotlight,
+  .goal-planning,
+  .calendar-rail,
+  .fixed-calendar,
+  .library-index,
+  .note-card,
+  .journal-section,
+  .orbit-meal
+) {
+  box-shadow: var(--card-depth);
+}
+.station-panel {
+  box-shadow: var(--card-depth);
+}
+/* These panels are layout containers rather than visible card surfaces. */
+.goal-gallery-content > .station-panel,
+.library-canvas > .station-panel {
+  box-shadow: none;
+}
+/* Light insight tiles retain their own light edge in the Gold theme. */
+.insight-tile {
+  --inner-edge: #ffffffa6;
+  --inner-shade: #293a542e;
+  box-shadow:
+    inset 0 0 0 1px var(--inner-edge),
+    inset 0 2px 3px #ffffff35,
+    inset 0 -8px 18px -12px var(--inner-shade),
+    0 12px 32px -26px #273a5159;
+}
+:root[data-theme='gold'] .insight-light,
+:is(.studio-bottom, .goal-planning, .pushup-day),
+.food-journal .journal-history-anchor .journal-section {
+  --inner-edge: #ffffff26;
+  --inner-shade: #000000a0;
+  box-shadow:
+    inset 0 0 0 1px var(--inner-edge),
+    inset 0 2px 3px #ffffff08,
+    inset 0 -9px 18px -12px var(--inner-shade),
+    0 12px 32px -26px #00000080;
+}
+
+/* A masked photograph sits behind content, never over text or click targets. */
+:is(.insight-tile, .focus-session, .goal-spotlight, .calendar-rail, .library-index, .pushup-day) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(
+  .insight-tile,
+  .focus-session,
+  .goal-spotlight,
+  .calendar-rail,
+  .library-index,
+  .pushup-day
+)::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--mood-photo);
+  background-size: cover;
+  background-position: var(--mood-position, center 40%);
+  opacity: var(--mood-opacity, 0.18);
+  mask-image: linear-gradient(100deg, transparent 15%, #000 100%);
+}
+.insight-peach {
+  --mood-photo: none;
+}
+.insight-mint {
+  --mood-photo: none;
+}
+.insight-tile::before {
+  opacity: 0.5;
+  transform: scale(1.01);
+  transition:
+    opacity 180ms ease,
+    transform 200ms var(--ease-out);
+}
+.insight-tile:nth-child(3) {
+  --mood-photo: var(--photo-day);
+  --mood-position: center 46%;
+}
+.insight-rose {
+  --mood-photo: var(--photo-food);
+  --mood-position: center 60%;
+}
+.insight-lilac {
+  --mood-photo: var(--photo-exercise);
+  --mood-position: center 55%;
+}
+.insight-tile:nth-child(6) {
+  --mood-photo: var(--photo-library);
+  --mood-position: center 26%;
+}
+.focus-session {
+  --mood-photo: var(--photo-focus);
+  --mood-opacity: 0.11;
+}
+.goal-spotlight {
+  --mood-photo: var(--photo-goals);
+  --mood-opacity: 0.2;
+}
+.calendar-rail {
+  --mood-photo: var(--photo-day);
+  --mood-opacity: 0.1;
+}
+.library-index {
+  --mood-photo: var(--photo-library);
+  --mood-opacity: 0.19;
+}
+.exercise-journal .pushup-day {
+  --mood-photo: var(--photo-exercise);
+  --mood-opacity: 0.34;
+  --mood-position: 70% center;
+}
+
+/* The surface stays still; only its decorative photograph responds. */
+@media (hover: hover) and (pointer: fine) {
+  .insight-tile:hover,
+  .library-canvas .note-card:hover {
+    transform: none;
+  }
+  .insight-tile:hover::before {
+    opacity: 0.68;
+    transform: translate3d(0, 2px, 0) scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insight-tile::before,
+  .insight-tile:hover::before {
+    transform: none;
+    transition: none;
+  }
+}
+:root[data-motion='off'] .insight-tile::before,
+:root[data-motion='off'] .insight-tile:hover::before {
+  transform: none;
+  transition: none;
+}
+
+/* Dark quadrants own a complete palette, including empty states and controls. */
+:root[data-theme='gold'] .station-tasks .station-matrix .station-panel {
+  --ink: #f7f7f5;
+  --muted: #c6cdc9;
+  --line: #ffffff21;
+  --surface: #ffffff12;
+  color: var(--ink);
+}
+:root[data-theme='gold'] .station-tasks .matrix-urgent {
+  background: linear-gradient(135deg, #3b2a29, #302528);
+  --accent: #f2bea7;
+}
+:root[data-theme='gold'] .station-tasks .matrix-important {
+  background: linear-gradient(135deg, #23392f, #26332d);
+  --accent: #b4d7bc;
+}
+:root[data-theme='gold'] .station-tasks .matrix-delegate {
+  background: linear-gradient(135deg, #293345, #262d3a);
+  --accent: #becff0;
+}
+:root[data-theme='gold'] .station-tasks .matrix-quiet {
+  background: linear-gradient(135deg, #372e40, #302933);
+  --accent: #d8c1e5;
+}
+:root[data-theme='gold']
+  .station-tasks
+  .station-matrix
+  :is(.station-panel-heading h2, .task-title, .empty-state h3) {
+  color: var(--ink);
+}
+:root[data-theme='gold']
+  .station-tasks
+  .station-matrix
+  :is(.task-meta, .empty-state p, .paged-footer, .station-panel-heading > span) {
+  color: var(--muted);
+}
+:root[data-theme='gold'] .station-tasks .station-matrix :is(.goal-tag, .due-text) {
+  color: var(--accent);
+}
+:root[data-theme='gold'] .station-tasks .station-matrix .check-visual {
+  background: #ffffff0a;
+  border-color: #bdc9c2;
+}
+:root[data-theme='gold'] .station-tasks .station-matrix .button-secondary {
+  background: #ffffff12;
+  border: 1px solid #ffffff30;
+  color: #f7f7f5;
+}
+:root[data-theme='gold'] .station-tasks .station-matrix .button-secondary:hover {
+  background: #ffffff22;
+}
+@media (max-width: 600px) {
+  .ambient-photo {
+    opacity: 0.045;
+  }
+}

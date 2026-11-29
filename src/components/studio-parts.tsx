@@ -1,0 +1,529 @@
+import { useEffect, useState } from 'react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  CircleCheck,
+  Dumbbell,
+  Flag,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Utensils,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { Goal, LifeData, Page } from '../lib/model'
+import type { EditorTarget } from './editors'
+import { agendaEntries } from '../lib/model'
+import { addDays, dateKey, formatDate, timeLabel, weekStart } from '../lib/dates'
+import { Button } from './ui'
+
+function TinyBars({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values)
+  return (
+    <span className="insight-bars" aria-hidden="true">
+      {values.map((value, i) => (
+        <i key={i} style={{ height: `${(value / max) * 100}%` }} />
+      ))}
+    </span>
+  )
+}
+function InsightTile({
+  icon: Icon,
+  title,
+  value,
+  unit,
+  detail,
+  tone,
+  onClick,
+  children,
+}: {
+  icon: LucideIcon
+  title: string
+  value: string | number
+  unit?: string
+  detail: string
+  tone: string
+  onClick: () => void
+  children?: ReactNode
+}) {
+  return (
+    <button type="button" className={`insight-tile insight-${tone}`} onClick={onClick}>
+      <span className="insight-tile-tools">
+        <span>
+          <Icon size={18} />
+        </span>
+        <ArrowUpRight size={15} />
+      </span>
+      <span className="insight-tile-title">{title}</span>
+      <small>{detail}</small>
+      <span className="insight-tile-reading">
+        <strong>
+          {value}
+          <em>{unit}</em>
+        </strong>
+        {children}
+      </span>
+    </button>
+  )
+}
+
+export function OverviewStudio({
+  data,
+  today,
+  onNavigate,
+  onEdit,
+  onDemo,
+  children,
+}: {
+  data: LifeData
+  today: string
+  onNavigate: (page: Page) => void
+  onEdit: (target: EditorTarget) => void
+  onDemo: () => void
+  children: ReactNode
+}) {
+  const entries = agendaEntries(data),
+    agenda = entries.filter((item) => item.date === today)
+  const tasks = data.tasks.filter((item) => !item.done),
+    goals = data.goals.filter((goal) => goal.current < goal.target)
+  const meals = data.meals.filter((item) => item.date === today)
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
+  const workouts = data.workouts.filter(
+    (item) => item.date >= weekStart(today) && item.date < addDays(weekStart(today), 7),
+  )
+  const next = agenda.find(
+    (item) => !item.done && item.start >= new Date().getHours() * 60 + new Date().getMinutes(),
+  )
+  const percent = data.goals.length
+    ? Math.round(
+        (data.goals.reduce((sum, goal) => sum + Math.min(1, goal.current / goal.target), 0) /
+          data.goals.length) *
+          100,
+      )
+    : 0
+  const empty =
+    !data.tasks.length &&
+    !data.events.length &&
+    !data.goals.length &&
+    !data.notes.length &&
+    !data.meals.length &&
+    !data.workouts.length
+  const completedOn = (day: string) =>
+    data.tasks.filter(
+      (item) => item.done && item.completedAt && dateKey(new Date(item.completedAt)) === day,
+    ).length
+  const completed = completedOn(today)
+  return (
+    <div className="overview-studio">
+      <div className="studio-top">
+        <section className="personal-scene">
+          <div className="personal-scene-copy">
+            <span className="personal-day">
+              {formatDate(today, { weekday: 'long', day: 'numeric', month: 'short' })}
+            </span>
+            <h2>
+              Supavit
+              <br />
+              Mungmalee<span>พื้นที่สำหรับชีวิตของคุณ</span>
+            </h2>
+          </div>
+          <div className="studio-portrait" role="img" aria-label="Supavit Mungmalee" />
+          <div className="personal-scene-bottom">
+            <span>{completed} งานเสร็จแล้ววันนี้</span>
+            <Button onClick={() => onEdit({ kind: 'task' })}>
+              <Plus size={15} />
+              {empty ? 'จดเรื่องแรก' : 'จดสิ่งที่นึกได้'}
+            </Button>
+            {empty && (
+              <button className="text-button" onClick={onDemo}>
+                ลองข้อมูลตัวอย่าง
+              </button>
+            )}
+          </div>
+        </section>
+        <div className="insight-cluster">
+          <InsightTile
+            icon={CircleCheck}
+            title="งานที่รอคุณ"
+            value={tasks.length}
+            unit="งาน"
+            detail={`${completed} งานเสร็จแล้ววันนี้`}
+            tone="peach"
+            onClick={() => onNavigate('tasks')}
+          >
+            <TinyBars values={week.map(completedOn)} />
+          </InsightTile>
+          <InsightTile
+            icon={Flag}
+            title="ภาพรวมเป้าหมาย"
+            value={percent}
+            unit="%"
+            detail={`${data.goals.length} เป้าหมาย · ความคืบหน้าเฉลี่ย`}
+            tone="mint"
+            onClick={() => onNavigate('goals')}
+          >
+            <span className="insight-goal-dots" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => (
+                <i key={i} className={i < Math.round(percent / 10) ? 'filled' : ''} />
+              ))}
+            </span>
+          </InsightTile>
+          <InsightTile
+            icon={CalendarDays}
+            title="นัดถัดไปวันนี้"
+            value={next ? timeLabel(next.start) : '—'}
+            detail={next?.title || 'ยังไม่มีนัดถัดไปวันนี้'}
+            tone="light"
+            onClick={() =>
+              next ? onEdit({ kind: next.source, id: next.id }) : onNavigate('calendar')
+            }
+          >
+            <span className="insight-small-note">{agenda.length} กำหนดการ</span>
+          </InsightTile>
+          <InsightTile
+            icon={Utensils}
+            title="มื้ออาหารวันนี้"
+            value={meals.length}
+            unit="รายการ"
+            detail={`${new Set(meals.map((meal) => meal.mealType)).size} มื้อที่บันทึกไว้`}
+            tone="rose"
+            onClick={() => onNavigate('food')}
+          >
+            <TinyBars
+              values={week.map((day) => data.meals.filter((item) => item.date === day).length)}
+            />
+          </InsightTile>
+          <InsightTile
+            icon={Dumbbell}
+            title="ได้ขยับสัปดาห์นี้"
+            value={new Set(workouts.map((item) => item.date)).size}
+            unit="วัน"
+            detail={`${workouts.length} กิจกรรมที่คุณจดไว้`}
+            tone="lilac"
+            onClick={() => onNavigate('exercise')}
+          >
+            <TinyBars
+              values={week.map((day) => data.workouts.filter((item) => item.date === day).length)}
+            />
+          </InsightTile>
+          <InsightTile
+            icon={BookOpen}
+            title="พื้นที่ความคิด"
+            value={data.notes.length}
+            unit="บันทึก"
+            detail={`${data.notes.filter((item) => item.kind === 'interest').length} เรื่องที่สนใจ · ${data.notes.filter((item) => item.kind === 'someday').length} สิ่งที่อยากทำ`}
+            tone="light"
+            onClick={() => onNavigate('library')}
+          >
+            <span className="insight-book-lines" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </InsightTile>
+        </div>
+      </div>
+      <div className="studio-bottom">
+        <section className="studio-focus">
+          <div className="studio-section-title">
+            <h2>โฟกัสของวันนี้</h2>
+            <button onClick={() => onNavigate('today')} aria-label="เปิดหน้าวันนี้">
+              <ArrowUpRight size={17} />
+            </button>
+          </div>
+          {children}
+        </section>
+        <section className="studio-goal-path">
+          <div className="studio-section-title">
+            <h2>เดินหน้าไปทีละนิด</h2>
+            <button onClick={() => onNavigate('goals')} aria-label="เปิดเป้าหมายทั้งหมด">
+              <ArrowUpRight size={17} />
+            </button>
+          </div>
+          <div className="studio-goal-cards">
+            {goals.slice(0, 2).map((goal) => (
+              <button key={goal.id} onClick={() => onEdit({ kind: 'goal', id: goal.id })}>
+                <Flag size={17} />
+                <strong>{goal.title}</strong>
+                <span>
+                  {goal.current}/{goal.target} {goal.unit}
+                </span>
+                <i>
+                  <b style={{ width: `${Math.min(100, (goal.current / goal.target) * 100)}%` }} />
+                </i>
+              </button>
+            ))}
+            {!goals.length && (
+              <button onClick={() => onEdit({ kind: 'goal' })}>
+                <Plus size={20} />
+                <strong>ให้เป้าหมายมีที่อยู่</strong>
+                <span>เริ่มสิ่งที่อยากไปให้ถึง</span>
+              </button>
+            )}
+          </div>
+        </section>
+        <section className="studio-agenda">
+          <div className="studio-section-title">
+            <h2>จังหวะของวัน</h2>
+            <button onClick={() => onNavigate('calendar')} aria-label="เปิดปฏิทิน">
+              <ArrowUpRight size={17} />
+            </button>
+          </div>
+          {agenda.slice(0, 2).map((item) => (
+            <button
+              key={item.source + item.id}
+              onClick={() => onEdit({ kind: item.source, id: item.id })}
+            >
+              <time>{timeLabel(item.start)}</time>
+              <span>
+                {item.title}
+                <small>
+                  {timeLabel(item.start)}–{timeLabel(item.end)}
+                </small>
+              </span>
+            </button>
+          ))}
+          {!agenda.length && (
+            <button onClick={() => onEdit({ kind: 'event', date: today })}>
+              <Plus size={18} />
+              <span>
+                มีพื้นที่ว่างให้วันนี้<small>เพิ่มนัดหมายหรือกันเวลาของคุณ</small>
+              </span>
+            </button>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+type TimerState = { duration: number; remaining: number; endsAt: number | null }
+const timerKey = 'life-os:focus-session:v1'
+function readTimer(): TimerState {
+  try {
+    const value = JSON.parse(localStorage.getItem(timerKey) || 'null')
+    if (
+      value &&
+      [15, 25, 45].includes(value.duration) &&
+      Number.isFinite(value.remaining) &&
+      value.remaining >= 0 &&
+      value.remaining <= value.duration * 60 &&
+      (value.endsAt === null || Number.isFinite(value.endsAt))
+    ) {
+      return value.endsAt !== null && value.endsAt <= Date.now()
+        ? { ...value, remaining: 0, endsAt: null }
+        : value
+    }
+  } catch {
+    /* A damaged timer should not prevent opening the workspace. */
+  }
+  return { duration: 25, remaining: 1500, endsAt: null }
+}
+export function FocusSession() {
+  const [timer, setTimer] = useState(readTimer),
+    [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    try {
+      localStorage.setItem(timerKey, JSON.stringify(timer))
+    } catch {
+      /* The timer still works for this visit. */
+    }
+  }, [timer])
+  useEffect(() => {
+    if (!timer.endsAt) return
+    const tick = () => {
+      const time = Date.now()
+      setNow(time)
+      if (time >= timer.endsAt!)
+        setTimer((previous) => ({ ...previous, endsAt: null, remaining: 0 }))
+    }
+    tick()
+    const interval = setInterval(tick, 1000)
+    return () => clearInterval(interval)
+  }, [timer.endsAt])
+  const remaining = timer.endsAt
+    ? Math.max(0, Math.ceil((timer.endsAt - now) / 1000))
+    : timer.remaining
+  const running = timer.endsAt !== null && remaining > 0
+  const label = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`
+  return (
+    <section className="focus-session">
+      <div className="focus-session-heading">
+        <span>
+          <CircleCheck size={18} />
+          ช่วงเวลาของคุณ
+        </span>
+        <span>{timer.duration} นาที</span>
+      </div>
+      <div className="focus-dial">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="84" />
+          <circle
+            cx="100"
+            cy="100"
+            r="84"
+            className="focus-dial-value"
+            strokeDasharray={528}
+            strokeDashoffset={528 * (1 - remaining / (timer.duration * 60))}
+          />
+        </svg>
+        <div>
+          <span role="timer" aria-live="off">
+            {label}
+          </span>
+          <small role="status">
+            {running ? 'กำลังโฟกัส' : remaining === 0 ? 'ครบช่วงโฟกัสแล้ว' : 'ให้เวลากับสิ่งสำคัญ'}
+          </small>
+        </div>
+      </div>
+      <div className="focus-presets" role="group" aria-label="ระยะเวลาโฟกัส">
+        {[15, 25, 45].map((duration) => (
+          <button
+            key={duration}
+            type="button"
+            disabled={running}
+            aria-pressed={timer.duration === duration}
+            onClick={() => setTimer({ duration, remaining: duration * 60, endsAt: null })}
+          >
+            {duration} นาที
+          </button>
+        ))}
+      </div>
+      <div className="focus-actions">
+        <Button
+          variant="primary"
+          onClick={() => {
+            setNow(Date.now())
+            setTimer(
+              running
+                ? { ...timer, endsAt: null, remaining }
+                : { ...timer, endsAt: Date.now() + (remaining || timer.duration * 60) * 1000 },
+            )
+          }}
+        >
+          {running ? <Pause size={17} /> : <Play size={17} />} {running ? 'พักการโฟกัส' : 'เริ่มโฟกัส'}
+        </Button>
+        <button
+          type="button"
+          aria-label="เริ่มเวลาใหม่"
+          onClick={() => setTimer({ ...timer, remaining: timer.duration * 60, endsAt: null })}
+        >
+          <RotateCcw size={17} />
+        </button>
+      </div>
+      <p>จับเวลาต่อได้แม้เปลี่ยนหน้าใน Life OS</p>
+    </section>
+  )
+}
+
+export function GoalSpotlight({
+  goal,
+  onEdit,
+}: {
+  goal?: Goal
+  onEdit: (target: EditorTarget) => void
+}) {
+  const percent = goal ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0
+  return (
+    <section className="goal-spotlight">
+      <span className="goal-spotlight-icon">
+        <Flag size={23} />
+      </span>
+      <h2>{goal?.title || 'สิ่งดี ๆ เริ่มจากเป้าหมายหนึ่งอย่าง'}</h2>
+      <div className="goal-orbit">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="82" />
+          <circle
+            cx="100"
+            cy="100"
+            r="82"
+            className="goal-orbit-value"
+            strokeDasharray={515.2}
+            strokeDashoffset={515.2 * (1 - percent / 100)}
+          />
+        </svg>
+        <div>
+          <strong>
+            {percent}
+            <small>%</small>
+          </strong>
+          <span>ความคืบหน้า</span>
+        </div>
+      </div>
+      <p>{goal ? `${goal.current} / ${goal.target} ${goal.unit}` : 'ให้เวลากับสิ่งที่สำคัญกับคุณ'}</p>
+      {goal?.deadline && (
+        <small>
+          ตั้งใจไว้ {formatDate(goal.deadline, { day: 'numeric', month: 'long', year: 'numeric' })}
+        </small>
+      )}
+      <Button onClick={() => onEdit({ kind: 'goal', id: goal?.id })}>
+        {goal ? 'ดูรายละเอียดเป้าหมาย' : 'เริ่มเป้าหมายของคุณ'}
+        <ArrowUpRight size={15} />
+      </Button>
+    </section>
+  )
+}
+
+export function GoalPlanning({
+  data,
+  today,
+  onEdit,
+}: {
+  data: LifeData
+  today: string
+  onEdit: (target: EditorTarget) => void
+}) {
+  const entries = agendaEntries(data).filter(
+    (item) => item.date >= weekStart(today) && item.date < addDays(weekStart(today), 7),
+  )
+  const goals = data.goals.filter((goal) => goal.current < goal.target).slice(0, 2)
+  return (
+    <section className="goal-planning">
+      <div>
+        <h2>ให้เวลากับสิ่งที่อยากเป็น</h2>
+        <p>เวลาที่กันไว้ในปฏิทินสัปดาห์นี้</p>
+      </div>
+      <div className="goal-planning-rows">
+        {goals.map((goal) => {
+          const allocated = entries
+            .filter((item) => item.goalId === goal.id)
+            .reduce((sum, item) => sum + item.end - item.start, 0)
+          return (
+            <button
+              type="button"
+              key={goal.id}
+              onClick={() => onEdit({ kind: 'task', goalId: goal.id, date: today })}
+            >
+              <span>
+                <strong>{goal.title}</strong>
+                <small>
+                  {allocated}{' '}
+                  {goal.weeklyMinutes
+                    ? `/ ${goal.weeklyMinutes} นาทีที่ตั้งใจไว้`
+                    : 'นาที · ยังไม่ตั้งเวลาอ้างอิง'}
+                </small>
+              </span>
+              <i>
+                <b
+                  style={{
+                    width: `${goal.weeklyMinutes ? Math.min(100, (allocated / goal.weeklyMinutes) * 100) : 0}%`,
+                  }}
+                />
+              </i>
+              <ArrowUpRight size={15} />
+            </button>
+          )
+        })}
+        {!goals.length && (
+          <Button onClick={() => onEdit({ kind: 'goal' })}>
+            <Plus size={16} />
+            ตั้งเป้าหมายแล้วเริ่มกันเวลา
+          </Button>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fcfbf8" />
+    <meta name="description" content="Life OS พื้นที่ส่วนตัวสำหรับงาน นัดหมาย เป้าหมาย และความคิดของคุณ" />
+    <title>Life OS · พื้นที่ของคุณ</title>
+    <script>
+      try {
+        const prefs = JSON.parse(localStorage.getItem('life-os:data:v1') || '{}').preferences
+        if (prefs?.theme === 'gold') document.documentElement.dataset.theme = 'gold'
+        if (prefs?.motion === false) document.documentElement.dataset.motion = 'off'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

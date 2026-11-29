@@ -1,0 +1,20 @@
+# Life OS
+
+Personal local-first web application for Supavit Mungmalee. Primary language Thai. Built in React/TypeScript/Vite. Data is stored in this browser: structured records in localStorage and meal photographs in IndexedDB. Backups include photographs. There is no account, backend, calendar sync, or medical analysis.
+
+## Confirmed user needs
+
+- One place for appointments, tasks, goals, notes, interests, food, and exercise.
+- Used as a screen left open, with a wide desktop composition and usable mobile views.
+- Overview, Today, tasks/Eisenhower, goals, calendar, and library use a bounded viewport with pagination/subviews. Food, exercise, settings, and long reading/editing surfaces may scroll internally.
+- Time is always 24-hour HH:mm, from 00:00 to 23:59. Meal and exercise times are optional; unknown values are not inferred.
+- Exercise is manually written, with optional repetitions for each set and duration. Supavit's stated pushup pattern is 30 per set and no more than 120 per day. This is a personal reference, not a medical recommendation or enforced cap.
+- Food accepts photos and optional user-entered calories. Date/calendar history, frequent dishes, and charts use actual records.
+- Personal portrait supplied by the user. Small avatar should show the full head and neck.
+- Top menu can open and close; settings is a scrolling list.
+
+## Current redesign brief
+
+The user requested a full-page interface, with no outer rounded dashboard frame or margin. Individual components remain rounded. Add a colorful supplementary theme inspired by their supplied Serene dashboard reference: soft mint, peach, lilac, pale surfaces, dark contrasting sections, and subtle ambient motion. Remove the space/star theme. Give each of the eight pages a distinct composition while preserving record operations, backups, and familiar navigation.
+
+Existing ivory and black/gold preferences remain supported. Aurora is an additional selectable theme. A theme deep link deliberately applies the selected theme; it does not reset records.

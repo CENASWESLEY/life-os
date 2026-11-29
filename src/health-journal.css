@@ -1,0 +1,1143 @@
+.health-journal {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+  --meal-breakfast: #a47734;
+  --meal-lunch: #657653;
+  --meal-dinner: #7b6c91;
+  --meal-snack: #a46450;
+}
+:root[data-theme='gold'] .health-journal {
+  --meal-breakfast: #dec084;
+  --meal-lunch: #a9bb8e;
+  --meal-dinner: #b6a3cf;
+  --meal-snack: #dca38e;
+}
+.journal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-shrink: 0;
+}
+.journal-toolbar > .view-tabs {
+  flex: 1;
+}
+.journal-date-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.journal-date-control button {
+  min-height: 36px;
+  min-width: 32px;
+  display: grid;
+  place-items: center;
+  padding: 4px 7px;
+  font-size: 0.8125rem;
+  border-radius: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.journal-date-control button:last-child {
+  min-width: 44px;
+}
+.journal-date-control label {
+  min-width: 0;
+}
+.journal-date-control input {
+  font-size: 0.8125rem;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  padding: 4px 8px;
+  width: 143px;
+}
+.health-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+  padding: 0 10px 28px 1px;
+}
+.health-scroll:focus-visible {
+  outline-offset: -2px;
+}
+.journal-period-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+.journal-period-title h2 {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.journal-period-title > span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.journal-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+.journal-metrics > div {
+  border-right: 1px solid var(--line);
+  padding: 0 22px;
+}
+.journal-metrics > div:first-child {
+  padding-left: 0;
+}
+.journal-metrics > div:last-child {
+  border: 0;
+}
+.journal-metrics > div > span {
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: block;
+}
+.journal-metrics strong {
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.journal-metrics small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.journal-data-note {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0 0 20px;
+}
+.journal-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 18px;
+  align-items: start;
+}
+.journal-primary,
+.journal-insights {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.journal-section {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  background: var(--paper);
+  min-width: 0;
+}
+.journal-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.journal-section-heading h2 {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.journal-section-heading p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.journal-section-heading > .button {
+  font-size: 0.75rem;
+  min-height: 34px;
+  padding: 6px 9px;
+  flex-shrink: 0;
+}
+.meal-orbit {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(220px, 1.5fr) minmax(120px, 1fr);
+  grid-template-rows: repeat(2, minmax(135px, 1fr));
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+}
+.meal-clock {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+  text-align: center;
+}
+.meal-clock-face {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+.meal-clock-face > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.clock-outline {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.7;
+}
+.clock-tick {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.major-tick {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.clock-label {
+  fill: var(--muted);
+  font:
+    11px 'DM Sans',
+    sans-serif;
+}
+.meal-clock-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.meal-clock-center > svg {
+  color: var(--accent);
+}
+.meal-clock-center strong {
+  font-size: 3.25rem;
+  font-weight: 400;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.meal-clock-center span,
+.meal-clock > p,
+.meal-clock > small {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.meal-clock > p {
+  margin-top: 8px;
+}
+.meal-clock-point {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.meal-clock-point > span {
+  background: var(--meal-color);
+  border: 2px solid var(--paper);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.meal-tone-breakfast {
+  --meal-color: var(--meal-breakfast);
+}
+.meal-tone-lunch {
+  --meal-color: var(--meal-lunch);
+}
+.meal-tone-dinner {
+  --meal-color: var(--meal-dinner);
+}
+.meal-tone-snack {
+  --meal-color: var(--meal-snack);
+}
+.orbit-meal {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.orbit-breakfast {
+  grid-column: 3;
+  grid-row: 1;
+}
+.orbit-lunch {
+  grid-column: 3;
+  grid-row: 2;
+}
+.orbit-dinner {
+  grid-column: 1;
+  grid-row: 2;
+}
+.orbit-snack {
+  grid-column: 1;
+  grid-row: 1;
+}
+.orbit-meal-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.orbit-meal-heading h3 {
+  font-size: 0.75rem;
+  font-weight: 500;
+  flex: 1;
+}
+.orbit-meal-heading > button {
+  min-width: 28px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--accent);
+}
+.meal-type-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--meal-color);
+  flex-shrink: 0;
+}
+.orbit-meal-content {
+  position: relative;
+  flex: 1;
+  min-height: 98px;
+  width: 100%;
+  padding: 10px 0 16px;
+  text-align: left;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.orbit-meal-content > img {
+  width: 100%;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.orbit-meal-content > strong {
+  font-size: 0.8125rem;
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orbit-meal-content > span {
+  font-size: 0.6875rem;
+}
+.orbit-meal-summary {
+  font-size: 0.6875rem;
+  color: var(--accent);
+}
+.orbit-link {
+  position: absolute;
+  right: 0;
+  bottom: 7px;
+  color: var(--accent);
+}
+.journal-ranking {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.journal-ranking li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.journal-ranking li:first-child {
+  border: 0;
+  padding-top: 0;
+}
+.ranking-order {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  min-width: 10px;
+}
+.journal-ranking li > div {
+  flex: 1;
+  min-width: 0;
+}
+.journal-ranking strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.journal-ranking li > span:last-child {
+  font-size: 0.75rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.ranking-bar {
+  height: 3px;
+  background: var(--line);
+  margin-top: 7px;
+}
+.ranking-bar > span {
+  height: 100%;
+  background: var(--accent);
+  display: block;
+}
+.journal-chart-scale {
+  height: 16px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.journal-bars {
+  display: grid;
+  height: 138px;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-top: 12px;
+}
+.journal-bars > button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+  height: 100%;
+  min-width: 0;
+  padding: 0 2px;
+}
+.journal-bar-track {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  min-height: 0;
+  border-bottom: 2px solid var(--line);
+}
+.journal-bar-track > span {
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  background: color-mix(in srgb, var(--accent) 50%, var(--paper));
+  border-radius: 3px 3px 0 0;
+}
+.journal-bar-track .selected-bar {
+  background: var(--accent);
+}
+.journal-bars small {
+  height: 18px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.dense-bars {
+  gap: 1px;
+}
+.dense-bars > button {
+  padding-inline: 0;
+}
+.journal-chart-caption {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  margin-top: 10px;
+  line-height: 1.8;
+}
+.journal-empty-copy {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.9;
+}
+.meal-mix-track {
+  height: 10px;
+  display: flex;
+  gap: 3px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.meal-mix-track > span {
+  background: var(--meal-color);
+  flex-basis: 0;
+  min-width: 0;
+}
+.meal-mix-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.meal-mix-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+}
+.meal-mix-legend b {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--muted);
+}
+.journal-footnote {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 0 3px;
+}
+.journal-history-anchor {
+  scroll-margin-top: 8px;
+}
+.journal-meal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.journal-meal-filters > button {
+  min-height: 32px;
+  padding: 5px 9px;
+  color: var(--muted);
+  border-radius: 5px;
+  font-size: 0.75rem;
+}
+.journal-meal-filters > button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.journal-record {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  min-width: 0;
+}
+.journal-record:last-child {
+  border: 0;
+}
+.journal-record-time {
+  width: 67px;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.journal-record-time > small {
+  display: block;
+  font-size: 0.6875rem;
+}
+.journal-food-photo {
+  width: 70px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.journal-food-photo.no-photo {
+  display: grid;
+  place-items: center;
+  background: var(--surface, var(--accent-soft));
+  color: var(--accent);
+}
+.journal-activity-icon {
+  width: 40px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.journal-record-copy {
+  flex: 1;
+  min-width: 0;
+}
+.journal-record-copy > strong {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.journal-record-copy > small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.journal-record-copy > p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+.journal-record-value {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.journal-empty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 28px 0 8px;
+}
+.journal-empty > svg {
+  color: var(--accent);
+}
+.journal-empty > div {
+  flex: 1;
+  min-width: 150px;
+}
+.journal-empty h3 {
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+.journal-empty p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.journal-empty .button {
+  font-size: 0.75rem;
+}
+.journal-load-more {
+  width: 100%;
+  margin-top: 12px;
+}
+.health-calendar-days,
+.health-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.health-weekdays {
+  margin-bottom: 8px;
+}
+.health-weekdays > span {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  text-align: center;
+}
+.health-calendar-days > button {
+  min-height: 88px;
+  padding: 9px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.health-calendar-days > button > strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.health-calendar-days > button > span {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.health-calendar-days > button > small {
+  font-size: 0.625rem;
+  color: var(--accent);
+}
+.health-calendar-days .outside {
+  opacity: 0.35;
+}
+.health-calendar-days .is-today > strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.health-calendar-days .is-selected {
+  border-color: var(--accent);
+}
+.heat-1 {
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--paper));
+}
+.heat-2 {
+  background: color-mix(in srgb, var(--accent-soft) 75%, var(--paper));
+}
+.heat-3 {
+  background: var(--accent-soft);
+}
+.calendar-photo-mark {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: var(--accent);
+}
+.health-calendar-legend {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.8;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.health-calendar-legend > span {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.health-calendar-legend > span:last-of-type {
+  margin-right: 5px;
+}
+.health-year-calendar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 15px;
+}
+.health-year-calendar > .health-calendar-legend {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.health-month-title {
+  width: 100%;
+  text-align: left;
+  padding: 0 0 10px;
+  min-height: 44px;
+}
+.health-month-title > strong {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+.health-month-title > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+.compact-health-month .health-calendar-days {
+  gap: 2px;
+}
+.compact-health-month .health-calendar-days > button {
+  min-height: 24px;
+  padding: 2px 0;
+  border: 1px solid transparent;
+}
+.compact-health-month .health-calendar-days > button > strong {
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+.compact-health-month .health-calendar-days .is-selected {
+  border-color: var(--accent);
+}
+.compact-health-month .health-calendar-days .outside {
+  visibility: hidden;
+}
+.pushup-day {
+  background: var(--paper);
+}
+.pushup-body {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.8fr) minmax(0, 1.2fr);
+  gap: 35px;
+  padding: 12px 0 15px;
+}
+.pushup-total > svg {
+  color: var(--accent);
+}
+.pushup-total > strong {
+  display: block;
+  font-size: 4.5rem;
+  font-weight: 400;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.pushup-total > strong > small {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-left: 9px;
+}
+.pushup-total > p {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin: 1px 0 18px;
+}
+.pushup-total > .button {
+  font-size: 0.75rem;
+}
+.pushup-context h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.pushup-context > p {
+  font-size: 0.8125rem;
+}
+.pushup-context > p > strong {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+.pushup-context > p > span {
+  display: block;
+  color: var(--muted);
+}
+.pushup-track {
+  height: 5px;
+  background: var(--line);
+  border-radius: 3px;
+  margin-top: 18px;
+  overflow: hidden;
+}
+.pushup-track > span {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+}
+.pushup-context > small {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  display: block;
+  margin-top: 8px;
+}
+.pushup-set-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 20px;
+}
+.pushup-set-chips > span {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 5px;
+}
+.pushup-set-chips b {
+  display: block;
+  font-size: 1rem;
+  color: var(--ink);
+  font-weight: 400;
+}
+.pushup-set-chips .empty-set {
+  border-style: dashed;
+}
+.consistency-number > strong {
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1.3;
+  display: block;
+}
+.consistency-number > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  display: block;
+  margin: 4px 0 12px;
+}
+.workout-presets > span {
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 7px;
+}
+.workout-presets .button {
+  font-size: 0.75rem;
+  min-height: 36px;
+  padding: 7px 10px;
+}
+.sets-preview {
+  font-size: 0.75rem;
+  color: var(--accent);
+  display: block;
+  margin-top: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .journal-date-control button:hover,
+  .journal-meal-filters > button:hover,
+  .orbit-meal-heading > button:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .journal-record:hover,
+  .orbit-meal-content:hover {
+    color: var(--accent);
+  }
+  .health-calendar-days > button:hover {
+    border-color: var(--accent);
+  }
+  .journal-bars > button:hover .journal-bar-track > span {
+    background: var(--accent);
+  }
+}
+@media (max-width: 1180px) {
+  .journal-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-insights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+  .journal-footnote {
+    grid-column: 1 / -1;
+  }
+  .health-year-calendar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .journal-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .journal-date-control {
+    justify-content: space-between;
+  }
+  .journal-date-control input {
+    width: 100%;
+  }
+  .journal-date-control label {
+    flex: 1;
+  }
+  .journal-toolbar > .view-tabs > div[role='group'] {
+    display: flex;
+  }
+  .journal-toolbar > .view-tabs > .compact-view-picker {
+    display: none;
+  }
+  .journal-toolbar .view-position {
+    display: block;
+  }
+  .journal-insights {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .health-year-calendar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .health-journal {
+    gap: 10px;
+  }
+  .health-scroll {
+    padding-right: 4px;
+    scrollbar-gutter: auto;
+  }
+  .journal-toolbar > .view-tabs > div[role='group'] > button {
+    min-height: 38px;
+    padding-inline: 14px;
+  }
+  .journal-date-control button {
+    min-height: 38px;
+    min-width: 34px;
+  }
+  .journal-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 0;
+  }
+  .journal-metrics > div {
+    padding-inline: 12px;
+  }
+  .journal-metrics > div:nth-child(odd) {
+    padding-left: 0;
+  }
+  .journal-metrics > div:nth-child(even) {
+    border: 0;
+  }
+  .journal-metrics strong {
+    font-size: 1.6rem;
+  }
+  .journal-metrics small {
+    margin-left: 6px;
+  }
+  .journal-period-title {
+    margin-block: 1px 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .journal-period-title h2 {
+    font-size: 0.9375rem;
+  }
+  .journal-period-title > span {
+    display: none;
+  }
+  .journal-section {
+    padding: 14px 12px;
+  }
+  .journal-section-heading {
+    margin-bottom: 14px;
+  }
+  .journal-section-heading > .button {
+    font-size: 0.6875rem;
+    padding-inline: 7px;
+  }
+  .journal-columns,
+  .journal-primary,
+  .journal-insights {
+    gap: 12px;
+  }
+  .journal-insights {
+    display: flex;
+    flex-direction: column;
+  }
+  .journal-insights > * {
+    width: 100%;
+  }
+  .meal-orbit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 14px 20px;
+  }
+  .meal-clock {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: 270px;
+    width: 100%;
+    margin: 0 auto 8px;
+  }
+  .orbit-breakfast {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .orbit-lunch {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .orbit-dinner {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .orbit-snack {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .orbit-meal-heading > button {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .orbit-meal-content {
+    min-height: 82px;
+  }
+  .journal-record {
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding-block: 14px;
+  }
+  .journal-record-time {
+    width: 100%;
+    display: flex;
+    gap: 7px;
+  }
+  .journal-food-photo {
+    width: 54px;
+    height: 54px;
+  }
+  .journal-record-copy > strong {
+    font-size: 0.875rem;
+  }
+  .journal-record-value {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .journal-record-copy > p {
+    font-size: 0.75rem;
+  }
+  .health-calendar-days {
+    gap: 3px;
+  }
+  .health-calendar-days > button {
+    min-height: 74px;
+    padding: 7px 1px;
+    border-radius: 4px;
+  }
+  .health-calendar-days > button > span {
+    font-size: 0.5625rem;
+  }
+  .health-calendar-days > button > small {
+    display: none;
+  }
+  .calendar-photo-mark {
+    width: 9px;
+    height: 9px;
+    top: auto;
+    right: 3px;
+    bottom: 4px;
+  }
+  .health-weekdays > span {
+    font-size: 0.625rem;
+  }
+  .health-year-calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .compact-health-month .health-calendar-days > button {
+    min-height: 24px;
+  }
+  .health-month-title > span {
+    font-size: 0.5625rem;
+  }
+  .pushup-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 0;
+  }
+  .pushup-total > strong {
+    font-size: 4rem;
+  }
+  .pushup-context > p > span {
+    display: inline;
+    margin-left: 5px;
+  }
+}
+@media (max-width: 480px) {
+  .health-year-calendar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compact-health-month .health-calendar-days > button {
+    min-height: 32px;
+  }
+  .health-month-title > span {
+    font-size: 0.6875rem;
+  }
+  .compact-health-month .health-calendar-days > button > strong {
+    font-size: 0.75rem;
+  }
+  .journal-toolbar > .view-tabs > div[role='group'] > button {
+    padding-inline: 11px;
+  }
+}
+@media (max-height: 500px) and (min-width: 801px) {
+  .journal-toolbar {
+    gap: 10px;
+  }
+}

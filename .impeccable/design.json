@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "title": "Design System: Life OS",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "panel-ivory",
+        "value": "0 12px 36px -24px #34302d38",
+        "purpose": "Ivory panels."
+      },
+      {
+        "name": "panel-aurora",
+        "value": "0 14px 42px -28px #22384a48",
+        "purpose": "Aurora panels."
+      },
+      {
+        "name": "panel-gold",
+        "value": "0 14px 42px -28px #000000a0",
+        "purpose": "Gold panels."
+      },
+      {
+        "name": "dialog",
+        "value": "0 28px 90px -30px #151d2f80",
+        "purpose": "Dialogs above a tinted backdrop with 8px blur."
+      },
+      {
+        "name": "inner-card-edge",
+        "value": "inset 0 0 0 1px #ffffffd9, inset 0 2px 3px #ffffff40, inset 0 -7px 16px -12px #424d6620",
+        "purpose": "Light inner lip and soft inner depth; charcoal variants use #ffffff24 and black inner shading. See src/atmosphere.css."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ambient-drift",
+        "value": "38s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate",
+        "purpose": "translate3d(-3%,1%,0) scale(.96) to translate3d(8%,6%,0) scale(1.08); phase offsets -19s/-9s. Pause hidden or motion-off; hide wallpaper-off; disable reduced motion."
+      },
+      {
+        "name": "overview-image-hover",
+        "value": "opacity 180ms ease, transform 200ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Card stays still. Fine-pointer hover changes decorative photo opacity from .5 to .68, shifts 2px and scales from 1.01 to 1.035. Reduced motion and motion-off remove movement."
+      },
+      {
+        "name": "button-state",
+        "value": "background-color 160ms ease, color 160ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Fine-pointer active scale .98; reduced motion removes transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "inline-navigation-max",
+        "value": "1250px"
+      },
+      {
+        "name": "calendar-rail-max",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "800px"
+      },
+      {
+        "name": "phone-max",
+        "value": "600px"
+      }
+    ],
+    "photography": {
+      "purpose": "Locally hosted masked photography. Food page has no decorative images; overview task and goal tiles have no photo.",
+      "personal": "Supavit supplied photographs: focus, agenda, goals, and library. Preserve original files; position in CSS.",
+      "contextual": "Luxury steak appears only in the overview food tile. Exercise uses push-up photography. Credits: public/images/moods/SOURCES.md.",
+      "opacity": {
+        "page": 0.065,
+        "overviewCard": 0.5,
+        "overviewHover": 0.68,
+        "exerciseHero": 0.34
+      },
+      "thoughtPortraitPosition": "center 26%"
+    },
+    "navigation": {
+      "alignment": "Viewport center independently of unequal header groups",
+      "collapseBelow": "1251px"
+    },
+    "goldMatrix": {
+      "urgent": [
+        "#3b2a29",
+        "#302528"
+      ],
+      "important": [
+        "#23392f",
+        "#26332d"
+      ],
+      "delegate": [
+        "#293345",
+        "#262d3a"
+      ],
+      "quiet": [
+        "#372e40",
+        "#302933"
+      ],
+      "ink": "#f7f7f5",
+      "muted": "#c6cdc9"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "description": "Shared pill action; Gold uses its own gold fill and dark text.",
+      "html": "<button class=\"ds-primary\">บันทึก</button>",
+      "css": ".ds-primary{font-family:'DM Sans','Noto Sans Thai',sans-serif;min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:var(--ink,#292824);color:var(--paper,#fcfbf8);font-size:.875rem;line-height:1.5;cursor:pointer;transition:background-color 160ms ease,color 160ms ease}.ds-primary:hover{background:var(--accent,#80603a)}.ds-primary:focus-visible{outline:2px solid var(--accent,#80603a);outline-offset:4px}.ds-primary:disabled{opacity:.55;cursor:not-allowed}:host-context([data-theme='gold']) .ds-primary{background:var(--accent,#d9b879);color:#19221b}:host-context([data-theme='gold']) .ds-primary:hover{background:#e7cb96}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}"
+    },
+    {
+      "name": "Library search",
+      "kind": "input",
+      "description": "Borderless search pill on the library canvas.",
+      "html": "<input class=\"ds-search\" aria-label=\"ค้นหาในคลัง\" placeholder=\"ค้นหาในคลัง\" />",
+      "css": ".ds-search{font-family:'DM Sans','Noto Sans Thai',sans-serif;width:240px;height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--card-ground,#fcfbf8);color:var(--ink,#292824);font-size:1rem}.ds-search:focus-visible{outline:2px solid var(--accent,#80603a);outline-offset:4px}"
+    },
+    {
+      "name": "Working panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Rounded working surface with an inset highlight, inner shading, and a separated heading.",
+      "html": "<section class=\"ds-panel\"><h2>งานที่รอคุณ</h2><p>สิ่งสำคัญของวันนี้</p></section>",
+      "css": ".ds-panel{font-family:'DM Sans','Noto Sans Thai',sans-serif;width:260px;padding:0 18px 18px;background:var(--card-ground,#fcfbf8);color:var(--ink,#292824);border-radius:22px;box-shadow:var(--card-depth,inset 0 0 0 1px #ffffffd9,inset 0 -7px 16px -12px #424d6620,0 12px 36px -24px #34302d38)}.ds-panel h2{display:flex;align-items:center;height:45px;margin:0;border-bottom:1px solid color-mix(in srgb,var(--line,#e3dfd5) 65%,transparent);font-size:.8125rem;font-weight:500}.ds-panel p{font-size:.875rem;margin:12px 0 0}"
+    }
+  ],
+  "narrative": {
+    "overview": "Personal studio for Thai daily planning. Ivory, Gold, and Aurora share rounded inner components on a full-viewport page. The supplied Supavit portrait is the identity asset.",
+    "dos": [
+      "Do preserve all three themes, distinct route compositions, supplied portrait, optional ambient motion, and reduced-motion behavior."
+    ],
+    "donts": [
+      "Don't restore an outer dashboard frame, space imagery, or stars; don't normalize the large inner radii or pastel gradients into another style."
+    ]
+  }
+}
