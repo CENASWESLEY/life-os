@@ -17,6 +17,8 @@ import { downloadFile } from '../lib/storage'
 import { makeBackup, readBackup, restorePhotos } from '../lib/photos'
 import type { Backup } from '../lib/photos'
 import { Button, EmptyState, Modal, TaskRow } from './ui'
+import { CloudSettings } from './cloud-settings'
+import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 
 export function SearchDialog({
   data,
@@ -111,6 +113,7 @@ export function SearchDialog({
 }
 
 export function SettingsDialog({
+  cloud,
   data,
   storageError,
   recovery,
@@ -120,10 +123,11 @@ export function SettingsDialog({
   onNotify,
   onPreferences,
 }: {
+  cloud: CloudSync
   data: LifeData
   storageError: string
   recovery: string | null
-  onReplace: (data: LifeData) => void
+  onReplace: (data: LifeData) => boolean | void
   onReset: () => void
   onClose: () => void
   onNotify: (message: string) => void
@@ -160,6 +164,7 @@ export function SettingsDialog({
   return (
     <Modal title="พื้นที่และข้อมูลของคุณ" onClose={onClose}>
       <div className="settings-list" role="region" aria-label="รายการตั้งค่า" tabIndex={0}>
+        <CloudSettings cloud={cloud} />
         <section data-page-label="หน้าตา" className="settings-section">
           <h3>Supavit Mungmalee</h3>
           <p>ธีมและบรรยากาศของพื้นที่ส่วนตัว</p>
@@ -205,10 +210,11 @@ export function SettingsDialog({
           </label>
         </section>
         <section data-page-label="ข้อมูล" className="settings-section">
-          <h3>บันทึกในเบราว์เซอร์นี้</h3>
+          <h3>{cloud.active ? 'ข้อมูลในบัญชี Cloud' : 'บันทึกในเบราว์เซอร์นี้'}</h3>
           <p>
-            ข้อมูลอยู่บนอุปกรณ์และเบราว์เซอร์ที่กำลังใช้งาน ยังไม่มีบัญชีหรือการซิงก์ข้ามอุปกรณ์ ควรส่งออกสำเนาเป็นระยะ
-            และก่อนล้างข้อมูลเบราว์เซอร์
+            {cloud.active
+              ? 'รายการจะซิงก์กับบัญชี Cloud เมื่อเชื่อมต่อได้ คุณยังส่งออกสำเนา JSON ได้เสมอ'
+              : 'ข้อมูลอยู่บนอุปกรณ์และเบราว์เซอร์ที่กำลังใช้งาน ควรส่งออกสำเนาเป็นระยะและก่อนล้างข้อมูลเบราว์เซอร์'}
           </p>
           <div className="data-counts">
             <span>{data.tasks.length} งาน</span>
@@ -242,7 +248,9 @@ export function SettingsDialog({
           <h3>สำรองข้อมูล</h3>
           <p>
             ไฟล์ JSON รวมงาน นัดหมาย เป้าหมาย บันทึก การออกกำลังกาย อาหาร และรูปที่แนบไว้
-            รูปอาหารเก็บในอุปกรณ์นี้ด้วย IndexedDB
+            {cloud.active
+              ? 'ระบบจะดาวน์โหลดรูปจาก Cloud เพื่อรวมในไฟล์สำรองด้วย'
+              : 'รูปอาหารเก็บในอุปกรณ์นี้ด้วย IndexedDB'}
           </p>
           <Button
             disabled={busy}
@@ -298,7 +306,7 @@ export function SettingsDialog({
                     setError('')
                     try {
                       await restorePhotos(incoming)
-                      onReplace(incoming.data)
+                      if (onReplace(incoming.data) === false) return
                       setIncoming(null)
                     } catch {
                       setError('นำเข้ารูปไม่สำเร็จ กรุณาตรวจพื้นที่เก็บข้อมูลแล้วลองใหม่ ข้อมูลข้อความเดิมยังอยู่')

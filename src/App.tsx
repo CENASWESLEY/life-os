@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   CircleCheck,
   HardDrive,
+  Cloud,
   Plus,
   Search,
   Menu,
@@ -27,6 +28,7 @@ import { dataSchema, demoData, emptyData, toggleTask } from './lib/model'
 import { dateKey, formatDate, weekStart } from './lib/dates'
 import { loadData, saveData, STORAGE_KEY } from './lib/storage'
 import { clearPhotos } from './lib/photos'
+import { useCloudSync } from './lib/cloud/use-cloud-sync'
 import { EntryEditor } from './components/editors'
 import type { EditorTarget } from './components/editors'
 import { ReviewDialog, SearchDialog, SettingsDialog } from './components/utilities'
@@ -40,6 +42,7 @@ import './workspace.css'
 import './health-journal.css'
 import './studio.css'
 import './atmosphere.css'
+import './cloud.css'
 
 type Overlay =
   | { type: 'edit'; target: EditorTarget; instant?: boolean }
@@ -77,6 +80,18 @@ export default function App() {
     [],
   )
   const close = useCallback(() => setOverlay(null), [])
+  const acceptCloudData = useCallback((next: LifeData) => {
+    dataRef.current = next
+    setData(next)
+  }, [])
+  const changeCloudAccount = useCallback(() => {
+    close()
+    const local = loadData()
+    recoveryRef.current = local.recovery
+    setStorageError(local.error)
+  }, [close])
+  const cloud = useCloudSync(acceptCloudData, changeCloudAccount)
+  const { isActive: isCloudActive } = cloud
   const editHealth = useCallback(
     (target: HealthTarget) => setOverlay({ type: 'health', target }),
     [],
@@ -118,6 +133,16 @@ export default function App() {
 
   function update(transform: (current: LifeData) => LifeData, message: string, replace = false) {
     const next = transform(dataRef.current)
+    if (cloud.active) {
+      if (cloud.busy) {
+        notify('กำลังเปลี่ยนข้อมูล Cloud กรุณารอสักครู่')
+        return false
+      }
+      const saved = cloud.save(dataRef.current, next)
+      if (saved) notify(message)
+      else notify('ยังบันทึกการเปลี่ยนแปลงนี้ไม่ได้ กรุณาตรวจสถานะ Cloud ในหน้าตั้งค่า')
+      return saved
+    }
     dataRef.current = next
     setData(next)
     if (recoveryRef.current && !replace) {
@@ -149,6 +174,7 @@ export default function App() {
     window.addEventListener('hashchange', hashChange)
     const clock = setInterval(() => setToday(dateKey()), 30000)
     const crossTab = (event: StorageEvent) => {
+      if (isCloudActive()) return
       if (event.key !== STORAGE_KEY || event.newValue === null) return
       try {
         const next = dataSchema.parse(JSON.parse(event.newValue))
@@ -165,7 +191,7 @@ export default function App() {
       window.removeEventListener('hashchange', hashChange)
       window.removeEventListener('storage', crossTab)
     }
-  }, [notify])
+  }, [notify, isCloudActive])
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
@@ -195,7 +221,7 @@ export default function App() {
   }, [pageTitle])
 
   function saveEntry(kind: EntryKind, entry: Task | LifeEvent | Goal | Note) {
-    update((current) => {
+    const saved = update((current) => {
       const key = { task: 'tasks', event: 'events', goal: 'goals', note: 'notes' }[kind] as
         'tasks' | 'events' | 'goals' | 'notes'
       const collection = current[key]
@@ -206,10 +232,10 @@ export default function App() {
           : [...collection, entry],
       }
     }, 'บันทึกแล้ว')
-    close()
+    if (saved || !cloud.active) close()
   }
   function deleteEntry(kind: EntryKind, id: string) {
-    update((current) => {
+    const saved = update((current) => {
       if (kind === 'goal')
         return {
           ...current,
@@ -223,10 +249,10 @@ export default function App() {
         return { ...current, events: current.events.filter((event) => event.id !== id) }
       return { ...current, notes: current.notes.filter((note) => note.id !== id) }
     }, 'ลบรายการแล้ว')
-    close()
+    if (saved || !cloud.active) close()
   }
   function saveHealth(kind: HealthTarget['kind'], entry: Workout | Meal) {
-    update((current) => {
+    const saved = update((current) => {
       if (kind === 'workout') {
         const item = entry as Workout
         return {
@@ -244,17 +270,17 @@ export default function App() {
           : [...current.meals, item],
       }
     }, 'เก็บบันทึกแล้ว')
-    close()
+    if (saved || !cloud.active) close()
   }
   function deleteHealth(kind: HealthTarget['kind'], id: string) {
-    update(
+    const saved = update(
       (current) =>
         kind === 'workout'
           ? { ...current, workouts: current.workouts.filter((item) => item.id !== id) }
           : { ...current, meals: current.meals.filter((item) => item.id !== id) },
       'ลบบันทึกแล้ว',
     )
-    close()
+    if (saved || !cloud.active) close()
   }
   const toggle = (id: string) => update((current) => toggleTask(current, id, today), 'อัปเดตงานแล้ว')
   const demo = () => {
@@ -415,7 +441,7 @@ export default function App() {
           </div>
         </header>
 
-        {storageError && (
+        {storageError && !cloud.active && (
           <div className="storage-alert" role="alert">
             <AlertCircle size={19} />
             <p>{storageError}</p>
@@ -426,10 +452,20 @@ export default function App() {
           <Station key={page} {...props} page={page} onHealth={editHealth} />
         </main>
         <footer className="app-footer">
-          <span>
-            <HardDrive size={14} />
-            {storageError ? 'มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก' : 'บันทึกอัตโนมัติในเบราว์เซอร์นี้'}
-          </span>
+          <button
+            className="cloud-status"
+            onClick={() => setOverlay({ type: 'settings' })}
+            aria-label={`สถานะข้อมูล: ${cloud.label}`}
+          >
+            {cloud.active ? <Cloud size={14} /> : <HardDrive size={14} />}
+            <span>
+              {!cloud.active && storageError
+                ? 'มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก'
+                : cloud.active
+                  ? cloud.label
+                  : 'บันทึกอัตโนมัติในเบราว์เซอร์นี้'}
+            </span>
+          </button>
           <button onClick={() => setOverlay({ type: 'settings' })}>สำรองข้อมูล</button>
         </footer>
       </div>
@@ -475,9 +511,10 @@ export default function App() {
       )}
       {overlay?.type === 'settings' && (
         <SettingsDialog
+          cloud={cloud}
           data={data}
-          storageError={storageError}
-          recovery={recoveryRef.current}
+          storageError={cloud.active ? '' : storageError}
+          recovery={cloud.active ? null : recoveryRef.current}
           onClose={close}
           onNotify={notify}
           onPreferences={(patch) =>
@@ -493,7 +530,7 @@ export default function App() {
               'เริ่มพื้นที่ใหม่แล้ว',
               true,
             )
-            if (saved)
+            if (saved && !cloud.active)
               void clearPhotos().catch(() =>
                 notify('ล้างข้อความแล้ว แต่ล้างที่เก็บรูปไม่สำเร็จ กรุณาลองใหม่จากหน้าตั้งค่า'),
               )
@@ -508,7 +545,7 @@ export default function App() {
           onEdit={edit}
           onToggle={toggle}
           onSave={(review) => {
-            update((current) => {
+            const saved = update((current) => {
               const id = `review-${weekStart(today)}`
               const note: Note = {
                 id,
@@ -527,7 +564,7 @@ export default function App() {
                   : [note, ...current.notes],
               }
             }, 'เก็บการทบทวนในคลังแล้ว')
-            close()
+            if (saved || !cloud.active) close()
           }}
         />
       )}

@@ -1,0 +1,67 @@
+.cloud-settings h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cloud-settings .button-row {
+  flex-wrap: wrap;
+}
+.cloud-settings .cloud-sync-reading {
+  color: var(--accent);
+  font-weight: 600;
+}
+.cloud-account {
+  overflow-wrap: anywhere;
+}
+.cloud-account-id {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+.cloud-account-id code {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.cloud-migration,
+.cloud-conflict {
+  margin-block: 14px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.cloud-conflict-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+.cloud-conflict-values summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+.cloud-conflict-values pre {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app-footer .cloud-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: inherit;
+}
+.cloud-status > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .cloud-conflict-values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
