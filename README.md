@@ -10,6 +10,10 @@ Life OS ของ Supavit Mungmalee สำหรับงาน นัดหม�
 
 ขั้นตอนด้านล่างใช้เมื่อต้องการพัฒนาหรือรันในเครื่อง:
 
+GitHub Pages: [cenaswesley.github.io/life-os](https://cenaswesley.github.io/life-os/) ใช้ workflow `.github/workflows/deploy-pages.yml` เพื่อทดสอบและ build อัตโนมัติเมื่อ push เข้า `main` แล้วเผยแพร่เฉพาะโฟลเดอร์ `dist/` ตั้งค่า Pages Source เป็น **GitHub Actions** การ build สำหรับที่อยู่นี้ใช้ `npm run build:pages` เพื่อให้ไฟล์ JavaScript, CSS, รูป และฟอนต์อยู่ใต้ `/life-os/` ส่วน `npm run build` ยังใช้สำหรับ Sites หรือ hosting ที่ root domain ตามเดิม
+
+ตรวจ production สำหรับ GitHub Pages ในเครื่องด้วย `npm run build:pages` แล้ว `npm run test:pages` (ใช้ Chrome ในเครื่อง หรือ Chromium ที่ติดตั้งด้วย Playwright ใน CI)
+
 ใช้ Node.js 22.12 ขึ้นไปและ npm
 
 ```powershell
