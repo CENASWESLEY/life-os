@@ -210,10 +210,10 @@ export function SettingsDialog({
           </label>
         </section>
         <section data-page-label="ข้อมูล" className="settings-section">
-          <h3>{cloud.active ? 'ข้อมูลในบัญชี Cloud' : 'บันทึกในเบราว์เซอร์นี้'}</h3>
+          <h3>{cloud.active ? 'ข้อมูล Cloud ของคุณ' : 'บันทึกในเบราว์เซอร์นี้'}</h3>
           <p>
             {cloud.active
-              ? 'รายการจะซิงก์กับบัญชี Cloud เมื่อเชื่อมต่อได้ คุณยังส่งออกสำเนา JSON ได้เสมอ'
+              ? 'รายการจะซิงก์กับ Cloud เมื่อเชื่อมต่อได้ คุณยังส่งออกสำเนา JSON ได้เสมอ'
               : 'ข้อมูลอยู่บนอุปกรณ์และเบราว์เซอร์ที่กำลังใช้งาน ควรส่งออกสำเนาเป็นระยะและก่อนล้างข้อมูลเบราว์เซอร์'}
           </p>
           <div className="data-counts">

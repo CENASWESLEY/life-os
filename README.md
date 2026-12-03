@@ -59,7 +59,7 @@ npm run dev
 
 ## Firebase cloud sync (branch ทดสอบ)
 
-Branch `feature/firebase-cloud-sync` เพิ่ม Google sign-in, Cloud Firestore, รูปอาหารบน Storage และคิวซิงก์ออฟไลน์ พร้อมการเลือกเวอร์ชันเมื่อข้อมูลชนกัน ยังต้องสร้าง Firebase project และตั้งค่าก่อนใช้งานจริง หากยังไม่ตั้งค่า แอปจะใช้การเก็บข้อมูลในเครื่องและ JSON ตามเดิม ดูขั้นตอนใน [FIREBASE.md](FIREBASE.md)
+Branch `feature/firebase-cloud-sync` เพิ่มการเชื่อมอุปกรณ์โดยไม่มีหน้าล็อกอิน, Cloud Firestore, รูปอาหารบน Storage และคิวซิงก์ออฟไลน์ ทุกอุปกรณ์ที่อนุญาตจะใช้ข้อมูลชุดเดียวกัน ยังต้องสร้าง Firebase project และตั้งค่าก่อนใช้จริง หากยังไม่ตั้งค่า แอปจะเก็บในเครื่องและใช้ JSON ตามเดิม ดูขั้นตอนใน [FIREBASE.md](FIREBASE.md)
 
 ## เทคโนโลยี
 

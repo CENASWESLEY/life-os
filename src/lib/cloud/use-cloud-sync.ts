@@ -3,12 +3,12 @@ import type { LifeData } from '../model'
 import { emptyData } from '../model'
 import { loadData } from '../storage'
 import { getLocalPhoto, getPhoto, putPhoto, setPhotoContext } from '../photos'
-import { firebaseConfiguration } from './config'
+import { CLOUD_WORKSPACE_ID, firebaseConfiguration } from './config'
 import { CloudPersistence, SyncEngine, cloudError } from './engine'
 import type { EngineState } from './engine'
 import { mergeMissing } from './records'
 
-type Account = { uid: string; email: string | null; displayName: string | null }
+type Account = { uid: string }
 const initial: EngineState = {
   ready: false,
   serverReady: false,
@@ -55,19 +55,13 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
         unsubscribe = client.watchAccount((user) => {
           if (!user && !accountRef.current) return
           if (user?.uid === accountRef.current?.uid && engine.current) {
-            accountRef.current = {
-              uid: user!.uid,
-              email: user!.email,
-              displayName: user!.displayName,
-            }
+            accountRef.current = { uid: user!.uid }
             setAccount(accountRef.current)
             return
           }
           engine.current?.stop()
           engine.current = null
-          accountRef.current = user
-            ? { uid: user.uid, email: user.email, displayName: user.displayName }
-            : null
+          accountRef.current = user ? { uid: user.uid } : null
           setAccount(accountRef.current)
           setState(initial)
           callbacks.current.onAccountChange()
@@ -78,9 +72,9 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
           }
           try {
             callbacks.current.onData(emptyData())
-            const scope = `${firebaseConfiguration.config!.projectId}:${user.uid}`
+            const scope = `${firebaseConfiguration.config!.projectId}:${CLOUD_WORKSPACE_ID}:${user.uid}`
             const persistent = readTrust()
-            const backend = client.backendFor(user.uid)
+            const backend = client.backendFor()
             setPhotoContext({ scope, persistent, download: backend.downloadPhoto })
             const next = new SyncEngine({
               backend,
@@ -132,27 +126,25 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
     }
   }, [trusted])
 
-  async function signIn() {
+  async function connect() {
     setBusy(true)
     try {
       const client = await import('./firebase-client')
-      await client.login(trusted)
+      await client.connectDevice(trusted)
     } catch (error) {
-      const code = (error as { code?: string }).code
-      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request')
-        setError(error)
+      setError(error)
     } finally {
       setBusy(false)
     }
   }
-  async function signOut() {
+  async function disconnect() {
     if (engine.current?.state.pending) {
-      setError(new Error('ยังมีข้อมูลรอซิงก์ กรุณาส่งข้อมูลหรือจัดการรายการที่ชนกันก่อนออกจากระบบ'))
+      setError(new Error('ยังมีข้อมูลรอซิงก์ กรุณาส่งข้อมูลหรือจัดการรายการที่ชนกันก่อนลืมการเชื่อมต่อเครื่องนี้'))
       return
     }
     setBusy(true)
     try {
-      await (await import('./firebase-client')).logout()
+      await (await import('./firebase-client')).forgetDevice()
     } catch (error) {
       setError(error)
     } finally {
@@ -162,7 +154,7 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
   function save(before: LifeData, after: LifeData): boolean {
     try {
       if (account?.uid !== accountRef.current?.uid)
-        throw new Error('บัญชีเปลี่ยนระหว่างบันทึก กรุณาเปิดข้อมูลใหม่อีกครั้ง')
+        throw new Error('การเชื่อมต่อเปลี่ยนระหว่างบันทึก กรุณาเปิดข้อมูลใหม่อีกครั้ง')
       if (!engine.current?.state.ready) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
       engine.current.stage(before, after)
       return true
@@ -195,10 +187,11 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
           continue
         const blob = await getLocalPhoto(meal.photoId)
         if (!blob) throw new Error('รูปในเครื่องไม่ครบ กรุณานำเข้า JSON ที่รวมรูปผ่านเมนูนำเข้าก่อน')
-        if (user !== accountRef.current?.uid) throw new Error('บัญชีเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
+        if (user !== accountRef.current?.uid)
+          throw new Error('การเชื่อมต่อเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
         await putPhoto(meal.photoId, blob)
       }
-      if (current !== engine.current) throw new Error('บัญชีเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
+      if (current !== engine.current) throw new Error('การเชื่อมต่อเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
       current.stage(current.data, mergeMissing(local.data, current.data))
     } catch (error) {
       setError(error)
@@ -241,8 +234,8 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
     label,
     active: !!account,
     isActive,
-    signIn,
-    signOut,
+    connect,
+    disconnect,
     save,
     migrateLocal,
     trustDevice,

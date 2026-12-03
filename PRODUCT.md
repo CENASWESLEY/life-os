@@ -1,6 +1,6 @@
 # Life OS
 
-Personal local-first web application for Supavit Mungmalee. Primary language Thai. Built in React/TypeScript/Vite. The local mode stores records in localStorage and meal photographs in IndexedDB; backups include photographs. The Firebase implementation branch adds optional Google sign-in, Firestore and private photo storage when configured. No real Firebase project has been connected yet. There is no external calendar sync or medical analysis.
+Personal local-first web application for Supavit Mungmalee. Primary language Thai. Built in React/TypeScript/Vite. Local mode stores records in localStorage and meal photographs in IndexedDB; backups include photographs. The Firebase branch adds anonymous device identity and a shared private Firestore workspace when configured, with one-time device approval and no app login screen. No real Firebase project has been connected yet. There is no external calendar sync or medical analysis.
 
 ## Confirmed user needs
 
@@ -12,7 +12,7 @@ Personal local-first web application for Supavit Mungmalee. Primary language Tha
 - Food accepts photos and optional user-entered calories. Date/calendar history, frequent dishes, and charts use actual records.
 - Personal portrait supplied by the user. Small avatar should show the full head and neck.
 - Top menu can open and close; settings is a scrolling list.
-- Both hosting platforms should share one cloud dataset when the same Google account is used. Keep JSON backups, preserve local data separately, and explicitly confirm migration. Surface pending/offline/conflict status; never silently overwrite colliding edits. Firebase setup is documented in FIREBASE.md.
+- Both hosting platforms should share one cloud dataset through approved device identities, with no app login screen. Keep JSON backups, preserve local data separately, and explicitly confirm migration. Surface pending/offline/conflict status; never silently overwrite colliding edits. Firebase setup is documented in FIREBASE.md.
 
 ## Current redesign brief
 

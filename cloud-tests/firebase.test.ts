@@ -17,9 +17,11 @@ import {
 } from 'firebase/firestore'
 import { ref, uploadBytes, getBytes } from 'firebase/storage'
 import { createBackend } from '../src/lib/cloud/firebase-client'
+import { CLOUD_WORKSPACE_ID } from '../src/lib/cloud/config'
 import { recordKey } from '../src/lib/cloud/records'
 import type { Pending } from '../src/lib/cloud/records'
 
+const space = CLOUD_WORKSPACE_ID
 const projectId = 'demo-life-os',
   owner = 'life-os-owner'
 let environment: RulesTestEnvironment
@@ -57,9 +59,9 @@ const operation = (
   value,
   queuedAt: Date.now(),
 })
-function backend() {
-  const context = environment.authenticatedContext(owner)
-  return createBackend(context.firestore(), context.storage(), owner)
+function backend(uid = owner) {
+  const context = environment.authenticatedContext(uid)
+  return createBackend(context.firestore(), context.storage(), space)
 }
 
 describe('Firebase owner-only rules and real transactions', () => {
@@ -72,14 +74,15 @@ describe('Firebase owner-only rules and real transactions', () => {
       updatedAt: serverTimestamp(),
     }
     const own = environment.authenticatedContext(owner).firestore()
-    await assertSucceeds(setDoc(doc(own, `users/${owner}/records/notes.note-1`), body))
+    await assertSucceeds(setDoc(doc(own, `users/${space}/records/notes.note-1`), body))
+    await assertFails(setDoc(doc(own, 'users/another-workspace/records/notes.note-1'), body))
     for (const context of [
       environment.unauthenticatedContext(),
       environment.authenticatedContext('someone-else'),
     ]) {
-      await assertFails(getDocs(collection(context.firestore(), `users/${owner}/records`)))
+      await assertFails(getDocs(collection(context.firestore(), `users/${space}/records`)))
       await assertFails(
-        setDoc(doc(context.firestore(), `users/${owner}/records/notes.note-2`), body),
+        setDoc(doc(context.firestore(), `users/${space}/records/notes.note-2`), body),
       )
       await assertFails(
         setDoc(doc(context.firestore(), 'users/someone-else/records/notes.note-1'), body),
@@ -88,7 +91,7 @@ describe('Firebase owner-only rules and real transactions', () => {
   })
   it('streams changes to another client and automatically merges independent field edits', async () => {
     const a = backend(),
-      b = backend()
+      b = backend('life-os-device-b')
     const base = { id: 'note-1', title: 'เดิม', body: 'เดิม' }
     await a.commit([operation(base)])
     let received = ''
@@ -126,7 +129,7 @@ describe('Firebase owner-only rules and real transactions', () => {
   })
   it('rejects forged revisions and hard deletes', async () => {
     const db = environment.authenticatedContext(owner).firestore()
-    const target = doc(db, `users/${owner}/records/notes.note-1`)
+    const target = doc(db, `users/${space}/records/notes.note-1`)
     const body = {
       kind: 'notes',
       id: 'note-1',
@@ -141,19 +144,19 @@ describe('Firebase owner-only rules and real transactions', () => {
   })
   it('keeps photos private, checks image uploads and prevents overwriting an image ID', async () => {
     const own = environment.authenticatedContext(owner).storage()
-    const image = ref(own, `users/${owner}/photos/photo-1`)
+    const image = ref(own, `users/${space}/photos/photo-1`)
     const bytes = new Uint8Array([137, 80, 78, 71])
     await assertSucceeds(uploadBytes(image, bytes, { contentType: 'image/png' }))
     expect((await assertSucceeds(getBytes(image))).byteLength).toBe(4)
     await assertFails(uploadBytes(image, bytes, { contentType: 'image/png' }))
     await assertFails(
-      uploadBytes(ref(own, `users/${owner}/photos/not-image`), bytes, { contentType: 'text/html' }),
+      uploadBytes(ref(own, `users/${space}/photos/not-image`), bytes, { contentType: 'text/html' }),
     )
     for (const context of [
       environment.unauthenticatedContext(),
       environment.authenticatedContext('someone-else'),
     ]) {
-      await assertFails(getBytes(ref(context.storage(), `users/${owner}/photos/photo-1`)))
+      await assertFails(getBytes(ref(context.storage(), `users/${space}/photos/photo-1`)))
     }
   })
 })

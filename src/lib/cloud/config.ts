@@ -18,14 +18,21 @@ export function readFirebaseConfig(env: Record<string, unknown>): {
   missing: string[]
 } {
   const missing = variables.filter(
-    (name) => typeof env[name] !== 'string' || !(env[name] as string).trim(),
+    (name) =>
+      name !== 'VITE_FIREBASE_STORAGE_BUCKET' &&
+      (typeof env[name] !== 'string' || !(env[name] as string).trim()),
   )
   if (missing.length) return { config: null, missing }
   return {
     config: Object.fromEntries(
-      fields.map((field, i) => [field, (env[variables[i]] as string).trim()]),
+      fields.map((field, i) => [
+        field,
+        typeof env[variables[i]] === 'string' ? (env[variables[i]] as string).trim() : '',
+      ]),
     ) as FirebaseConfig,
     missing: [],
   }
 }
 export const firebaseConfiguration = readFirebaseConfig(import.meta.env)
+// One private dataset is shared by explicitly approved device identities.
+export const CLOUD_WORKSPACE_ID = 'personal'

@@ -4,10 +4,9 @@ import {
   browserSessionPersistence,
   connectAuthEmulator,
   getAuth,
-  GoogleAuthProvider,
   onAuthStateChanged,
   setPersistence,
-  signInWithPopup,
+  signInAnonymously,
   signOut,
 } from 'firebase/auth'
 import {
@@ -27,7 +26,7 @@ import {
   ref,
   uploadBytes,
 } from 'firebase/storage'
-import { firebaseConfiguration } from './config'
+import { CLOUD_WORKSPACE_ID, firebaseConfiguration } from './config'
 import { equal, mergeValue, recordSchema } from './records'
 import type { CloudRecord, Pending, Records, Value } from './records'
 import type { User } from 'firebase/auth'
@@ -51,12 +50,12 @@ function createRuntime() {
   const app = initializeApp(firebaseConfiguration.config, 'life-os-cloud')
   const auth = getAuth(app),
     db = getFirestore(app),
-    storage = getStorage(app)
+    storage = firebaseConfiguration.config.storageBucket ? getStorage(app) : null
   if (import.meta.env.VITE_FIREBASE_USE_EMULATORS === 'true') {
     if (!import.meta.env.DEV) throw new Error('ใช้ Emulator ได้เฉพาะโหมดพัฒนา')
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
     connectFirestoreEmulator(db, '127.0.0.1', 8080)
-    connectStorageEmulator(storage, '127.0.0.1', 9199)
+    if (storage) connectStorageEmulator(storage, '127.0.0.1', 9199)
   }
   return { auth, db, storage }
 }
@@ -70,23 +69,29 @@ export async function configureAuthPersistence(trusted: boolean) {
   const { auth } = getRuntime()
   await setPersistence(auth, trusted ? browserLocalPersistence : browserSessionPersistence)
 }
-export async function login(trusted: boolean) {
+export async function connectDevice(trusted: boolean) {
   const { auth } = getRuntime()
   await configureAuthPersistence(trusted)
-  const provider = new GoogleAuthProvider()
-  provider.setCustomParameters({ prompt: 'select_account' })
-  return signInWithPopup(auth, provider)
+  return auth.currentUser || (await signInAnonymously(auth)).user
 }
-export async function logout() {
+export async function forgetDevice() {
   await signOut(getRuntime().auth)
 }
-export function backendFor(uid: string): CloudBackend {
+export function backendFor(): CloudBackend {
   const { db, storage } = getRuntime()
-  return createBackend(db, storage, uid)
+  return createBackend(db, storage, CLOUD_WORKSPACE_ID)
 }
-export function createBackend(db: Firestore, storage: FirebaseStorage, uid: string): CloudBackend {
+export function createBackend(
+  db: Firestore,
+  storage: FirebaseStorage | null,
+  uid: string,
+): CloudBackend {
   const records = collection(db, 'users', uid, 'records')
-  const path = (id: string) => ref(storage, `users/${uid}/photos/${encodeURIComponent(id)}`)
+  const path = (id: string) => {
+    if (!storage)
+      throw new Error('ยังไม่ได้ตั้งค่า Storage สำหรับซิงก์รูปอาหาร กรุณาเปิด Storage และเพิ่มค่า storageBucket')
+    return ref(storage, `users/${uid}/photos/${encodeURIComponent(id)}`)
+  }
   return {
     subscribe(receive, fail) {
       return onSnapshot(

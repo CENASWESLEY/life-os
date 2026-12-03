@@ -3,8 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function owner(uid) {
       return request.auth != null
-        && request.auth.uid == uid
-        && uid == 'REPLACE_WITH_OWNER_UID';
+        && uid == 'personal'
+        && request.auth.uid in ['REPLACE_WITH_DEVICE_UID'];
     }
     function validRecord(value) {
       return value.keys().hasAll(['kind', 'id', 'value', 'revision', 'updatedAt'])

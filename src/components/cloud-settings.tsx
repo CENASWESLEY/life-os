@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Cloud, Copy, LogIn, LogOut, RefreshCw, UploadCloud } from 'lucide-react'
+import { Cloud, Copy, Link, Unlink, RefreshCw, UploadCloud } from 'lucide-react'
 import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 import { loadData } from '../lib/storage'
 import { Button } from './ui'
@@ -24,7 +24,10 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
         <p>ยังไม่ได้เปิดใช้งานการเชื่อมต่อ Firebase คุณบันทึกในเครื่องและใช้ไฟล์ JSON ได้เหมือนเดิม</p>
       ) : !cloud.account ? (
         <>
-          <p>ใช้บัญชี Google เดียวกันบนมือถือ คอม และเว็บทั้งสองลิงก์ เพื่อเปิดข้อมูลชุดเดียวกัน</p>
+          <p>
+            เชื่อมมือถือและคอมกับข้อมูล Cloud ชุดเดียวกัน โดยไม่ต้องกรอกบัญชีหรือรหัสผ่าน
+            เครื่องใหม่จะต้องได้รับอนุญาตครั้งแรก
+          </p>
           <label className="preference-check">
             <input
               type="checkbox"
@@ -33,27 +36,25 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
             />
             นี่คือเครื่องส่วนตัว เก็บสำเนาข้อมูลและรูปไว้ใช้ตอนออฟไลน์ได้
           </label>
-          {!cloud.trusted && <p>สำเนาจะอยู่เฉพาะเซสชันนี้ หากยังมีข้อมูลรอส่ง ให้ซิงก์ก่อนปิดแท็บ</p>}
-          <Button disabled={cloud.busy} onClick={() => void cloud.signIn()}>
-            <LogIn size={17} /> เข้าสู่ระบบด้วย Google
+          {!cloud.trusted && (
+            <p>รหัสอุปกรณ์และสำเนาจะอยู่เฉพาะเซสชันนี้ เซสชันใหม่จะต้องอนุญาตอีกครั้ง และควรซิงก์ข้อมูลก่อนปิดแท็บ</p>
+          )}
+          <Button disabled={cloud.busy} onClick={() => void cloud.connect()}>
+            <Link size={17} /> เชื่อม Cloud บนเครื่องนี้
           </Button>
         </>
       ) : (
         <>
-          <p className="cloud-account">
-            {cloud.account.displayName || 'บัญชีของคุณ'}
-            <br />
-            {cloud.account.email}
-          </p>
+          <p className="cloud-account">อุปกรณ์นี้</p>
           <p role="status" className="cloud-sync-reading">
             {cloud.label}
           </p>
           <div className="cloud-account-id">
-            <span>รหัสบัญชี</span>
+            <span>รหัสอุปกรณ์</span>
             <code>{cloud.account.uid}</code>
             <button
               className="icon-button"
-              aria-label="คัดลอกรหัสบัญชี"
+              aria-label="คัดลอกรหัสอุปกรณ์"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(cloud.account!.uid)
@@ -67,6 +68,9 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
             </button>
             {copied && <small role="status">คัดลอกแล้ว</small>}
           </div>
+          {cloud.state.error.includes('รหัสอุปกรณ์') && (
+            <p>ใช้รหัสนี้อนุญาตเครื่องในขั้นตอนตั้งค่า Firebase แล้วกดตรวจสิทธิ์อีกครั้ง</p>
+          )}
           {cloud.state.ready && localCount > 0 && !local.error && (
             <div className="cloud-migration">
               <p>
@@ -131,17 +135,21 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
           ))}
           <div className="button-row">
             <Button disabled={cloud.busy || !cloud.online} onClick={cloud.retry}>
-              <RefreshCw size={16} /> ลองซิงก์อีกครั้ง
+              <RefreshCw size={16} /> ตรวจสิทธิ์และซิงก์อีกครั้ง
             </Button>
             <Button
               disabled={cloud.busy || cloud.state.pending > 0}
-              onClick={() => void cloud.signOut()}
+              onClick={() => void cloud.disconnect()}
             >
-              <LogOut size={16} /> ออกจากระบบ Cloud
+              <Unlink size={16} /> ลืมการเชื่อมต่อเครื่องนี้
             </Button>
           </div>
+          <p>หากลืมเครื่องหรือล้างข้อมูลเบราว์เซอร์ การเชื่อมครั้งถัดไปจะมีรหัสใหม่และต้องอนุญาตอีกครั้ง</p>
           {cloud.state.pending > 0 && (
-            <p>มี {cloud.state.pending} การเปลี่ยนแปลงรอส่ง กรุณาซิงก์หรือจัดการรายการที่ชนกันก่อนออกจากระบบ</p>
+            <p>
+              มี {cloud.state.pending} การเปลี่ยนแปลงรอส่ง
+              กรุณาซิงก์หรือจัดการรายการที่ชนกันก่อนลืมการเชื่อมต่อเครื่องนี้
+            </p>
           )}
           <p>
             {cloud.trusted ? 'มีสำเนาออฟไลน์ในเครื่องส่วนตัวนี้' : 'ใช้สำเนาเฉพาะเซสชันนี้'} ·

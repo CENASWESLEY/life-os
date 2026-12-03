@@ -60,13 +60,10 @@ export type EngineOptions = {
 
 export function cloudError(error: unknown): string {
   const code = (error as { code?: string })?.code || ''
-  if (code === 'auth/unauthorized-domain') return 'ยังไม่ได้อนุญาตโดเมนนี้ใน Firebase Authentication'
-  if (code === 'auth/popup-blocked') return 'เบราว์เซอร์ปิดกั้นหน้าต่างเข้าสู่ระบบ กรุณาอนุญาตป๊อปอัปแล้วลองอีกครั้ง'
-  if (code === 'auth/operation-not-allowed')
-    return 'ยังไม่ได้เปิด Google Sign-In ใน Firebase Authentication'
+  if (code === 'auth/operation-not-allowed') return 'ยังไม่ได้เปิด Anonymous Authentication ใน Firebase'
   if (/permission-denied|unauthorized/.test(code))
-    return 'ยังไม่มีสิทธิ์เข้าถึง Cloud ตรวจบัญชีและกฎสิทธิ์ Firebase'
-  if (/unauthenticated|user-token-expired/.test(code)) return 'กรุณาเข้าสู่ระบบอีกครั้ง'
+    return 'เครื่องนี้ยังไม่ได้รับอนุญาตให้เข้าถึง Cloud คัดลอกรหัสอุปกรณ์ในหน้าตั้งค่าเพื่อใช้ตอนอนุญาตเครื่อง'
+  if (/unauthenticated|user-token-expired/.test(code)) return 'กรุณาเชื่อมต่อเครื่องนี้กับ Cloud อีกครั้ง'
   if (/quota-exceeded|resource-exhausted/.test(code))
     return 'พื้นที่หรือโควต้า Firebase ไม่พอ ข้อมูลที่รอส่งยังอยู่ในเครื่องนี้'
   if (/unavailable|network-request-failed|retry-limit/.test(code))
@@ -209,8 +206,10 @@ export class SyncEngine {
     this.refresh()
   }
   retry() {
+    clearTimeout(this.timer)
+    this.unsubscribe?.()
     this.error = ''
-    this.refresh()
+    this.start()
   }
   private emitData() {
     if (this.active) this.options.onData(this.data)

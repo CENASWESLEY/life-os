@@ -3,19 +3,35 @@ import type { Page } from '@playwright/test'
 import { fillField } from '../tests/helpers'
 import { settingsPart } from '../tests/helpers'
 import { readFile } from 'node:fs/promises'
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
+import { ownerRules } from '../cloud-tests/owner-rules'
 
-const encoded = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
-function token(uid = 'life-os-owner') {
-  const now = Math.floor(Date.now() / 1000)
-  return `${encoded({ alg: 'none', typ: 'JWT' })}.${encoded({ iss: 'test@demo-life-os.iam.gserviceaccount.com', sub: 'test@demo-life-os.iam.gserviceaccount.com', aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat: now, exp: now + 3600, uid })}.`
-}
-async function login(page: Page, uid = 'life-os-owner') {
+const approved = new Set<string>()
+async function login(page: Page, authorize = true) {
   await page.goto('http://127.0.0.1:5190/#overview')
-  await page.evaluate(async (token) => {
-    // @ts-expect-error This is served and transformed by the isolated Vite dev server.
-    const { loginEmulator } = await import('/cloud-tests/browser-login.ts')
-    await loginEmulator(token)
-  }, token(uid))
+  let dialog = await settings(page)
+  await expect(dialog.getByRole('button', { name: /เข้าสู่ระบบ|Google/ })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'เชื่อม Cloud บนเครื่องนี้', exact: true }).click()
+  await expect(page.locator('.cloud-status')).toContainText('Cloud ต้องการการตรวจสอบ')
+  dialog = await settings(page)
+  const uid = await dialog.locator('.cloud-account-id code').innerText()
+  if (authorize) {
+    approved.add(uid)
+    const environment = await initializeTestEnvironment({
+      projectId: 'demo-life-os',
+      firestore: {
+        host: '127.0.0.1',
+        port: 8080,
+        rules: ownerRules('firestore.rules', [...approved]),
+      },
+      storage: { host: '127.0.0.1', port: 9199, rules: ownerRules('storage.rules', [...approved]) },
+    })
+    await environment.cleanup()
+    await dialog.getByRole('button', { name: 'ตรวจสิทธิ์และซิงก์อีกครั้ง', exact: true }).click()
+    await expect(page.locator('.cloud-status')).toContainText('ซิงก์กับ Cloud แล้ว')
+  }
+  await dialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
+  return uid
 }
 async function settings(page: Page) {
   await page.getByRole('button', { name: 'Supavit Mungmalee · ตั้งค่าและข้อมูล', exact: true }).click()
@@ -38,7 +54,7 @@ test('two browser sessions share data, preserve offline work, and migrate withou
     let dialog = await settings(phone)
     await dialog.getByRole('checkbox', { name: /นี่คือเครื่องส่วนตัว/ }).check()
     await dialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
-    await login(phone)
+    const phoneUID = await login(phone)
     await expect(phone.locator('.cloud-status')).toContainText('ซิงก์กับ Cloud แล้ว')
     await expect(phone.locator('.insight-peach .insight-tile-reading > strong')).toHaveText('0งาน')
     dialog = await settings(phone)
@@ -53,7 +69,8 @@ test('two browser sessions share data, preserve offline work, and migrate withou
     await expect(phone.locator('.insight-peach .insight-tile-reading > strong')).toHaveText('6งาน')
     expect(await phone.evaluate(() => localStorage.getItem('life-os:data:v1'))).toBe(legacy)
 
-    await login(desktop)
+    const desktopUID = await login(desktop)
+    expect(desktopUID).not.toBe(phoneUID)
     await expect(desktop.locator('.cloud-status')).toContainText('ซิงก์กับ Cloud แล้ว')
     await expect(desktop.locator('.insight-peach .insight-tile-reading > strong')).toHaveText(
       '6งาน',
@@ -104,7 +121,12 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
       data.meals = [
         {
           id: 'cloud-test-meal',
-          date: '2026-12-02',
+          date:
+            new Date().getFullYear() +
+            '-' +
+            String(new Date().getMonth() + 1).padStart(2, '0') +
+            '-' +
+            String(new Date().getDate()).padStart(2, '0'),
           title: 'มื้ออาหารจากมือถือ',
           mealType: 'lunch',
           calories: 500,
@@ -153,7 +175,7 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
         return readBackup(raw).photos.length
       }, JSON.stringify(exported)),
     ).toBe(1)
-    await login(stranger, 'another-user')
+    await login(stranger, false)
     await expect(stranger.locator('.cloud-status')).toContainText('Cloud ต้องการการตรวจสอบ')
     await expect(stranger.locator('.insight-rose .insight-tile-reading > strong')).toHaveText(
       '0รายการ',
