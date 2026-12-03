@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function owner(uid) {
+      return request.auth != null && uid == 'personal'
+        && request.auth.uid in ['REPLACE_WITH_DEVICE_UID'];
+    }
+    match /users/{uid}/photos/{photo} {
+      allow read: if owner(uid);
+      allow write: if owner(uid) && resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+      // Photo IDs are immutable. Selecting a replacement photo creates a new ID.
+      allow update, delete: if false;
+    }
+    match /{object=**} { allow read, write: if false; }
+  }
+}

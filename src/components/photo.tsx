@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ImageOff } from 'lucide-react'
-import { getPhoto } from '../lib/photos'
+import { getPhoto, photoScope } from '../lib/photos'
 
 export function StoredPhoto({
   id,
@@ -13,6 +13,12 @@ export function StoredPhoto({
 }) {
   const [url, setURL] = useState(''),
     [failed, setFailed] = useState(false)
+  const [scope, setScope] = useState(photoScope)
+  useEffect(() => {
+    const sync = () => setScope(photoScope())
+    window.addEventListener('life-os-photo-scope', sync)
+    return () => window.removeEventListener('life-os-photo-scope', sync)
+  }, [])
   useEffect(() => {
     let active = true,
       objectURL = ''
@@ -35,7 +41,7 @@ export function StoredPhoto({
       active = false
       if (objectURL) URL.revokeObjectURL(objectURL)
     }
-  }, [id])
+  }, [id, scope])
   return url ? (
     <img
       className={className}

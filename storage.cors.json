@@ -1,0 +1,12 @@
+[
+  {
+    "origin": [
+      "https://cenaswesley.github.io",
+      "https://supavit-life-os.supavit-mu.chatgpt.site",
+      "http://127.0.0.1:5173"
+    ],
+    "method": ["GET"],
+    "responseHeader": ["Content-Type"],
+    "maxAgeSeconds": 3600
+  }
+]

@@ -2,36 +2,77 @@ import { z } from 'zod'
 import { dataSchema } from './model'
 import type { LifeData } from './model'
 
-let database: Promise<IDBDatabase> | null = null
-function openDB(): Promise<IDBDatabase> {
-  if (!database)
-    database = new Promise((resolve, reject) => {
-      const request = indexedDB.open('life-os-photos', 1)
+type PhotoContext = {
+  scope: string
+  persistent: boolean
+  download?: (id: string) => Promise<Blob | null>
+}
+let context: PhotoContext = { scope: 'local', persistent: true }
+const databases = new Map<string, Promise<IDBDatabase>>()
+const memoryPhotos = new Map<string, Map<string, Blob>>()
+export const photoScope = () => context.scope
+export function setPhotoContext(next: PhotoContext = { scope: 'local', persistent: true }) {
+  context = next
+  window.dispatchEvent(new Event('life-os-photo-scope'))
+}
+function openDB(scope = context.scope): Promise<IDBDatabase> {
+  if (!databases.has(scope)) {
+    const database = new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(
+        scope === 'local' ? 'life-os-photos' : `life-os-photos:${scope}`,
+        1,
+      )
       request.onupgradeneeded = () => request.result.createObjectStore('photos')
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => {
-        database = null
+        databases.delete(scope)
         reject(new Error('เปิดที่เก็บรูปไม่ได้'))
       }
       request.onblocked = () => {
-        database = null
+        databases.delete(scope)
         reject(new Error('กรุณาปิด Life OS ในอีกหน้าต่างแล้วลองใหม่'))
       }
     })
-  return database
+    databases.set(scope, database)
+  }
+  return databases.get(scope)!
 }
 export async function putPhoto(id: string, blob: Blob): Promise<void> {
-  const db = await openDB()
+  await writePhotos(context, [{ id, blob }])
+}
+async function writePhotos(
+  target: PhotoContext,
+  records: { id: string; blob: Blob }[],
+): Promise<void> {
+  if (!target.persistent) {
+    if (!memoryPhotos.has(target.scope)) memoryPhotos.set(target.scope, new Map())
+    for (const { id, blob } of records) memoryPhotos.get(target.scope)!.set(id, blob)
+    return
+  }
+  const db = await openDB(target.scope)
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('photos', 'readwrite')
-    transaction.objectStore('photos').put(blob, id)
+    for (const { id, blob } of records) transaction.objectStore('photos').put(blob, id)
     transaction.oncomplete = () => resolve()
     transaction.onerror = () => reject(new Error('พื้นที่เก็บรูปไม่เพียงพอ หรือเบราว์เซอร์ไม่อนุญาต'))
     transaction.onabort = () => reject(new Error('เก็บรูปไม่สำเร็จ กรุณาลองใหม่'))
   })
 }
 export async function getPhoto(id: string): Promise<Blob | null> {
-  const db = await openDB()
+  const target = context
+  const local = target.persistent
+    ? await readStoredPhoto(id, target.scope)
+    : memoryPhotos.get(target.scope)?.get(id) || null
+  if (local || !target.download) return local
+  const remote = await target.download(id)
+  if (remote) await writePhotos(target, [{ id, blob: remote }])
+  return remote
+}
+export async function getLocalPhoto(id: string): Promise<Blob | null> {
+  return readStoredPhoto(id, 'local')
+}
+async function readStoredPhoto(id: string, scope: string): Promise<Blob | null> {
+  const db = await openDB(scope)
   return new Promise((resolve, reject) => {
     const request = db.transaction('photos').objectStore('photos').get(id)
     request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : null)
@@ -39,6 +80,10 @@ export async function getPhoto(id: string): Promise<Blob | null> {
   })
 }
 export async function clearPhotos(): Promise<void> {
+  if (!context.persistent) {
+    memoryPhotos.delete(context.scope)
+    return
+  }
   const db = await openDB()
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction('photos', 'readwrite')
@@ -131,6 +176,7 @@ export function readBackup(text: string): Backup {
 }
 export async function restorePhotos(backup: Backup): Promise<void> {
   if (!backup.photos.length) return
+  const target = context
   const records: { id: string; blob: Blob }[] = []
   for (const photo of backup.photos) {
     const [header, content] = photo.data.split(','),
@@ -141,12 +187,5 @@ export async function restorePhotos(backup: Backup): Promise<void> {
     bitmap.close()
     records.push({ id: photo.id, blob })
   }
-  const db = await openDB()
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction('photos', 'readwrite')
-    for (const record of records) tx.objectStore('photos').put(record.blob, record.id)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(new Error('นำเข้ารูปไม่สำเร็จ'))
-    tx.onabort = () => reject(new Error('นำเข้ารูปไม่สำเร็จ'))
-  })
+  await writePhotos(target, records)
 }

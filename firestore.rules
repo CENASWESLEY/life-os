@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null
+        && uid == 'personal'
+        && request.auth.uid in ['REPLACE_WITH_DEVICE_UID'];
+    }
+    function validRecord(value) {
+      return value.keys().hasAll(['kind', 'id', 'value', 'revision', 'updatedAt'])
+        && value.keys().hasOnly(['kind', 'id', 'value', 'revision', 'updatedAt'])
+        && value.kind in ['tasks', 'events', 'goals', 'notes', 'workouts', 'meals', 'preferences', 'review']
+        && value.id is string && value.id.size() > 0 && value.id.size() <= 100
+        && value.revision is int && value.revision > 0
+        && value.updatedAt == request.time
+        && (value.value == null || value.value is map)
+        && (value.value == null || value.kind in ['preferences', 'review'] || value.value.id == value.id);
+    }
+    match /users/{uid}/records/{record} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validRecord(request.resource.data)
+        && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validRecord(request.resource.data)
+        && request.resource.data.kind == resource.data.kind
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.revision == resource.data.revision + 1;
+      // Tombstones retain deletion history so an offline client cannot revive it silently.
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
