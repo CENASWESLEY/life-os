@@ -134,7 +134,15 @@ export function NavigationMenu({
   )
 }
 
-export function AmbientBackdrop({ enabled, motion }: { enabled: boolean; motion: boolean }) {
+export function AmbientBackdrop({
+  enabled,
+  motion,
+  royal,
+}: {
+  enabled: boolean
+  motion: boolean
+  royal: boolean
+}) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const sync = () => {
@@ -145,8 +153,22 @@ export function AmbientBackdrop({ enabled, motion }: { enabled: boolean; motion:
     return () => document.removeEventListener('visibilitychange', sync)
   }, [motion])
   return (
-    <div className="ambient-surface" ref={ref} data-enabled={enabled} aria-hidden="true">
+    <div
+      className="ambient-surface"
+      ref={ref}
+      data-enabled={enabled}
+      data-royal={royal}
+      aria-hidden="true"
+    >
       <div className="ambient-photo" />
+      {royal && (
+        <>
+          <div className="royal-scene" />
+          <div className="royal-illumination" />
+          <div className="royal-dust" />
+        </>
+      )}
+      <div className="ambient-veil" />
       <div className="ambient-ribbon ambient-mint" />
       <div className="ambient-ribbon ambient-peach" />
       <div className="ambient-ribbon ambient-lilac" />

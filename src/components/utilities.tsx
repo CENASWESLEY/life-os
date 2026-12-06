@@ -19,6 +19,7 @@ import type { Backup } from '../lib/photos'
 import { Button, EmptyState, Modal, TaskRow } from './ui'
 import { CloudSettings } from './cloud-settings'
 import { ProfileSettings } from './profile'
+import { AppearanceSettings } from './appearance'
 import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 
 export function SearchDialog({
@@ -182,6 +183,7 @@ export function SettingsDialog({
       <div className="settings-list" role="region" aria-label="รายการตั้งค่า" tabIndex={0}>
         <CloudSettings cloud={cloud} />
         <ProfileSettings preferences={data.preferences} onSave={onPreferences} />
+        <AppearanceSettings preferences={data.preferences} onSave={onPreferences} />
         <section data-page-label="หน้าตา" className="settings-section">
           <h3>หน้าตาและบรรยากาศ</h3>
           <p>ธีมและบรรยากาศของพื้นที่ส่วนตัว</p>

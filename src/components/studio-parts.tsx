@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ProfilePhoto } from './profile'
+import { BackgroundPicture } from './appearance'
+import { GildedBorder } from './gilded-border'
+import { zodiacArtwork, zodiacForDate } from '../lib/zodiac'
 import {
   ArrowUpRight,
   BookOpen,
@@ -77,6 +80,7 @@ export function OverviewStudio({
   onNavigate,
   onEdit,
   onDemo,
+  onJournal,
   children,
 }: {
   data: LifeData
@@ -84,6 +88,7 @@ export function OverviewStudio({
   onNavigate: (page: Page) => void
   onEdit: (target: EditorTarget) => void
   onDemo: () => void
+  onJournal: (date: string) => void
   children: ReactNode
 }) {
   const entries = agendaEntries(data),
@@ -118,6 +123,8 @@ export function OverviewStudio({
       (item) => item.done && item.completedAt && dateKey(new Date(item.completedAt)) === day,
     ).length
   const completed = completedOn(today)
+  const journal = data.journal.find((entry) => entry.date === today)
+  const volume = zodiacForDate(today)
   return (
     <div className="overview-studio">
       <div className="studio-top">
@@ -228,14 +235,43 @@ export function OverviewStudio({
         </div>
       </div>
       <div className="studio-bottom">
-        <section className="studio-focus">
+        <section className="studio-journal">
           <div className="studio-section-title">
-            <h2>โฟกัสของวันนี้</h2>
-            <button onClick={() => onNavigate('today')} aria-label="เปิดหน้าวันนี้">
+            <h2>สมุดบันทึกชีวิต</h2>
+            <button onClick={() => onJournal(today)} aria-label="เปิดสมุดบันทึก">
               <ArrowUpRight size={17} />
             </button>
           </div>
-          {children}
+          <button
+            type="button"
+            className="overview-journal-card"
+            data-sign={volume.id}
+            onClick={() => onJournal(today)}
+            aria-label="เปิดสมุดบันทึกวันนี้"
+          >
+            <BackgroundPicture
+              preferences={data.preferences}
+              slot="overview-journal"
+              fallback={zodiacArtwork(volume.id)}
+              className="overview-journal-art"
+            />
+            <span className="overview-journal-copy">
+              <span>
+                {formatDate(today, { month: 'long', year: 'numeric' })} · ราศี{volume.name}
+              </span>
+              <strong>
+                {journal?.title || (journal ? 'เรื่องราวของวันนี้' : 'วันนี้มีเรื่องอะไรอยากเก็บไว้')}
+              </strong>
+              <span className="overview-journal-excerpt">
+                {journal?.highlight || journal?.body || 'เขียนสักนิด แล้วเก็บวันนี้ไว้เป็นอีกหน้าของชีวิต'}
+              </span>
+            </span>
+            <span className="overview-journal-action">
+              {journal ? 'เปิดบันทึกวันนี้' : 'เขียนบันทึกวันนี้'}
+              <ArrowUpRight size={15} />
+            </span>
+            <GildedBorder />
+          </button>
         </section>
         <section className="studio-goal-path">
           <div className="studio-section-title">
@@ -266,35 +302,14 @@ export function OverviewStudio({
             )}
           </div>
         </section>
-        <section className="studio-agenda">
+        <section className="studio-focus studio-focus-right">
           <div className="studio-section-title">
-            <h2>จังหวะของวัน</h2>
-            <button onClick={() => onNavigate('calendar')} aria-label="เปิดปฏิทิน">
+            <h2>โฟกัสของวันนี้</h2>
+            <button onClick={() => onNavigate('today')} aria-label="เปิดหน้าวันนี้">
               <ArrowUpRight size={17} />
             </button>
           </div>
-          {agenda.slice(0, 2).map((item) => (
-            <button
-              key={item.source + item.id}
-              onClick={() => onEdit({ kind: item.source, id: item.id })}
-            >
-              <time>{timeLabel(item.start)}</time>
-              <span>
-                {item.title}
-                <small>
-                  {timeLabel(item.start)}–{timeLabel(item.end)}
-                </small>
-              </span>
-            </button>
-          ))}
-          {!agenda.length && (
-            <button onClick={() => onEdit({ kind: 'event', date: today })}>
-              <Plus size={18} />
-              <span>
-                มีพื้นที่ว่างให้วันนี้<small>เพิ่มนัดหมายหรือกันเวลาของคุณ</small>
-              </span>
-            </button>
-          )}
+          {children}
         </section>
       </div>
     </div>

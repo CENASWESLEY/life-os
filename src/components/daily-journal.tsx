@@ -22,6 +22,8 @@ import { readDraft, removeDraft, writeDraft } from '../lib/journal-drafts'
 import { zodiacArtwork, zodiacForDate, zodiacVolumes } from '../lib/zodiac'
 import { ZodiacFrame } from './zodiac-frame'
 import type { CSSProperties } from 'react'
+import { BackgroundPicture } from './appearance'
+import { GildedBorder } from './gilded-border'
 
 export function DailyJournal({
   data,
@@ -288,6 +290,7 @@ export function DailyJournal({
             entry={data.journal.find((row) => row.date === date)}
             onSave={onSave}
             onDelete={onDelete}
+            preferences={data.preferences}
           />
         ) : view === 'yearly' && !yearBook ? (
           <section className="diary-shelf-panel">
@@ -327,16 +330,15 @@ export function DailyJournal({
                       setQuery('')
                     }}
                   >
-                    <img
+                    <BackgroundPicture
                       className="zodiac-cover-art"
-                      src={zodiacArtwork(sign.id)}
-                      alt=""
-                      aria-hidden="true"
-                      loading="lazy"
-                      decoding="async"
+                      preferences={data.preferences}
+                      slot={`zodiac-${sign.id}`}
+                      fallback={zodiacArtwork(sign.id)}
                     />
                     <span className="zodiac-spine" aria-hidden="true" />
                     <ZodiacFrame />
+                    <GildedBorder />
                     <span className="zodiac-cover-copy">
                       <strong>{formatDate(first, { month: 'long' })}</strong>
                       <span>ราศี{sign.name}</span>
@@ -355,11 +357,11 @@ export function DailyJournal({
         ) : (
           <section className="diary-book-panel" data-sign={readingVolume.id}>
             <div className="diary-section-heading diary-volume-heading">
-              <img
+              <BackgroundPicture
                 className="diary-chapter-art"
-                src={zodiacArtwork(readingVolume.id)}
-                alt=""
-                aria-hidden="true"
+                preferences={data.preferences}
+                slot={`zodiac-${readingVolume.id}`}
+                fallback={zodiacArtwork(readingVolume.id)}
               />
               <div>
                 <h2>
@@ -501,11 +503,13 @@ function JournalEditor({
   entry,
   onSave,
   onDelete,
+  preferences,
 }: {
   date: string
   entry?: JournalEntry
   onSave: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
   onDelete: (entry: JournalEntry) => boolean
+  preferences: LifeData['preferences']
 }) {
   const volume = zodiacForDate(date)
   const [recovered] = useState(() => readDraft(date))
@@ -570,11 +574,11 @@ function JournalEditor({
   return (
     <section className="diary-writing-page">
       <div className="diary-writing-header diary-volume-heading" data-sign={volume.id}>
-        <img
+        <BackgroundPicture
           className="diary-chapter-art"
-          src={zodiacArtwork(volume.id)}
-          alt=""
-          aria-hidden="true"
+          preferences={preferences}
+          slot={`zodiac-${volume.id}`}
+          fallback={zodiacArtwork(volume.id)}
         />
         <div>
           <Feather size={21} />

@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react'
 import {
   BookOpen,
   CircleCheck,
+  Crown,
   Dumbbell,
   Flag,
   Plus,
@@ -39,6 +40,8 @@ export type StationProps = {
   onToggle: (id: string) => void
   onReview: () => void
   onDemo: () => void
+  onJournal: (date: string) => void
+  onWallpaperMode: () => void
   journalDate: string
   onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
   onDeleteJournal: (entry: JournalEntry) => boolean
@@ -82,6 +85,22 @@ export function Station(props: StationProps) {
           <p>{titles[page][1]}</p>
         </div>
         <div className="station-title-actions">
+          {page === 'overview' && (
+            <Button
+              className="wallpaper-mode-toggle"
+              aria-label="สลับโหมดราชสำนัก"
+              title="สลับโหมดราชสำนัก"
+              onClick={props.onWallpaperMode}
+              aria-pressed={props.data.preferences.wallpaperMode === 'royal'}
+            >
+              <Crown size={16} />
+              <span>
+                {props.data.preferences.wallpaperMode === 'royal'
+                  ? 'ราชสำนักแดง–ทอง'
+                  : 'โหมดราชสำนัก'}
+              </span>
+            </Button>
+          )}
           <time>
             {formatDate(today, {
               weekday: 'short',
@@ -380,6 +399,7 @@ function OverviewStation(props: StationProps) {
             onNavigate={onNavigate}
             onEdit={onEdit}
             onDemo={props.onDemo}
+            onJournal={props.onJournal}
           >
             <TasksList items={tasks} props={props} />
           </OverviewStudio>

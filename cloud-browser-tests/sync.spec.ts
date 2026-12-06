@@ -142,6 +142,8 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
       canvas.getContext('2d')!.fillRect(0, 0, 4, 4)
       data.preferences.profileName = 'Cloud Journal Owner'
       data.preferences.profilePhotoId = 'cloud-profile-photo'
+      data.preferences.backgroundImages = { 'overview-food': 'cloud-background-photo' }
+      data.preferences.backgroundPositions = { 'overview-food': 65 }
       const now = new Date().toISOString()
       data.journal = [
         {
@@ -157,7 +159,7 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
       ]
       return {
         ...data,
-        photos: ['cloud-test-photo', 'cloud-profile-photo'].map((id) => ({
+        photos: ['cloud-test-photo', 'cloud-profile-photo', 'cloud-background-photo'].map((id) => ({
           id,
           data: canvas.toDataURL('image/png'),
         })),
@@ -201,10 +203,25 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
         const { readBackup } = await import('/src/lib/photos.ts')
         return readBackup(raw).photos.length
       }, JSON.stringify(exported)),
-    ).toBe(2)
+    ).toBe(3)
     await exportDialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
     const avatar = b.locator('.header-profile img')
     await expect(avatar).toHaveAttribute('src', /^blob:/)
+    await b.goto('http://127.0.0.1:5190/#overview')
+    await expect
+      .poll(() =>
+        b
+          .locator('.insight-rose')
+          .evaluate((node) => getComputedStyle(node, '::before').backgroundImage),
+      )
+      .toMatch(/^url\("blob:/)
+    await expect
+      .poll(() =>
+        b
+          .locator('.insight-rose')
+          .evaluate((node) => getComputedStyle(node, '::before').backgroundPosition),
+      )
+      .toBe('50% 65%')
     await b.goto('http://127.0.0.1:5190/#journal')
     await expect(b.getByLabel('บันทึกประจำวัน', { exact: true })).toHaveValue('เรื่องราวที่ต้องไปถึงอีกเครื่อง')
     await login(stranger, false)

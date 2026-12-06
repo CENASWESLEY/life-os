@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { addDays, dateKey, minutes, nextDate, validDate } from './dates'
+import { validAppearanceSlot } from './appearance'
 
 const idSchema = z.string().min(1).max(100)
 const dateSchema = z.string().refine((value) => value === '' || validDate(value), 'วันที่ไม่ถูกต้อง')
@@ -109,6 +110,22 @@ export const preferencesSchema = z.object({
   profilePhotoId: z.string().max(100).default(''),
   profilePhotoPosition: z.number().min(0).max(100).default(25),
   profilePhotoZoom: z.number().min(1).max(4).default(2.2),
+  backgroundOpacity: z.number().min(0).max(1).default(0.75),
+  wallpaperMode: z.enum(['ambient', 'royal']).default('ambient'),
+  backgroundImages: z
+    .record(z.string(), z.string().min(1).max(100))
+    .refine(
+      (images) =>
+        Object.keys(images).length <= 64 && Object.keys(images).every(validAppearanceSlot),
+    )
+    .default({}),
+  backgroundPositions: z
+    .record(z.string(), z.number().min(0).max(100))
+    .refine(
+      (positions) =>
+        Object.keys(positions).length <= 64 && Object.keys(positions).every(validAppearanceSlot),
+    )
+    .default({}),
   theme: z.enum(['ivory', 'gold', 'aurora']).default('ivory'),
   wallpaper: z.boolean().default(true),
   motion: z.boolean().default(true),

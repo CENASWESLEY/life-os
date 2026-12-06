@@ -35,6 +35,17 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
     await page.goto(`${baseURL}#${route}`)
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.app-shell')).toHaveAttribute('data-page', route)
+    if (route === 'overview') {
+      await page.getByRole('button', { name: 'สลับโหมดราชสำนัก', exact: true }).click()
+      const image = await page
+        .locator('.royal-scene')
+        .evaluate((node) => getComputedStyle(node).backgroundImage)
+      const imageURL = image.slice(5, -2)
+      expect(new URL(imageURL).pathname).toBe('/life-os/images/wallpapers/royal-crimson.webp')
+      const imageResponse = await page.request.get(imageURL)
+      expect(imageResponse.headers()['content-type']).toContain('image/webp')
+      await page.getByRole('button', { name: 'สลับโหมดราชสำนัก', exact: true }).click()
+    }
     if (route === 'journal') {
       await page.getByRole('button', { name: 'รายปี', exact: true }).click()
       await expect(page.locator('.zodiac-cover-art')).toHaveCount(12)

@@ -8,11 +8,13 @@ export function StoredPhoto({
   alt,
   className = '',
   style,
+  decorative = false,
 }: {
   id: string
   alt: string
   className?: string
   style?: CSSProperties
+  decorative?: boolean
 }) {
   const [url, setURL] = useState(''),
     [failed, setFailed] = useState(false)
@@ -51,6 +53,7 @@ export function StoredPhoto({
       style={style}
       src={url}
       alt={alt}
+      aria-hidden={decorative || undefined}
       loading="lazy"
       onError={() => {
         setURL('')
@@ -62,6 +65,7 @@ export function StoredPhoto({
       className={`photo-placeholder ${className}`}
       style={style}
       role="img"
+      aria-hidden={decorative || undefined}
       aria-label={failed ? 'หารูปไม่พบ' : 'กำลังเปิดรูป'}
     >
       <ImageOff size={22} />

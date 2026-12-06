@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { dataSchema } from './model'
 import type { LifeData } from './model'
+import { preferencePhotoIds } from './appearance'
 
 type PhotoContext = {
   scope: string
@@ -15,7 +16,9 @@ export const persistentPhotos = () => context.persistent
 export function photoIds(data: LifeData): string[] {
   return [
     ...new Set(
-      [data.preferences.profilePhotoId, ...data.meals.map((meal) => meal.photoId)].filter(Boolean),
+      [...preferencePhotoIds(data.preferences), ...data.meals.map((meal) => meal.photoId)].filter(
+        Boolean,
+      ),
     ),
   ]
 }
@@ -151,7 +154,7 @@ export async function makeBackup(data: LifeData): Promise<string> {
   const photos = await Promise.all(
     ids.map(async (id) => {
       const blob = await getPhoto(id)
-      if (!blob) throw new Error('มีรูปที่หาไม่พบ กรุณาตรวจรูปโปรไฟล์และบันทึกอาหารก่อนส่งออก')
+      if (!blob) throw new Error('มีรูปที่หาไม่พบ กรุณาตรวจรูปโปรไฟล์ พื้นหลัง และอาหารก่อนส่งออก')
       return { id, data: await dataURL(blob) }
     }),
   )

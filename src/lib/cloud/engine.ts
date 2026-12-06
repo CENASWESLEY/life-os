@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { preferencePhotoIds } from '../appearance'
 import { changes, decode, pendingSchema, recordSchema } from './records'
 import type { Conflict, Pending, Records } from './records'
 import type { LifeData } from '../model'
@@ -246,14 +247,15 @@ export class SyncEngine {
     this.emitState()
     try {
       for (const operation of batch) {
-        const photoId =
+        const photoIds =
           operation.kind === 'preferences'
-            ? operation.value?.profilePhotoId
+            ? preferencePhotoIds(operation.value || {})
             : operation.kind === 'meals'
               ? operation.value?.photoId
-              : ''
-        if (photoId) {
-          const id = String(photoId)
+                ? [String(operation.value.photoId)]
+                : []
+              : []
+        for (const id of photoIds) {
           await this.options.backend.ensurePhoto(id, () => this.options.readPhoto(id))
         }
       }

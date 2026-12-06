@@ -61,11 +61,15 @@ function setup(storage: Storage, scope = 'project:user') {
   }
 }
 describe('persistent cloud outbox', () => {
-  it('uploads a profile image before committing preferences, and retains pending edits if upload fails', async () => {
+  it('uploads profile and all custom background images before preferences, retaining edits if an upload fails', async () => {
     const session = setup(new MemoryStorage())
     const before = emptyData(),
       after = emptyData()
     after.preferences.profilePhotoId = 'new-profile'
+    after.preferences.backgroundImages = {
+      'overview-food': 'food-art',
+      'page-overview': 'page-art',
+    }
     after.preferences.profileName = 'Custom name'
     session.receive(encode(before))
     session.engine.stage(before, after)
@@ -79,6 +83,8 @@ describe('persistent cloud outbox', () => {
     session.backend.ensurePhoto = vi.fn(async () => {})
     await session.engine.flush()
     expect(session.backend.ensurePhoto).toHaveBeenCalledWith('new-profile', expect.any(Function))
+    expect(session.backend.ensurePhoto).toHaveBeenCalledWith('food-art', expect.any(Function))
+    expect(session.backend.ensurePhoto).toHaveBeenCalledWith('page-art', expect.any(Function))
     expect(session.backend.commit).toHaveBeenCalledOnce()
     session.engine.stop()
   })

@@ -38,6 +38,8 @@ import { HealthEditor } from './components/health'
 import type { HealthTarget } from './components/health'
 import { Station } from './components/station'
 import { ProfilePhoto } from './components/profile'
+import { useAppearanceVariables } from './components/appearance'
+import { preferencePhotoIds } from './lib/appearance'
 import { navigation, NavigationMenu, AmbientBackdrop } from './components/navigation'
 import './App.css'
 import './life-v2.css'
@@ -48,6 +50,7 @@ import './atmosphere.css'
 import './cloud.css'
 import './daily-journal.css'
 import './zodiac-journal.css'
+import './personal-atmosphere.css'
 
 type Overlay =
   | { type: 'edit'; target: EditorTarget; instant?: boolean }
@@ -76,6 +79,7 @@ export default function App() {
     [overlay, setOverlay] = useState<Overlay>(null),
     [notice, setNotice] = useState('')
   const [today, setToday] = useState(dateKey)
+  const appearanceVariables = useAppearanceVariables(data.preferences)
   const [journalDate, setJournalDate] = useState(dateKey)
   const [menuOpen, setMenuOpen] = useState(false),
     [menuInstant, setMenuInstant] = useState(false)
@@ -107,7 +111,8 @@ export default function App() {
     document.documentElement.dataset.theme = data.preferences.theme
     document.documentElement.dataset.motion = data.preferences.motion ? 'on' : 'off'
     document.documentElement.dataset.page = page
-  }, [data.preferences.theme, data.preferences.motion, page])
+    document.documentElement.dataset.wallpaperMode = data.preferences.wallpaperMode
+  }, [data.preferences.theme, data.preferences.motion, data.preferences.wallpaperMode, page])
 
   useEffect(() => {
     const url = new URL(location.href)
@@ -316,6 +321,22 @@ export default function App() {
     onReview: () => setOverlay({ type: 'review' } as const),
     onDemo: demo,
     journalDate,
+    onJournal: (date: string) => {
+      setJournalDate(date)
+      navigate('journal')
+    },
+    onWallpaperMode: () =>
+      update(
+        (current) => ({
+          ...current,
+          preferences: {
+            ...current.preferences,
+            wallpaperMode: current.preferences.wallpaperMode === 'royal' ? 'ambient' : 'royal',
+            wallpaper: true,
+          },
+        }),
+        'เปลี่ยนโหมดภาพรวมแล้ว',
+      ),
     onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => {
       const current = dataRef.current.journal.find((row) => row.date === entry.date)
       if ((current?.updatedAt || '') !== expectedUpdatedAt) {
@@ -345,8 +366,12 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell" data-page={page}>
-      <AmbientBackdrop enabled={data.preferences.wallpaper} motion={data.preferences.motion} />
+    <div className="app-shell" data-page={page} style={appearanceVariables}>
+      <AmbientBackdrop
+        enabled={data.preferences.wallpaper}
+        motion={data.preferences.motion}
+        royal={page === 'overview' && data.preferences.wallpaperMode === 'royal'}
+      />
       <a className="skip-link" href="#main-content">
         ข้ามไปเนื้อหา
       </a>
@@ -575,7 +600,7 @@ export default function App() {
               true,
             )
             if (saved && !cloud.active)
-              void clearPhotos([dataRef.current.preferences.profilePhotoId]).catch(() =>
+              void clearPhotos(preferencePhotoIds(dataRef.current.preferences)).catch(() =>
                 notify('ล้างข้อความแล้ว แต่ล้างที่เก็บรูปไม่สำเร็จ กรุณาลองใหม่จากหน้าตั้งค่า'),
               )
             if (saved) {
