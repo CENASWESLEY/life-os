@@ -9,3 +9,5 @@ Navigation exposes seven pages: overview, calendar, tasks, goals, exercise, food
 All active main navigation buttons have a visible gold edge/fill and black text. Mobile Eisenhower shows all four categories simultaneously in a two-by-two grid, with compact labels and existing per-card pagination. Very short landscape windows compact header/pager/task metadata to retain access without document scrolling. User task text remains stationary.
 
 Assets: original built-in image_gen plates in public/images/studio, with exact prompt sidecars and source notes. Existing decorative aliases are redirected away from the owner's photos. Existing uploaded images and avatars are not erased. The incumbent DESIGN.md/sidecar remain preserved; newer user requirements supersede their retired portrait/page descriptions at this scope.
+
+The overview main image is fully opaque (100%), including custom uploads. Its dark veil is confined to the bottom edge; name/date use a small text shadow so the image stays bright without losing the identity copy.

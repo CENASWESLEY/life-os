@@ -50,20 +50,21 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: var(--background-opacity, 0.75);
+  opacity: 1;
   z-index: -2;
 }
 .personal-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #0710159c, transparent 40%, #080d13e6 90%);
+  background: linear-gradient(180deg, transparent 65%, #080d1366 100%);
   z-index: -1;
   pointer-events: none;
 }
 .personal-scene-copy {
   position: relative;
   z-index: 1;
+  text-shadow: 0 1px 4px #080d13;
 }
 .personal-scene-copy h2,
 .personal-scene-copy h2 > span,
@@ -78,6 +79,7 @@
 }
 .personal-scene-bottom > span {
   color: #e6d4b4;
+  text-shadow: 0 1px 4px #080d13;
 }
 .personal-scene-bottom .button {
   background: #e6c47c;
