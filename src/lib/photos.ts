@@ -11,6 +11,14 @@ let context: PhotoContext = { scope: 'local', persistent: true }
 const databases = new Map<string, Promise<IDBDatabase>>()
 const memoryPhotos = new Map<string, Map<string, Blob>>()
 export const photoScope = () => context.scope
+export const persistentPhotos = () => context.persistent
+export function photoIds(data: LifeData): string[] {
+  return [
+    ...new Set(
+      [data.preferences.profilePhotoId, ...data.meals.map((meal) => meal.photoId)].filter(Boolean),
+    ),
+  ]
+}
 export function setPhotoContext(next: PhotoContext = { scope: 'local', persistent: true }) {
   context = next
   window.dispatchEvent(new Event('life-os-photo-scope'))
@@ -79,15 +87,20 @@ async function readStoredPhoto(id: string, scope: string): Promise<Blob | null> 
     request.onerror = () => reject(new Error('อ่านรูปไม่ได้'))
   })
 }
-export async function clearPhotos(): Promise<void> {
+export async function clearPhotos(keep: string[] = []): Promise<void> {
   if (!context.persistent) {
-    memoryPhotos.delete(context.scope)
+    const records = memoryPhotos.get(context.scope)
+    if (records) for (const id of records.keys()) if (!keep.includes(id)) records.delete(id)
     return
   }
   const db = await openDB()
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction('photos', 'readwrite')
-    tx.objectStore('photos').clear()
+    const store = tx.objectStore('photos')
+    const request = store.getAllKeys()
+    request.onsuccess = () => {
+      for (const id of request.result) if (!keep.includes(String(id))) store.delete(id)
+    }
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(new Error('ล้างรูปไม่สำเร็จ'))
     tx.onabort = () => reject(new Error('ล้างรูปไม่สำเร็จ'))
@@ -134,11 +147,11 @@ function dataURL(blob: Blob): Promise<string> {
   })
 }
 export async function makeBackup(data: LifeData): Promise<string> {
-  const ids = [...new Set(data.meals.map((meal) => meal.photoId).filter(Boolean))]
+  const ids = photoIds(data)
   const photos = await Promise.all(
     ids.map(async (id) => {
       const blob = await getPhoto(id)
-      if (!blob) throw new Error('มีรูปที่หาไม่พบ กรุณาตรวจรูปในบันทึกอาหารก่อนส่งออก')
+      if (!blob) throw new Error('มีรูปที่หาไม่พบ กรุณาตรวจรูปโปรไฟล์และบันทึกอาหารก่อนส่งออก')
       return { id, data: await dataURL(blob) }
     }),
   )
@@ -160,10 +173,7 @@ export function readBackup(text: string): Backup {
     .max(20000)
     .parse(raw.photos || [])
   const ids = new Set(photos.map((photo) => photo.id))
-  if (
-    ids.size !== photos.length ||
-    data.meals.some((meal) => meal.photoId && !ids.has(meal.photoId))
-  )
+  if (ids.size !== photos.length || photoIds(data).some((id) => !ids.has(id)))
     throw new Error('ไฟล์สำรองมีรูปไม่ครบ')
   for (const photo of photos) {
     try {

@@ -4,6 +4,10 @@ Personal local-first web application for Supavit Mungmalee. Primary language Tha
 
 ## Confirmed user needs
 
+- Editable display name and personal profile photo, with vertical crop and zoom controls. Include profile data and the photo in JSON backups and optional Firebase sync.
+- A daily journal separate from the note library: freeform writing, optional mood and a daily highlight. Monthly and yearly summaries use actual recorded days and moods; no AI-generated interpretation. Read in chronological book pages with a contents list, search, month covers, and an offline HTML book export.
+- Journal drafts are device-scoped, persistent only on trusted devices, and require explicit save before appearing in summaries, backup or cloud. Preserve open drafts if the saved entry changes elsewhere.
+
 - One place for appointments, tasks, goals, notes, interests, food, and exercise.
 - Used as a screen left open, with a wide desktop composition and usable mobile views.
 - Overview, Today, tasks/Eisenhower, goals, calendar, and library use a bounded viewport with pagination/subviews. Food, exercise, settings, and long reading/editing surfaces may scroll internally.

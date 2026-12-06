@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import { ImageOff } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { getPhoto, photoScope } from '../lib/photos'
 
 export function StoredPhoto({
   id,
   alt,
   className = '',
+  style,
 }: {
   id: string
   alt: string
   className?: string
+  style?: CSSProperties
 }) {
   const [url, setURL] = useState(''),
     [failed, setFailed] = useState(false)
@@ -45,6 +48,7 @@ export function StoredPhoto({
   return url ? (
     <img
       className={className}
+      style={style}
       src={url}
       alt={alt}
       loading="lazy"
@@ -56,6 +60,7 @@ export function StoredPhoto({
   ) : (
     <div
       className={`photo-placeholder ${className}`}
+      style={style}
       role="img"
       aria-label={failed ? 'หารูปไม่พบ' : 'กำลังเปิดรูป'}
     >

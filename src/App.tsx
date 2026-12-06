@@ -23,11 +23,13 @@ import type {
   Page,
   Task,
   Workout,
+  JournalEntry,
 } from './lib/model'
 import { dataSchema, demoData, emptyData, toggleTask } from './lib/model'
 import { dateKey, formatDate, weekStart } from './lib/dates'
 import { loadData, saveData, STORAGE_KEY } from './lib/storage'
 import { clearPhotos } from './lib/photos'
+import { clearJournalDrafts } from './lib/journal-drafts'
 import { useCloudSync } from './lib/cloud/use-cloud-sync'
 import { EntryEditor } from './components/editors'
 import type { EditorTarget } from './components/editors'
@@ -35,6 +37,7 @@ import { ReviewDialog, SearchDialog, SettingsDialog } from './components/utiliti
 import { HealthEditor } from './components/health'
 import type { HealthTarget } from './components/health'
 import { Station } from './components/station'
+import { ProfilePhoto } from './components/profile'
 import { navigation, NavigationMenu, AmbientBackdrop } from './components/navigation'
 import './App.css'
 import './life-v2.css'
@@ -43,6 +46,7 @@ import './health-journal.css'
 import './studio.css'
 import './atmosphere.css'
 import './cloud.css'
+import './daily-journal.css'
 
 type Overlay =
   | { type: 'edit'; target: EditorTarget; instant?: boolean }
@@ -71,6 +75,7 @@ export default function App() {
     [overlay, setOverlay] = useState<Overlay>(null),
     [notice, setNotice] = useState('')
   const [today, setToday] = useState(dateKey)
+  const [journalDate, setJournalDate] = useState(dateKey)
   const [menuOpen, setMenuOpen] = useState(false),
     [menuInstant, setMenuInstant] = useState(false)
   const pageTitle = navigation.find((item) => item.id === page)!.label
@@ -290,7 +295,8 @@ export default function App() {
         dataRef.current.goals.length +
         dataRef.current.notes.length +
         dataRef.current.workouts.length +
-        dataRef.current.meals.length >
+        dataRef.current.meals.length +
+        dataRef.current.journal.length >
       0
     )
       return
@@ -307,6 +313,33 @@ export default function App() {
     onNavigate: navigate,
     onReview: () => setOverlay({ type: 'review' } as const),
     onDemo: demo,
+    journalDate,
+    onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => {
+      const current = dataRef.current.journal.find((row) => row.date === entry.date)
+      if ((current?.updatedAt || '') !== expectedUpdatedAt) {
+        notify('บันทึกวันนี้มีฉบับใหม่แล้ว กรุณาคัดลอกฉบับร่างก่อนเปิดฉบับล่าสุด')
+        return false
+      }
+      return update(
+        (data) => ({
+          ...data,
+          journal: [...data.journal.filter((row) => row.date !== entry.date), entry],
+        }),
+        'บันทึกลงสมุดแล้ว',
+      )
+    },
+    onDeleteJournal: (entry: JournalEntry) => {
+      if (
+        dataRef.current.journal.find((row) => row.id === entry.id)?.updatedAt !== entry.updatedAt
+      ) {
+        notify('บันทึกมีการเปลี่ยนแปลง กรุณาเปิดฉบับล่าสุดก่อนลบ')
+        return false
+      }
+      return update(
+        (data) => ({ ...data, journal: data.journal.filter((row) => row.id !== entry.id) }),
+        'ลบหน้าบันทึกแล้ว',
+      )
+    },
   }
 
   return (
@@ -427,15 +460,12 @@ export default function App() {
             <button
               className="header-profile"
               onClick={() => setOverlay({ type: 'settings' })}
-              aria-label="Supavit Mungmalee · ตั้งค่าและข้อมูล"
+              aria-label={`${data.preferences.profileName} · ตั้งค่าและข้อมูล`}
             >
-              <span
-                className="profile-avatar-photo"
-                role="img"
-                aria-label="รูปโปรไฟล์ Supavit Mungmalee"
-              />
+              <ProfilePhoto preferences={data.preferences} className="profile-avatar-photo" />
               <span>
-                Supavit Mungmalee<small>Personal space</small>
+                {data.preferences.profileName}
+                <small>Personal space</small>
               </span>
             </button>
           </div>
@@ -476,6 +506,7 @@ export default function App() {
         onClose={() => setMenuOpen(false)}
         onNavigate={navigate}
         onReview={() => setOverlay({ type: 'review' })}
+        profileName={data.preferences.profileName}
       />
       {notice && (
         <div className="toast" role="status" aria-live="polite">
@@ -497,7 +528,18 @@ export default function App() {
           onClose={close}
         />
       )}
-      {overlay?.type === 'search' && <SearchDialog data={data} onClose={close} onOpen={edit} />}
+      {overlay?.type === 'search' && (
+        <SearchDialog
+          data={data}
+          onClose={close}
+          onOpen={edit}
+          onJournal={(date) => {
+            setJournalDate(date)
+            navigate('journal')
+            close()
+          }}
+        />
+      )}
       {overlay?.type === 'health' && (
         <HealthEditor
           key={overlay.target.id || overlay.target.kind}
@@ -520,7 +562,7 @@ export default function App() {
           onPreferences={(patch) =>
             update(
               (current) => ({ ...current, preferences: { ...current.preferences, ...patch } }),
-              'บันทึกการแสดงผลแล้ว',
+              'บันทึกการตั้งค่าแล้ว',
             )
           }
           onReplace={(next) => update(() => next, 'นำเข้าข้อมูลสำเร็จแล้ว', true)}
@@ -531,9 +573,16 @@ export default function App() {
               true,
             )
             if (saved && !cloud.active)
-              void clearPhotos().catch(() =>
+              void clearPhotos([dataRef.current.preferences.profilePhotoId]).catch(() =>
                 notify('ล้างข้อความแล้ว แต่ล้างที่เก็บรูปไม่สำเร็จ กรุณาลองใหม่จากหน้าตั้งค่า'),
               )
+            if (saved) {
+              try {
+                clearJournalDrafts()
+              } catch {
+                notify('ล้างบันทึกแล้ว แต่ล้างฉบับร่างไม่สำเร็จ กรุณาลองใหม่')
+              }
+            }
           }}
         />
       )}

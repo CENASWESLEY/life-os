@@ -246,8 +246,14 @@ export class SyncEngine {
     this.emitState()
     try {
       for (const operation of batch) {
-        if (operation.kind === 'meals' && operation.value?.photoId) {
-          const id = String(operation.value.photoId)
+        const photoId =
+          operation.kind === 'preferences'
+            ? operation.value?.profilePhotoId
+            : operation.kind === 'meals'
+              ? operation.value?.photoId
+              : ''
+        if (photoId) {
+          const id = String(photoId)
           await this.options.backend.ensurePhoto(id, () => this.options.readPhoto(id))
         }
       }

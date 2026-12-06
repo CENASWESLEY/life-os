@@ -9,7 +9,7 @@ service cloud.firestore {
     function validRecord(value) {
       return value.keys().hasAll(['kind', 'id', 'value', 'revision', 'updatedAt'])
         && value.keys().hasOnly(['kind', 'id', 'value', 'revision', 'updatedAt'])
-        && value.kind in ['tasks', 'events', 'goals', 'notes', 'workouts', 'meals', 'preferences', 'review']
+        && value.kind in ['tasks', 'events', 'goals', 'notes', 'workouts', 'meals', 'journal', 'preferences', 'review']
         && value.id is string && value.id.size() > 0 && value.id.size() <= 100
         && value.revision is int && value.revision > 0
         && value.updatedAt == request.time

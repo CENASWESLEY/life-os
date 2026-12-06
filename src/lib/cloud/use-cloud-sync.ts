@@ -176,6 +176,16 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
       const merged = mergeMissing(local.data, current.data)
       const existingMeals = new Set(current.data.meals.map((meal) => meal.id))
       const user = accountRef.current?.uid
+      if (
+        merged.preferences.profilePhotoId &&
+        merged.preferences.profilePhotoId !== current.data.preferences.profilePhotoId
+      ) {
+        const blob = await getLocalPhoto(merged.preferences.profilePhotoId)
+        if (!blob) throw new Error('ไม่พบรูปโปรไฟล์ในเครื่อง กรุณานำเข้า JSON ที่รวมรูปก่อน')
+        if (user !== accountRef.current?.uid)
+          throw new Error('การเชื่อมต่อเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
+        await putPhoto(merged.preferences.profilePhotoId, blob)
+      }
       for (const meal of merged.meals) {
         if (existingMeals.has(meal.id)) continue
         if (

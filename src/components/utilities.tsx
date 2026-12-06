@@ -18,20 +18,31 @@ import { makeBackup, readBackup, restorePhotos } from '../lib/photos'
 import type { Backup } from '../lib/photos'
 import { Button, EmptyState, Modal, TaskRow } from './ui'
 import { CloudSettings } from './cloud-settings'
+import { ProfileSettings } from './profile'
 import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 
 export function SearchDialog({
   data,
   onClose,
   onOpen,
+  onJournal,
 }: {
   data: LifeData
   onClose: () => void
   onOpen: (target: EditorTarget) => void
+  onJournal: (date: string) => void
 }) {
   const [query, setQuery] = useState(''),
     deferred = useDeferredValue(query.trim().toLocaleLowerCase())
   const entries = [
+    ...data.journal.map((entry) => ({
+      id: entry.date,
+      title: entry.title || formatDate(entry.date),
+      text: `${entry.body} ${entry.highlight}`,
+      kind: 'journal' as const,
+      label: `สมุดบันทึก · ${formatDate(entry.date)}`,
+      icon: BookOpen,
+    })),
     ...data.tasks.map((task) => ({
       id: task.id,
       title: task.title,
@@ -91,7 +102,11 @@ export function SearchDialog({
             <button
               className="search-result"
               key={entry.kind + '-' + entry.id}
-              onClick={() => onOpen({ kind: entry.kind, id: entry.id })}
+              onClick={() =>
+                entry.kind === 'journal'
+                  ? onJournal(entry.id)
+                  : onOpen({ kind: entry.kind, id: entry.id })
+              }
             >
               <entry.icon size={19} />
               <span>
@@ -131,7 +146,7 @@ export function SettingsDialog({
   onReset: () => void
   onClose: () => void
   onNotify: (message: string) => void
-  onPreferences: (patch: Partial<LifeData['preferences']>) => void
+  onPreferences: (patch: Partial<LifeData['preferences']>) => boolean
 }) {
   const fileRef = useRef<HTMLInputElement>(null),
     [incoming, setIncoming] = useState<Backup | null>(null),
@@ -142,7 +157,8 @@ export function SettingsDialog({
     next.goals.length +
     next.notes.length +
     next.workouts.length +
-    next.meals.length
+    next.meals.length +
+    next.journal.length
   const [resetReady, setResetReady] = useState(false)
   const [busy, setBusy] = useState(false)
   async function readFile(file?: File) {
@@ -165,8 +181,9 @@ export function SettingsDialog({
     <Modal title="พื้นที่และข้อมูลของคุณ" onClose={onClose}>
       <div className="settings-list" role="region" aria-label="รายการตั้งค่า" tabIndex={0}>
         <CloudSettings cloud={cloud} />
+        <ProfileSettings preferences={data.preferences} onSave={onPreferences} />
         <section data-page-label="หน้าตา" className="settings-section">
-          <h3>Supavit Mungmalee</h3>
+          <h3>หน้าตาและบรรยากาศ</h3>
           <p>ธีมและบรรยากาศของพื้นที่ส่วนตัว</p>
           <div className="button-row">
             <Button
@@ -223,6 +240,7 @@ export function SettingsDialog({
             <span>{data.notes.length} บันทึก</span>
             <span>{data.workouts.length} กิจกรรม</span>
             <span>{data.meals.length} อาหาร</span>
+            <span>{data.journal.length} บันทึกรายวัน</span>
           </div>
         </section>
         {storageError && (
@@ -247,10 +265,10 @@ export function SettingsDialog({
         <section data-page-label="สำรอง" className="settings-section">
           <h3>สำรองข้อมูล</h3>
           <p>
-            ไฟล์ JSON รวมงาน นัดหมาย เป้าหมาย บันทึก การออกกำลังกาย อาหาร และรูปที่แนบไว้
+            ไฟล์ JSON รวมโปรไฟล์ สมุดบันทึกรายวัน งาน นัดหมาย เป้าหมาย โน้ต การออกกำลังกาย อาหาร และรูปที่แนบไว้
             {cloud.active
               ? 'ระบบจะดาวน์โหลดรูปจาก Cloud เพื่อรวมในไฟล์สำรองด้วย'
-              : 'รูปอาหารเก็บในอุปกรณ์นี้ด้วย IndexedDB'}
+              : 'รูปโปรไฟล์และอาหารเก็บในอุปกรณ์นี้ด้วย IndexedDB'}
           </p>
           <Button
             disabled={busy}

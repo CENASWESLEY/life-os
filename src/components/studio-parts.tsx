@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ProfilePhoto } from './profile'
 import {
   ArrowUpRight,
   BookOpen,
@@ -110,7 +111,8 @@ export function OverviewStudio({
     !data.goals.length &&
     !data.notes.length &&
     !data.meals.length &&
-    !data.workouts.length
+    !data.workouts.length &&
+    !data.journal.length
   const completedOn = (day: string) =>
     data.tasks.filter(
       (item) => item.done && item.completedAt && dateKey(new Date(item.completedAt)) === day,
@@ -125,12 +127,11 @@ export function OverviewStudio({
               {formatDate(today, { weekday: 'long', day: 'numeric', month: 'short' })}
             </span>
             <h2>
-              Supavit
-              <br />
-              Mungmalee<span>พื้นที่สำหรับชีวิตของคุณ</span>
+              {data.preferences.profileName}
+              <span>พื้นที่สำหรับชีวิตของคุณ</span>
             </h2>
           </div>
-          <div className="studio-portrait" role="img" aria-label="Supavit Mungmalee" />
+          <ProfilePhoto preferences={data.preferences} className="studio-portrait" />
           <div className="personal-scene-bottom">
             <span>{completed} งานเสร็จแล้ววันนี้</span>
             <Button onClick={() => onEdit({ kind: 'task' })}>

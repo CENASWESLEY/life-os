@@ -1,5 +1,5 @@
 import { OverviewStudio, FocusSession, GoalSpotlight, GoalPlanning } from './studio-parts'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import {
   BookOpen,
   CircleCheck,
@@ -24,6 +24,10 @@ import { Button, EmptyState, Progress, TaskRow } from './ui'
 import { Panel, PagedList, useBox, ViewTabs } from './paging'
 import { StoredPhoto } from './photo'
 import { StationCalendar } from './station-calendar'
+const DailyJournal = lazy(() =>
+  import('./daily-journal').then((module) => ({ default: module.DailyJournal })),
+)
+import type { JournalEntry } from '../lib/model'
 
 export type StationProps = {
   data: LifeData
@@ -35,6 +39,9 @@ export type StationProps = {
   onToggle: (id: string) => void
   onReview: () => void
   onDemo: () => void
+  journalDate: string
+  onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
+  onDeleteJournal: (entry: JournalEntry) => boolean
 }
 const titles: Record<Page, [string, string]> = {
   overview: ['ภาพรวมชีวิต', 'ทุกเรื่องสำคัญในมุมมองเดียว'],
@@ -45,6 +52,7 @@ const titles: Record<Page, [string, string]> = {
   library: ['พื้นที่เก็บความคิด', 'โน้ต ความสนใจ และสิ่งที่อยากทำ'],
   exercise: ['ขยับในจังหวะของคุณ', 'เวลาและกิจกรรมที่ให้ร่างกาย'],
   food: ['อาหารในวันของคุณ', 'มื้ออาหารและภาพบันทึก'],
+  journal: ['สมุดบันทึกชีวิต', 'เก็บวันนี้ไว้ แล้วกลับมาอ่านในวันข้างหน้า'],
 }
 
 export function Station(props: StationProps) {
@@ -82,22 +90,35 @@ export function Station(props: StationProps) {
               year: 'numeric',
             })}
           </time>
-          <Button variant="primary" onClick={action}>
-            <Plus size={16} />
-            <span>
-              {page === 'food'
-                ? 'บันทึกอาหาร'
-                : page === 'exercise'
-                  ? 'บันทึกกิจกรรม'
-                  : page === 'goals'
-                    ? 'ตั้งเป้าหมาย'
-                    : 'จดเพิ่ม'}
-            </span>
-          </Button>
+          {page !== 'journal' && (
+            <Button variant="primary" onClick={action}>
+              <Plus size={16} />
+              <span>
+                {page === 'food'
+                  ? 'บันทึกอาหาร'
+                  : page === 'exercise'
+                    ? 'บันทึกกิจกรรม'
+                    : page === 'goals'
+                      ? 'ตั้งเป้าหมาย'
+                      : 'จดเพิ่ม'}
+              </span>
+            </Button>
+          )}
         </div>
       </div>
       <div className="station-page-body">
-        {page === 'overview' ? (
+        {page === 'journal' ? (
+          <Suspense fallback={<p role="status">กำลังเปิดสมุดบันทึก…</p>}>
+            <DailyJournal
+              key={props.journalDate}
+              data={props.data}
+              today={today}
+              initialDate={props.journalDate}
+              onSave={props.onSaveJournal}
+              onDelete={props.onDeleteJournal}
+            />
+          </Suspense>
+        ) : page === 'overview' ? (
           <OverviewStation {...props} />
         ) : page === 'today' ? (
           <TodayStation {...props} />

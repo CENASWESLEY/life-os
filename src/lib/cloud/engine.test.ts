@@ -61,6 +61,27 @@ function setup(storage: Storage, scope = 'project:user') {
   }
 }
 describe('persistent cloud outbox', () => {
+  it('uploads a profile image before committing preferences, and retains pending edits if upload fails', async () => {
+    const session = setup(new MemoryStorage())
+    const before = emptyData(),
+      after = emptyData()
+    after.preferences.profilePhotoId = 'new-profile'
+    after.preferences.profileName = 'Custom name'
+    session.receive(encode(before))
+    session.engine.stage(before, after)
+    session.options.online = () => true
+    session.backend.ensurePhoto = vi.fn(async () => {
+      throw new Error('Storage unavailable')
+    })
+    await session.engine.flush()
+    expect(session.backend.commit).not.toHaveBeenCalled()
+    expect(session.engine.state.pending).toBe(1)
+    session.backend.ensurePhoto = vi.fn(async () => {})
+    await session.engine.flush()
+    expect(session.backend.ensurePhoto).toHaveBeenCalledWith('new-profile', expect.any(Function))
+    expect(session.backend.commit).toHaveBeenCalledOnce()
+    session.engine.stop()
+  })
   it('retains a conflicting edit until the user selects the cloud version', async () => {
     const session = setup(new MemoryStorage())
     const before = emptyData(),

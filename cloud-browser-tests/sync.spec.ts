@@ -34,7 +34,7 @@ async function login(page: Page, authorize = true) {
   return uid
 }
 async function settings(page: Page) {
-  await page.getByRole('button', { name: 'Supavit Mungmalee · ตั้งค่าและข้อมูล', exact: true }).click()
+  await page.getByRole('button', { name: / · ตั้งค่าและข้อมูล$/ }).click()
   return page.getByRole('dialog')
 }
 test('two browser sessions share data, preserve offline work, and migrate without replacing local records', async ({
@@ -140,7 +140,28 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
       canvas.width = 4
       canvas.height = 4
       canvas.getContext('2d')!.fillRect(0, 0, 4, 4)
-      return { ...data, photos: [{ id: 'cloud-test-photo', data: canvas.toDataURL('image/png') }] }
+      data.preferences.profileName = 'Cloud Journal Owner'
+      data.preferences.profilePhotoId = 'cloud-profile-photo'
+      const now = new Date().toISOString()
+      data.journal = [
+        {
+          id: `daily-${data.meals[0].date}`,
+          date: data.meals[0].date,
+          title: 'บันทึกจากเครื่องแรก',
+          body: 'เรื่องราวที่ต้องไปถึงอีกเครื่อง',
+          highlight: 'ได้เวลาเขียนอีกครั้ง',
+          mood: 'good',
+          createdAt: now,
+          updatedAt: now,
+        },
+      ]
+      return {
+        ...data,
+        photos: ['cloud-test-photo', 'cloud-profile-photo'].map((id) => ({
+          id,
+          data: canvas.toDataURL('image/png'),
+        })),
+      }
     })
     const dialog = await settings(a)
     await dialog.getByLabel('เลือกไฟล์สำรอง Life OS', { exact: true }).setInputFiles({
@@ -166,15 +187,26 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
     const download = await downloadPromise
     const exported = JSON.parse(await readFile((await download.path())!, 'utf8'))
     expect(exported.meals[0].id).toBe('cloud-test-meal')
-    expect(exported.photos[0].id).toBe('cloud-test-photo')
-    expect(exported.photos[0].data).toContain('data:image/png;base64,')
+    expect(exported.preferences.profileName).toBe('Cloud Journal Owner')
+    expect(
+      exported.photos.find((photo: { id: string }) => photo.id === 'cloud-test-photo').data,
+    ).toContain('data:image/png;base64,')
+    expect(
+      exported.photos.find((photo: { id: string }) => photo.id === 'cloud-profile-photo').data,
+    ).toContain('data:image/png;base64,')
+    expect(exported.journal[0].body).toBe('เรื่องราวที่ต้องไปถึงอีกเครื่อง')
     expect(
       await b.evaluate(async (raw) => {
         // @ts-expect-error Vite serves the source module for this isolated test.
         const { readBackup } = await import('/src/lib/photos.ts')
         return readBackup(raw).photos.length
       }, JSON.stringify(exported)),
-    ).toBe(1)
+    ).toBe(2)
+    await exportDialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
+    const avatar = b.locator('.header-profile img')
+    await expect(avatar).toHaveAttribute('src', /^blob:/)
+    await b.goto('http://127.0.0.1:5190/#journal')
+    await expect(b.getByLabel('บันทึกประจำวัน', { exact: true })).toHaveValue('เรื่องราวที่ต้องไปถึงอีกเครื่อง')
     await login(stranger, false)
     await expect(stranger.locator('.cloud-status')).toContainText('Cloud ต้องการการตรวจสอบ')
     await expect(stranger.locator('.insight-rose .insight-tile-reading > strong')).toHaveText(

@@ -90,7 +90,7 @@ test('stores a meal photo, exports it, and restores it after the image store is 
       }),
   )
   await settingsPart(settings, 'นำเข้า')
-  await settings.locator('input[type=file]').setInputFiles(path)
+  await settings.getByLabel('เลือกไฟล์สำรอง Life OS', { exact: true }).setInputFiles(path)
   await settings.getByRole('button', { name: 'ยืนยันแทนที่ข้อมูล', exact: true }).click()
   await expect(settings.locator('.import-confirmation')).toHaveCount(0)
   await settings.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()

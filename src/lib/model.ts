@@ -105,10 +105,30 @@ export const mealSchema = z.object({
   createdAt: timestampSchema,
 })
 export const preferencesSchema = z.object({
+  profileName: z.string().trim().min(1).max(80).default('Supavit Mungmalee'),
+  profilePhotoId: z.string().max(100).default(''),
+  profilePhotoPosition: z.number().min(0).max(100).default(25),
+  profilePhotoZoom: z.number().min(1).max(4).default(2.2),
   theme: z.enum(['ivory', 'gold', 'aurora']).default('ivory'),
   wallpaper: z.boolean().default(true),
   motion: z.boolean().default(true),
 })
+export const journalSchema = z
+  .object({
+    id: idSchema,
+    date: dateSchema.refine(Boolean),
+    title: z.string().trim().max(200),
+    body: z.string().max(100000),
+    mood: z.enum(['', 'great', 'good', 'neutral', 'low', 'hard']),
+    highlight: z.string().trim().max(1000),
+    createdAt: timestampSchema,
+    updatedAt: timestampSchema,
+  })
+  .refine((entry) => entry.id === `daily-${entry.date}`, 'รหัสบันทึกต้องตรงกับวันที่')
+  .refine(
+    (entry) => Boolean(entry.body.trim() || entry.title || entry.highlight || entry.mood),
+    'เขียนบันทึกหรือเลือกอารมณ์ก่อนบันทึก',
+  )
 export const dataSchema = z
   .object({
     version: z.literal(1),
@@ -118,7 +138,8 @@ export const dataSchema = z
     notes: z.array(noteSchema).max(20000),
     workouts: z.array(workoutSchema).max(20000).default([]),
     meals: z.array(mealSchema).max(20000).default([]),
-    preferences: preferencesSchema.default({ theme: 'ivory', wallpaper: true, motion: true }),
+    journal: z.array(journalSchema).max(40000).default([]),
+    preferences: preferencesSchema.default(() => preferencesSchema.parse({})),
     review: z.object({
       reflection: z.string().max(50000),
       intention: z.string().max(50000),
@@ -126,7 +147,15 @@ export const dataSchema = z
     }),
   })
   .superRefine((data, ctx) => {
-    for (const key of ['tasks', 'events', 'goals', 'notes', 'workouts', 'meals'] as const) {
+    for (const key of [
+      'tasks',
+      'events',
+      'goals',
+      'notes',
+      'workouts',
+      'meals',
+      'journal',
+    ] as const) {
       const ids = data[key].map((item) => item.id)
       if (new Set(ids).size !== ids.length)
         ctx.addIssue({ code: 'custom', path: [key], message: 'มีรหัสข้อมูลซ้ำ' })
@@ -145,8 +174,17 @@ export type Note = z.infer<typeof noteSchema>
 export type LifeData = z.infer<typeof dataSchema>
 export type Workout = z.infer<typeof workoutSchema>
 export type Meal = z.infer<typeof mealSchema>
+export type JournalEntry = z.infer<typeof journalSchema>
 export type Page =
-  'overview' | 'today' | 'calendar' | 'tasks' | 'goals' | 'library' | 'exercise' | 'food'
+  | 'overview'
+  | 'today'
+  | 'calendar'
+  | 'tasks'
+  | 'goals'
+  | 'library'
+  | 'exercise'
+  | 'food'
+  | 'journal'
 export type EntryKind = 'task' | 'event' | 'goal' | 'note'
 export type AgendaEntry = {
   id: string
@@ -170,7 +208,8 @@ export function emptyData(): LifeData {
     notes: [],
     workouts: [],
     meals: [],
-    preferences: { theme: 'ivory', wallpaper: true, motion: true },
+    journal: [],
+    preferences: preferencesSchema.parse({}),
     review: { reflection: '', intention: '', savedAt: '' },
   }
 }

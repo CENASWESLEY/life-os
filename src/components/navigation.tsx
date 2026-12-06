@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import {
   BookOpen,
+  NotebookPen,
   CalendarDays,
   CircleCheck,
   Dumbbell,
@@ -21,6 +22,12 @@ export const navigation = [
   { id: 'exercise', label: 'ออกกำลังกาย', icon: Dumbbell, description: 'กิจกรรม เซ็ต และความสม่ำเสมอ' },
   { id: 'food', label: 'อาหาร', icon: Utensils, description: 'มื้ออาหารและภาพบันทึก' },
   { id: 'library', label: 'คลัง', icon: BookOpen, description: 'โน้ตและความสนใจ' },
+  {
+    id: 'journal',
+    label: 'สมุดบันทึก',
+    icon: NotebookPen,
+    description: 'เรื่องราวรายวัน เล่มรายเดือนและรายปี',
+  },
 ] as const
 
 export function NavigationMenu({
@@ -30,6 +37,7 @@ export function NavigationMenu({
   onClose,
   onNavigate,
   onReview,
+  profileName,
 }: {
   open: boolean
   page: Page
@@ -37,6 +45,7 @@ export function NavigationMenu({
   onClose: () => void
   onNavigate: (page: Page) => void
   onReview: () => void
+  profileName: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -82,7 +91,7 @@ export function NavigationMenu({
       <div className="navigation-heading">
         <div>
           <h2 id="navigation-title">เลือกพื้นที่ของคุณ</h2>
-          <p>Supavit Mungmalee</p>
+          <p>{profileName}</p>
         </div>
         <button className="icon-button" onClick={onClose} aria-label="ปิดเมนู">
           <X size={21} />

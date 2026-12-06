@@ -30,6 +30,7 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
     'library',
     'food',
     'exercise',
+    'journal',
   ]) {
     await page.goto(`${baseURL}#${route}`)
     await expect(page.locator('h1')).toBeVisible()

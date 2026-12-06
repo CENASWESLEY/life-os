@@ -14,7 +14,8 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
     local.data.goals.length +
     local.data.notes.length +
     local.data.meals.length +
-    local.data.workouts.length
+    local.data.workouts.length +
+    local.data.journal.length
   return (
     <section data-page-label="Cloud" className="settings-section cloud-settings">
       <h3>

@@ -128,7 +128,7 @@ test('exports and validates a backup before replacing data', async ({ page }, te
   const backup = JSON.parse(await readFile(backupPath, 'utf8'))
   expect(backup.version).toBe(1)
   expect(backup.tasks).toHaveLength(6)
-  const fileInput = dialog.locator('input[type=file]')
+  const fileInput = dialog.getByLabel('เลือกไฟล์สำรอง Life OS', { exact: true })
   await settingsPart(dialog, 'นำเข้า')
   await fileInput.setInputFiles({
     name: 'broken.json',
