@@ -51,12 +51,12 @@ test('dark Eisenhower text stays readable for both empty and populated quadrants
       })
     })
   await expect(page.locator('.station-matrix .empty-state')).toHaveCount(4)
-  expect(await contrastFailures()).toEqual([])
+  await expect.poll(contrastFailures).toEqual([])
   await page.goto('/#overview')
   await page.getByRole('button', { name: 'ลองข้อมูลตัวอย่าง', exact: true }).click()
   await page.goto('/#tasks')
   await expect(page.locator('.station-matrix .task-title').first()).toBeVisible()
-  expect(await contrastFailures()).toEqual([])
+  await expect.poll(contrastFailures).toEqual([])
 })
 
 test('selected photographs load locally, with no decorative food-page image', async ({

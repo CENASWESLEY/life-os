@@ -4,6 +4,8 @@ Personal local-first web application for Supavit Mungmalee. Primary language Tha
 
 ## Confirmed user needs
 
+- The journal has its own approved Zodiac Edition: ornate gold engraved illustrations, twelve dark jewel month colors and a dedicated dark/gold reading environment across day/month/year. The selected global theme remains available on all other routes. This is a decorative month/sign identity, not horoscope analysis or a birth-date mapping tool.
+
 - Editable display name and personal profile photo, with vertical crop and zoom controls. Include profile data and the photo in JSON backups and optional Firebase sync.
 - A daily journal separate from the note library: freeform writing, optional mood and a daily highlight. Monthly and yearly summaries use actual recorded days and moods; no AI-generated interpretation. Read in chronological book pages with a contents list, search, month covers, and an offline HTML book export.
 - Journal drafts are device-scoped, persistent only on trusted devices, and require explicit save before appearing in summaries, backup or cloud. Preserve open drafts if the saved entry changes elsewhere.

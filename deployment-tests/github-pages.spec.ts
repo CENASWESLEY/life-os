@@ -35,6 +35,24 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
     await page.goto(`${baseURL}#${route}`)
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.app-shell')).toHaveAttribute('data-page', route)
+    if (route === 'journal') {
+      await page.getByRole('button', { name: 'รายปี', exact: true }).click()
+      await expect(page.locator('.zodiac-cover-art')).toHaveCount(12)
+      await expect
+        .poll(() =>
+          page
+            .locator('.zodiac-cover-art')
+            .evaluateAll(
+              (nodes) =>
+                nodes.filter(
+                  (node) =>
+                    (node as HTMLImageElement).complete &&
+                    (node as HTMLImageElement).naturalWidth > 0,
+                ).length,
+            ),
+        )
+        .toBe(12)
+    }
   }
   await page.evaluate(() => document.fonts.ready)
   expect(failures).toEqual([])

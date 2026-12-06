@@ -3,6 +3,20 @@
   "generatedAt": "2026-11-29T00:00:00Z",
   "title": "Design System: Life OS",
   "extensions": {
+    "journalZodiac": {
+      "scope": "journal route only; approved 2026-12-06",
+      "colors": {
+        "page": "#0e1113",
+        "panel": "#181d20",
+        "ink": "#f1e8d8",
+        "muted": "#b9b1a4",
+        "gold": "#d6b983"
+      },
+      "artwork": "public/images/zodiac/{sign}.webp",
+      "provenance": "public/images/zodiac/SOURCES.md",
+      "covers": "Live HTML labels over twelve individually authored gold engraved zodiac plates, fine double frame and shaded spine; four columns by three rows on wide desktop, one column on phones.",
+      "behavior": "Decorative month/sign mapping; no birth-date calculator. Dedicated route theme never changes the stored global theme. Daily/monthly headings reuse the corresponding artwork; mobile summary collapses; cards stay fixed on hover."
+    },
     "shadows": [
       {
         "name": "panel-ivory",
@@ -82,22 +96,10 @@
       "collapseBelow": "1251px"
     },
     "goldMatrix": {
-      "urgent": [
-        "#3b2a29",
-        "#302528"
-      ],
-      "important": [
-        "#23392f",
-        "#26332d"
-      ],
-      "delegate": [
-        "#293345",
-        "#262d3a"
-      ],
-      "quiet": [
-        "#372e40",
-        "#302933"
-      ],
+      "urgent": ["#3b2a29", "#302528"],
+      "important": ["#23392f", "#26332d"],
+      "delegate": ["#293345", "#262d3a"],
+      "quiet": ["#372e40", "#302933"],
       "ink": "#f7f7f5",
       "muted": "#c6cdc9"
     }

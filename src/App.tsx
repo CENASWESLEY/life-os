@@ -47,6 +47,7 @@ import './studio.css'
 import './atmosphere.css'
 import './cloud.css'
 import './daily-journal.css'
+import './zodiac-journal.css'
 
 type Overlay =
   | { type: 'edit'; target: EditorTarget; instant?: boolean }
@@ -105,7 +106,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = data.preferences.theme
     document.documentElement.dataset.motion = data.preferences.motion ? 'on' : 'off'
-  }, [data.preferences.theme, data.preferences.motion])
+    document.documentElement.dataset.page = page
+  }, [data.preferences.theme, data.preferences.motion, page])
 
   useEffect(() => {
     const url = new URL(location.href)

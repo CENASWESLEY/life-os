@@ -19,6 +19,9 @@ import { Button } from './ui'
 import { ViewTabs } from './paging'
 import { journalBookHTML } from '../lib/journal-book'
 import { readDraft, removeDraft, writeDraft } from '../lib/journal-drafts'
+import { zodiacArtwork, zodiacForDate, zodiacVolumes } from '../lib/zodiac'
+import { ZodiacFrame } from './zodiac-frame'
+import type { CSSProperties } from 'react'
 
 export function DailyJournal({
   data,
@@ -38,6 +41,7 @@ export function DailyJournal({
   const [readingDate, setReadingDate] = useState('')
   const [yearBook, setYearBook] = useState(false)
   const [query, setQuery] = useState('')
+  const [summaryOpen, setSummaryOpen] = useState(false)
   const layout = useRef<HTMLDivElement>(null)
   const reader = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -53,6 +57,8 @@ export function DailyJournal({
   const found = filtered.findIndex((entry) => entry.date === readingDate)
   const index = found >= 0 ? found : Math.max(0, filtered.length - 1)
   const entry = filtered[index]
+  const volume = zodiacForDate(date)
+  const readingVolume = zodiacForDate(entry?.date || date)
   useLayoutEffect(() => {
     if (
       !readingDate ||
@@ -89,7 +95,7 @@ export function DailyJournal({
         ? formatDate(date, { month: 'long', year: 'numeric' })
         : date.slice(0, 4)
   return (
-    <div className="daily-journal">
+    <div className="daily-journal zodiac-edition" data-view={view} data-sign={volume.id}>
       <div className="diary-toolbar">
         <ViewTabs
           label="มุมมองสมุดบันทึก"
@@ -165,12 +171,22 @@ export function DailyJournal({
         </div>
       </div>
       <div className="diary-layout" ref={layout}>
-        <aside className="diary-index">
+        <aside className="diary-index" data-expanded={summaryOpen}>
           <div className="diary-index-title">
             <BookOpen size={23} />
             <h2>{periodLabel}</h2>
             <p>{data.preferences.profileName}</p>
           </div>
+          <button
+            type="button"
+            className="diary-summary-toggle"
+            aria-expanded={summaryOpen}
+            aria-controls="diary-summary-details"
+            onClick={() => setSummaryOpen(!summaryOpen)}
+          >
+            <span>สรุปและอารมณ์ · {summary.pages.length} วันที่บันทึก</span>
+            <ChevronRight size={16} />
+          </button>
           {view === 'daily' && (
             <div className="diary-calendar">
               <div className="diary-calendar-heading">
@@ -211,57 +227,59 @@ export function DailyJournal({
               <small>จุดใต้วันที่ = มีบันทึกแล้ว</small>
             </div>
           )}
-          <dl className="diary-stats">
-            <div>
-              <dt>วันที่เก็บไว้</dt>
-              <dd>
-                {summary.pages.length}
-                <small> วัน</small>
-              </dd>
-            </div>
-            <div>
-              <dt>เขียนต่อเนื่องสูงสุด</dt>
-              <dd>
-                {summary.longestStreak}
-                <small> วัน</small>
-              </dd>
-            </div>
-          </dl>
-          <section className="diary-moods">
-            <h3>อารมณ์ที่บันทึกไว้</h3>
-            {summary.recordedMoods ? (
-              summary.distribution.map((mood) => (
-                <div className="diary-mood-row" key={mood.id}>
-                  <span>{mood.label}</span>
-                  <div>
-                    <i
-                      data-mood={mood.id}
-                      style={{ width: `${(100 * mood.count) / summary.recordedMoods}%` }}
-                    />
+          <div className="diary-index-body" id="diary-summary-details">
+            <dl className="diary-stats">
+              <div>
+                <dt>วันที่เก็บไว้</dt>
+                <dd>
+                  {summary.pages.length}
+                  <small> วัน</small>
+                </dd>
+              </div>
+              <div>
+                <dt>เขียนต่อเนื่องสูงสุด</dt>
+                <dd>
+                  {summary.longestStreak}
+                  <small> วัน</small>
+                </dd>
+              </div>
+            </dl>
+            <section className="diary-moods">
+              <h3>อารมณ์ที่บันทึกไว้</h3>
+              {summary.recordedMoods ? (
+                summary.distribution.map((mood) => (
+                  <div className="diary-mood-row" key={mood.id}>
+                    <span>{mood.label}</span>
+                    <div>
+                      <i
+                        data-mood={mood.id}
+                        style={{ width: `${(100 * mood.count) / summary.recordedMoods}%` }}
+                      />
+                    </div>
+                    <span>{mood.count}</span>
                   </div>
-                  <span>{mood.count}</span>
-                </div>
-              ))
-            ) : (
-              <p>เลือกอารมณ์ในแต่ละวัน แล้วกลับมาดูจังหวะของตัวเอง</p>
+                ))
+              ) : (
+                <p>เลือกอารมณ์ในแต่ละวัน แล้วกลับมาดูจังหวะของตัวเอง</p>
+              )}
+              <small>นับเฉพาะวันที่คุณเลือกอารมณ์</small>
+            </section>
+            {view !== 'daily' && (
+              <Button
+                onClick={() =>
+                  downloadFile(
+                    `life-os-journal-${period}.html`,
+                    journalBookHTML(data.preferences.profileName, periodLabel, summary.pages),
+                    'text/html;charset=utf-8',
+                  )
+                }
+                disabled={!summary.pages.length}
+              >
+                <Download size={16} />
+                ดาวน์โหลดเล่มนี้
+              </Button>
             )}
-            <small>นับเฉพาะวันที่คุณเลือกอารมณ์</small>
-          </section>
-          {view !== 'daily' && (
-            <Button
-              onClick={() =>
-                downloadFile(
-                  `life-os-journal-${period}.html`,
-                  journalBookHTML(data.preferences.profileName, periodLabel, summary.pages),
-                  'text/html;charset=utf-8',
-                )
-              }
-              disabled={!summary.pages.length}
-            >
-              <Download size={16} />
-              ดาวน์โหลดเล่มนี้
-            </Button>
-          )}
+          </div>
         </aside>
         {view === 'daily' ? (
           <JournalEditor
@@ -290,16 +308,18 @@ export function DailyJournal({
               </Button>
             </div>
             <div className="diary-shelf">
-              {Array.from({ length: 12 }, (_, month) => {
+              {zodiacVolumes.map((sign, month) => {
                 const first = `${date.slice(0, 4)}-${String(month + 1).padStart(2, '0')}-01`
                 const count = data.journal.filter((row) =>
                   row.date.startsWith(first.slice(0, 7)),
                 ).length
                 return (
                   <button
-                    className="diary-cover"
+                    className="diary-cover zodiac-cover"
                     key={first}
-                    data-tone={month % 4}
+                    data-sign={sign.id}
+                    style={{ '--cover-ground': sign.ground } as CSSProperties}
+                    aria-label={`เปิดสมุด ${formatDate(first, { month: 'long', year: 'numeric' })} ราศี${sign.name}`}
                     onClick={() => {
                       setDate(first)
                       setView('monthly')
@@ -307,10 +327,25 @@ export function DailyJournal({
                       setQuery('')
                     }}
                   >
-                    <BookOpen size={20} />
-                    <strong>{formatDate(first, { month: 'long' })}</strong>
-                    <span>{count ? `${count} วันที่บันทึกไว้` : 'ยังไม่มีบันทึก'}</span>
-                    <small>{date.slice(0, 4)}</small>
+                    <img
+                      className="zodiac-cover-art"
+                      src={zodiacArtwork(sign.id)}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="zodiac-spine" aria-hidden="true" />
+                    <ZodiacFrame />
+                    <span className="zodiac-cover-copy">
+                      <strong>{formatDate(first, { month: 'long' })}</strong>
+                      <span>ราศี{sign.name}</span>
+                      <small>{sign.english}</small>
+                    </span>
+                    <span className="zodiac-cover-footer">
+                      <span>{count ? `${count} วันที่บันทึกไว้` : 'ยังไม่มีบันทึก'}</span>
+                      <small>{date.slice(0, 4)}</small>
+                    </span>
                   </button>
                 )
               })}
@@ -318,9 +353,24 @@ export function DailyJournal({
             <p className="diary-shelf-caption">เรื่องราวธรรมดาของวันนี้ อาจเป็นหน้าที่คุณอยากกลับมาอ่าน</p>
           </section>
         ) : (
-          <section className="diary-book-panel">
-            <div className="diary-section-heading">
-              <h2>{view === 'yearly' ? `เรื่องราวของปี ${period}` : 'เปิดอ่านเดือนนี้'}</h2>
+          <section className="diary-book-panel" data-sign={readingVolume.id}>
+            <div className="diary-section-heading diary-volume-heading">
+              <img
+                className="diary-chapter-art"
+                src={zodiacArtwork(readingVolume.id)}
+                alt=""
+                aria-hidden="true"
+              />
+              <div>
+                <h2>
+                  {view === 'yearly'
+                    ? `เรื่องราวของปี ${period}`
+                    : formatDate(date, { month: 'long', year: 'numeric' })}
+                </h2>
+                <p>
+                  ราศี{readingVolume.name} · {readingVolume.english}
+                </p>
+              </div>
               <label className="diary-search">
                 <Search size={16} />
                 <input
@@ -457,6 +507,7 @@ function JournalEditor({
   onSave: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
   onDelete: (entry: JournalEntry) => boolean
 }) {
+  const volume = zodiacForDate(date)
   const [recovered] = useState(() => readDraft(date))
   const [form, setForm] = useState(() => recovered?.entry || entry || newJournal(date))
   const [baseUpdatedAt, setBaseUpdatedAt] = useState(
@@ -518,10 +569,21 @@ function JournalEditor({
   }
   return (
     <section className="diary-writing-page">
-      <div className="diary-writing-header">
+      <div className="diary-writing-header diary-volume-heading" data-sign={volume.id}>
+        <img
+          className="diary-chapter-art"
+          src={zodiacArtwork(volume.id)}
+          alt=""
+          aria-hidden="true"
+        />
         <div>
           <Feather size={21} />
-          <h2>เรื่องราวของวันนี้</h2>
+          <div>
+            <h2>เรื่องราวของวันนี้</h2>
+            <p>
+              ราศี{volume.name} · {volume.english}
+            </p>
+          </div>
         </div>
         <span role="status">
           {dirty
