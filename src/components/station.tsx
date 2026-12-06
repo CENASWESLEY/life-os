@@ -17,6 +17,9 @@ import type { AgendaEntry, Goal, LifeData, Meal, Note, Page, Task, Workout } fro
 import type { EditorTarget } from './editors'
 import type { HealthTarget } from './health'
 import { agendaEntries, conflictingEntries, quadrants } from '../lib/model'
+import { eisenhowerAnimals } from '../lib/eisenhower'
+import { BackgroundPicture } from './appearance'
+import { MatrixClock } from './matrix-clock'
 import { mealLabels } from '../lib/fitness'
 import { totalReps, workoutTitle } from '../lib/health-insights'
 import { HealthJournal } from './health-journal'
@@ -238,10 +241,12 @@ function TasksList({
   items,
   props,
   label = 'งาน',
+  quadrant,
 }: {
   items: Task[]
   props: StationProps
   label?: string
+  quadrant?: Task['quadrant']
 }) {
   return (
     <PagedList
@@ -262,7 +267,7 @@ function TasksList({
         <EmptyState
           title="ไม่มีงานในส่วนนี้"
           action="เพิ่มงาน"
-          onAction={() => props.onEdit({ kind: 'task', date: props.today })}
+          onAction={() => props.onEdit({ kind: 'task', date: props.today, quadrant })}
         />
       }
     />
@@ -546,7 +551,8 @@ function TasksStation(props: StationProps) {
             : true),
   )
   return (
-    <div className="station-layout" ref={ref}>
+    <div className={`station-layout ${view === 'matrix' ? 'matrix-themed' : ''}`} ref={ref}>
+      {view === 'matrix' && <MatrixClock motion={props.data.preferences.motion} />}
       <div className="station-tab-and-filter">
         <ViewTabs
           value={view}
@@ -598,13 +604,27 @@ function TasksStation(props: StationProps) {
                   )
                 }
                 count={filtered.filter((task) => task.quadrant === item.id).length}
-                className={`matrix-${item.tone}`}
+                className={`matrix-${item.tone} matrix-illustrated matrix-animal-${item.id}`}
               >
-                <TasksList
-                  items={filtered.filter((task) => task.quadrant === item.id)}
-                  props={props}
-                  label={item.title}
+                <span className="matrix-card-aura" aria-hidden="true">
+                  <i />
+                  <i />
+                </span>
+                <BackgroundPicture
+                  preferences={props.data.preferences}
+                  slot={`matrix-${item.id}`}
+                  fallback={`${import.meta.env.BASE_URL}images/eisenhower/${eisenhowerAnimals[item.id].image}.webp`}
+                  className="matrix-animal-art"
                 />
+                <div className="matrix-workarea">
+                  <p className="matrix-intent">{item.action}</p>
+                  <TasksList
+                    items={filtered.filter((task) => task.quadrant === item.id)}
+                    props={props}
+                    label={item.title}
+                    quadrant={item.id}
+                  />
+                </div>
               </Panel>
             ))
         ) : (

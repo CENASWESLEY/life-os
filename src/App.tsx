@@ -51,6 +51,7 @@ import './cloud.css'
 import './daily-journal.css'
 import './zodiac-journal.css'
 import './personal-atmosphere.css'
+import './eisenhower.css'
 
 type Overlay =
   | { type: 'edit'; target: EditorTarget; instant?: boolean }

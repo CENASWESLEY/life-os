@@ -24,6 +24,7 @@ export type EditorTarget = {
   date?: string
   time?: string
   goalId?: string
+  quadrant?: Task['quadrant']
 }
 type EditorProps = {
   instant?: boolean
@@ -171,7 +172,7 @@ function TaskEditor({ target, data, onSave, onDelete, onClose }: EditorProps) {
         plannedDate: target.date || '',
         startTime: target.time || '',
         goalId: target.goalId || '',
-        quadrant: target.goalId ? 'schedule' : 'inbox',
+        quadrant: target.quadrant || (target.goalId ? 'schedule' : 'inbox'),
       },
   )
   const [error, setError] = useState('')

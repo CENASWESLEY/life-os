@@ -35,6 +35,27 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
     await page.goto(`${baseURL}#${route}`)
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.app-shell')).toHaveAttribute('data-page', route)
+    if (route === 'tasks') {
+      const illustrations = page.locator('.matrix-animal-art')
+      await expect(illustrations).toHaveCount(4)
+      await expect
+        .poll(() =>
+          illustrations.evaluateAll(
+            (nodes) =>
+              nodes.filter(
+                (node) =>
+                  (node as HTMLImageElement).complete &&
+                  (node as HTMLImageElement).naturalWidth > 0,
+              ).length,
+          ),
+        )
+        .toBe(4)
+      for (const image of await illustrations.all())
+        await expect(image).toHaveAttribute(
+          'src',
+          /\/life-os\/images\/eisenhower\/(dragon|tiger|rhino|otters)\.webp$/,
+        )
+    }
     if (route === 'overview') {
       await page.getByRole('button', { name: 'สลับโหมดราชสำนัก', exact: true }).click()
       const image = await page

@@ -1,0 +1,488 @@
+/* These four illustrated surfaces own their palette in every studio theme. */
+:root .station-tasks .station-matrix .station-panel.matrix-illustrated {
+  --ink: #fff5e8;
+  --muted: #ffdfd3;
+  --line: #ffda8a50;
+  --accent: #ffe39b;
+  --matrix-ground: #76122a;
+  --matrix-vivid: #de1732;
+  --aura: #ff3617;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    110deg,
+    var(--matrix-ground) 0%,
+    var(--matrix-ground) 70%,
+    var(--matrix-vivid)
+  );
+  color: var(--ink);
+  border-radius: 22px;
+  padding-inline: 22px;
+  box-shadow:
+    inset 0 0 0 1.5px #ffd47d,
+    inset 0 2px 3px #fff0d512,
+    0 16px 30px -25px #09050dcc;
+}
+:root .station-tasks .station-matrix .matrix-illustrated.matrix-important {
+  --matrix-ground: #775208;
+  --matrix-vivid: #e9ad0b;
+  --muted: #fff0cc;
+  --accent: #ffedb5;
+  --aura: #ffd329;
+}
+:root .station-tasks .station-matrix .matrix-illustrated.matrix-delegate {
+  --matrix-ground: #582183;
+  --matrix-vivid: #a02ede;
+  --muted: #f4ddff;
+  --accent: #ffdfab;
+  --aura: #d778ff;
+}
+:root .station-tasks .station-matrix .matrix-illustrated.matrix-quiet {
+  --matrix-ground: #07506a;
+  --matrix-vivid: #05a3c9;
+  --muted: #ddf8ff;
+  --accent: #fff0bd;
+  --aura: #62e5ff;
+}
+.matrix-illustrated::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--matrix-ground) 0%,
+    color-mix(in srgb, var(--matrix-ground) 94%, transparent) 35%,
+    color-mix(in srgb, var(--matrix-ground) 45%, transparent) 60%,
+    transparent 100%
+  );
+}
+.matrix-illustrated::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #ffd47d;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: inset 0 1px 2px #fff2b03d;
+}
+.matrix-illustrated .task-main,
+.matrix-illustrated .check-target {
+  position: relative;
+  z-index: 1;
+}
+.matrix-urgent .task-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--matrix-ground),
+    color-mix(in srgb, var(--matrix-ground) 82%, transparent) 40%,
+    transparent 90%
+  );
+  z-index: 0;
+}
+.matrix-animal-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right center;
+  z-index: -2;
+  pointer-events: none;
+  opacity: min(1, calc(var(--background-opacity, 0.75) + 0.23));
+  filter: brightness(1.12) saturate(1.2);
+  mask-image: linear-gradient(90deg, transparent, #000 26%);
+  transition:
+    transform 600ms var(--ease-out),
+    opacity 400ms ease;
+}
+.matrix-illustrated .station-panel-content {
+  position: static;
+  min-height: 0;
+}
+.matrix-workarea {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  width: 65%;
+}
+.matrix-intent {
+  color: var(--accent);
+  font-size: 0.75rem;
+  margin: 7px 0 5px;
+  flex-shrink: 0;
+}
+.matrix-workarea > .paged-list {
+  min-height: 0;
+  flex: 1;
+}
+:root .station-tasks .station-matrix .matrix-illustrated .station-panel-heading {
+  height: 53px;
+  border-color: var(--line);
+}
+:root
+  .station-tasks
+  .station-matrix
+  .matrix-illustrated
+  :is(.station-panel-heading h2, .task-title, .empty-state h3) {
+  color: var(--ink);
+}
+:root .station-tasks .station-matrix .matrix-illustrated .station-panel-heading h2 {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.matrix-illustrated .station-panel-heading h2 > span {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--matrix-ground) 70%, var(--accent));
+  min-width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+:root
+  .station-tasks
+  .station-matrix
+  .matrix-illustrated
+  :is(.task-meta, .empty-state p, .pager > span) {
+  color: var(--muted);
+}
+:root .station-tasks .station-matrix .matrix-illustrated :is(.due-text, .goal-tag) {
+  color: var(--accent);
+}
+:root .station-tasks .station-matrix .matrix-illustrated .check-visual {
+  background: var(--matrix-ground);
+  border-color: var(--muted);
+}
+.matrix-illustrated .task-main {
+  min-width: 0;
+}
+.matrix-illustrated .task-row {
+  border-color: var(--line);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--matrix-ground) 92%, transparent);
+  padding-inline: 6px;
+}
+.matrix-illustrated .task-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 60% 120%,
+    color-mix(in srgb, var(--aura) 48%, transparent),
+    transparent 75%
+  );
+  animation: matrix-row-aura 5s ease-in-out infinite alternate;
+}
+.matrix-urgent .task-row::before {
+  background-image: url('/images/eisenhower/flames.webp');
+  background-size: cover;
+  background-position: center bottom;
+  opacity: 0.55;
+}
+.matrix-card-aura {
+  position: absolute;
+  inset: 35% 15% 0 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.matrix-card-aura i {
+  position: absolute;
+  width: 100%;
+  height: 110%;
+  background: radial-gradient(
+    ellipse at 35% 85%,
+    color-mix(in srgb, var(--aura) 42%, transparent),
+    transparent 68%
+  );
+  animation: matrix-aura-drift 7s ease-in-out infinite alternate;
+}
+.matrix-card-aura i + i {
+  animation-delay: -3s;
+  opacity: 0.45;
+}
+.matrix-urgent .matrix-card-aura {
+  background-image: url('/images/eisenhower/flames.webp');
+  background-size: cover;
+  background-position: left bottom;
+  opacity: 0.42;
+  animation: matrix-aura-drift 6s ease-in-out infinite alternate;
+}
+.matrix-quiet .matrix-card-aura i {
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    transparent 35%,
+    #75e8ff55 36%,
+    transparent 38%,
+    transparent 50%,
+    #75e8ff40 51%,
+    transparent 53%
+  );
+}
+:root .station-tasks .station-matrix .matrix-illustrated .button-secondary {
+  background: var(--matrix-ground);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+:root .station-tasks .station-matrix .matrix-illustrated .button-secondary:hover {
+  background: color-mix(in srgb, var(--matrix-ground) 85%, var(--accent));
+}
+.matrix-illustrated .pager button {
+  background: var(--matrix-ground);
+  color: var(--accent);
+}
+.matrix-illustrated .pager button:disabled {
+  opacity: 0.35;
+}
+.matrix-illustrated .paged-empty {
+  align-self: start;
+  padding-top: 10px;
+}
+.matrix-illustrated .empty-state h3 {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.matrix-illustrated :is(button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .matrix-illustrated:hover .matrix-animal-art {
+    transform: scale(1.025);
+    opacity: min(1, calc(var(--background-opacity, 0.75) + 0.25));
+  }
+}
+.station-matrix.is-compact .matrix-animal-art {
+  width: 100%;
+  height: auto;
+  max-height: 58%;
+  top: auto;
+  bottom: 0;
+  object-fit: contain;
+  object-position: right bottom;
+  mask-image: linear-gradient(180deg, transparent, #000 12%);
+}
+.station-matrix.is-compact .matrix-workarea {
+  width: 100%;
+}
+.station-matrix.is-compact .matrix-illustrated::after {
+  background: linear-gradient(
+    180deg,
+    var(--matrix-ground) 0%,
+    color-mix(in srgb, var(--matrix-ground) 95%, transparent) 32%,
+    color-mix(in srgb, var(--matrix-ground) 62%, transparent) 65%,
+    transparent 100%
+  );
+}
+.station-matrix.is-compact .matrix-illustrated .task-row {
+  background: color-mix(in srgb, var(--matrix-ground) 92%, transparent);
+  padding-inline: 6px;
+}
+@media (max-height: 750px) and (min-width: 800px) {
+  :root .station-tasks .station-matrix:not(.is-compact) .matrix-illustrated .station-panel-heading {
+    height: 43px;
+  }
+  .station-matrix:not(.is-compact) .matrix-intent {
+    margin: 4px 0 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-animal-art {
+    transition: none;
+  }
+  .matrix-illustrated:hover .matrix-animal-art {
+    transform: none;
+  }
+}
+:root[data-motion='off'] .matrix-animal-art {
+  transition: none;
+}
+:root[data-motion='off'] .matrix-illustrated:hover .matrix-animal-art {
+  transform: none;
+}
+
+/* The task page has its own Chinese-inspired gold time wheel; no portrait wallpaper. */
+:root[data-page='tasks'] {
+  --task-page-ground: #f9f4e9;
+  --clock-gold: #af792a;
+  --clock-ground: #fffaf0;
+}
+:root[data-page='tasks'][data-theme='gold'] {
+  --task-page-ground: #120d12;
+  --clock-gold: #e6bd64;
+  --clock-ground: #151015;
+}
+.app-shell[data-page='tasks'] .ambient-surface {
+  background:
+    radial-gradient(
+      ellipse at 50% 10%,
+      color-mix(in srgb, var(--clock-gold) 12%, transparent),
+      transparent 55%
+    ),
+    var(--task-page-ground);
+}
+.app-shell[data-page='tasks'] :is(.ambient-photo, .ambient-veil, .ambient-ribbon) {
+  display: none;
+}
+.station-tasks .matrix-themed {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.matrix-clock-scene {
+  --clock-size: min(74vw, 800px);
+  position: absolute;
+  width: var(--clock-size);
+  height: calc(var(--clock-size) * 0.5);
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--clock-gold);
+  opacity: 0.78;
+}
+.matrix-clock-wheel {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  animation: matrix-clock-orbit 160s linear infinite;
+}
+.matrix-clock-wheel .clock-ground {
+  stroke: var(--clock-ground);
+}
+.matrix-clock-wheel text {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+}
+.matrix-clock-animals {
+  position: absolute;
+  left: 50%;
+  top: 42px;
+  width: 50px;
+  height: 50px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--clock-ground);
+  box-shadow: inset 0 0 0 1px var(--clock-gold);
+}
+.matrix-clock-animals span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  opacity: 0;
+  animation: matrix-animal-cycle 40s linear infinite;
+}
+.matrix-clock-animals span:first-child {
+  opacity: 1;
+}
+@keyframes matrix-clock-orbit {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes matrix-animal-cycle {
+  0% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.95);
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(6deg) scale(1);
+  }
+  25%,
+  99% {
+    opacity: 0;
+    transform: rotate(20deg) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.95);
+  }
+}
+@keyframes matrix-aura-drift {
+  from {
+    transform: translate3d(-1%, 3%, 0) scale(0.98);
+    opacity: 0.5;
+  }
+  to {
+    transform: translate3d(2%, -3%, 0) scale(1.03);
+    opacity: 0.8;
+  }
+}
+@keyframes matrix-row-aura {
+  from {
+    transform: translateY(4px);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(-2px);
+    opacity: 0.55;
+  }
+}
+.matrix-themed[data-motion-paused='true']
+  :is(
+    .matrix-clock-wheel,
+    .matrix-clock-animals span,
+    .matrix-card-aura,
+    .matrix-card-aura i,
+    .task-row::before
+  ) {
+  animation-play-state: paused;
+}
+:root[data-motion='off']
+  :is(
+    .matrix-clock-wheel,
+    .matrix-clock-animals span,
+    .matrix-card-aura,
+    .matrix-card-aura i,
+    .matrix-illustrated .task-row::before
+  ) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-clock-animals span {
+    opacity: 0;
+  }
+  .matrix-clock-animals span:first-child {
+    opacity: 1;
+  }
+}
+@media (max-width: 600px) {
+  .matrix-clock-scene {
+    --clock-size: 450px;
+    top: -65px;
+    opacity: 0.5;
+  }
+  .matrix-clock-animals {
+    top: 28px;
+    width: 38px;
+    height: 38px;
+  }
+  .matrix-clock-animals span {
+    font-size: 23px;
+  }
+}
+.matrix-themed[data-motion-paused='true'] .matrix-illustrated .task-row::before,
+:root[data-motion='off'] .matrix-illustrated .task-row::before {
+  animation-play-state: paused;
+}

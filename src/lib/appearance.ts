@@ -1,6 +1,13 @@
 import { zodiacVolumes } from './zodiac'
+import { eisenhowerAnimals } from './eisenhower'
 
 export const appearanceSlots = [
+  ...Object.entries(eisenhowerAnimals).map(([id, animal]) => ({
+    id: `matrix-${id}`,
+    label: `Eisenhower · ${animal.name}`,
+    group: 'การ์ดงาน Eisenhower',
+    image: `images/eisenhower/${animal.image}.webp`,
+  })),
   {
     id: 'overview-calendar',
     label: 'ภาพรวม · นัดหมาย',

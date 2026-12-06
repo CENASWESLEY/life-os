@@ -33,6 +33,18 @@ test('dark Eisenhower text stays readable for both empty and populated quadrants
       return [...matrix.querySelectorAll('.station-panel')].flatMap((panel) => {
         const gradient = getComputedStyle(panel).backgroundImage
         const stops = [...gradient.matchAll(/rgb\([^)]+\)/g)].map((match) => rgb(match[0]))
+        // Illustrated panels keep their live text in the solid left reading ground.
+        const ground = getComputedStyle(panel).getPropertyValue('--matrix-ground').trim()
+        if (/^#[0-9a-f]{6}$/i.test(ground))
+          stops.splice(
+            0,
+            stops.length,
+            ground
+              .slice(1)
+              .match(/../g)!
+              .map((part) => parseInt(part, 16)),
+          )
+        if (!stops.length) stops.push(rgb(getComputedStyle(panel).backgroundColor))
         return [
           ...panel.querySelectorAll(
             'h2,.task-title,.task-meta,.empty-state h3,.empty-state p,.empty-state button,.pager > span',
