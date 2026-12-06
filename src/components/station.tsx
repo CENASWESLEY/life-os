@@ -19,7 +19,6 @@ import type { HealthTarget } from './health'
 import { agendaEntries, conflictingEntries, quadrants } from '../lib/model'
 import { eisenhowerAnimals } from '../lib/eisenhower'
 import { BackgroundPicture } from './appearance'
-import { MatrixClock } from './matrix-clock'
 import { mealLabels } from '../lib/fitness'
 import { totalReps, workoutTitle } from '../lib/health-insights'
 import { HealthJournal } from './health-journal'
@@ -552,7 +551,6 @@ function TasksStation(props: StationProps) {
   )
   return (
     <div className={`station-layout ${view === 'matrix' ? 'matrix-themed' : ''}`} ref={ref}>
-      {view === 'matrix' && <MatrixClock motion={props.data.preferences.motion} />}
       <div className="station-tab-and-filter">
         <ViewTabs
           value={view}

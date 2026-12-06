@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import type { Page } from '../lib/model'
+import { MatrixClock } from './matrix-clock'
 
 export const navigation = [
   { id: 'overview', label: 'ภาพรวม', icon: LayoutDashboard, description: 'ทุกส่วนของชีวิต' },
@@ -138,10 +139,12 @@ export function AmbientBackdrop({
   enabled,
   motion,
   royal,
+  matrix,
 }: {
   enabled: boolean
   motion: boolean
   royal: boolean
+  matrix: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -161,6 +164,7 @@ export function AmbientBackdrop({
       aria-hidden="true"
     >
       <div className="ambient-photo" />
+      {matrix && <MatrixClock motion={motion} />}
       {royal && (
         <>
           <div className="royal-scene" />

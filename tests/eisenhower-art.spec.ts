@@ -13,6 +13,15 @@ test('Chinese clock, animal sequence and auras respect motion preferences', asyn
   await page.goto('/?theme=gold#tasks')
   await expect(page.locator('.ambient-photo')).toBeHidden()
   await expect(page.locator('.matrix-clock-wheel')).toHaveCSS('animation-duration', '160s')
+  await expect(page.locator('.ambient-surface > .matrix-clock-scene')).toHaveCount(1)
+  const clockSize = await page.locator('.matrix-clock-position').boundingBox()
+  expect(clockSize!.width).toBeGreaterThan(1440)
+  await expect(page.locator('.animal-outline-mark')).toHaveCount(4)
+  expect(
+    await page
+      .locator('.animal-outline-mark path')
+      .evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).fill === 'none')),
+  ).toBe(true)
   await expect(page.locator('.matrix-card-aura')).toHaveCount(4)
   await page.getByRole('button', { name: 'หยุดการเคลื่อนไหว', exact: true }).click()
   await expect(page.locator('.matrix-clock-wheel')).toHaveCSS('animation-play-state', 'paused')
@@ -82,6 +91,12 @@ test('four illustrated quadrants load in every theme and create tasks in the sel
     await expect(field).toHaveValue(item.id)
     await dialog.getByRole('button', { name: 'เก็บไว้', exact: true }).click()
     await expect(panel.locator('.task-title')).toHaveText(`งานทดสอบ${item.animal}`)
+    await expect(panel.locator('.task-row')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    expect(
+      await panel
+        .locator('.task-row')
+        .evaluate((node) => getComputedStyle(node, '::before').content),
+    ).toBe('none')
   }
   await page.locator('.matrix-animal-do').getByRole('checkbox').click()
   await expect(page.locator('.matrix-animal-do .task-title')).toHaveCount(0)

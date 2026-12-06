@@ -372,6 +372,7 @@ export default function App() {
         enabled={data.preferences.wallpaper}
         motion={data.preferences.motion}
         royal={page === 'overview' && data.preferences.wallpaperMode === 'royal'}
+        matrix={page === 'tasks'}
       />
       <a className="skip-link" href="#main-content">
         ข้ามไปเนื้อหา

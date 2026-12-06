@@ -74,19 +74,6 @@
   position: relative;
   z-index: 1;
 }
-.matrix-urgent .task-row::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    var(--matrix-ground),
-    color-mix(in srgb, var(--matrix-ground) 82%, transparent) 40%,
-    transparent 90%
-  );
-  z-index: 0;
-}
 .matrix-animal-art {
   position: absolute;
   top: 0;
@@ -169,31 +156,9 @@
 }
 .matrix-illustrated .task-row {
   border-color: var(--line);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--matrix-ground) 92%, transparent);
+  border-radius: 0;
+  background: transparent;
   padding-inline: 6px;
-}
-.matrix-illustrated .task-row::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 60% 120%,
-    color-mix(in srgb, var(--aura) 48%, transparent),
-    transparent 75%
-  );
-  animation: matrix-row-aura 5s ease-in-out infinite alternate;
-}
-.matrix-urgent .task-row::before {
-  background-image: url('/images/eisenhower/flames.webp');
-  background-size: cover;
-  background-position: center bottom;
-  opacity: 0.55;
 }
 .matrix-card-aura {
   position: absolute;
@@ -218,10 +183,15 @@
   opacity: 0.45;
 }
 .matrix-urgent .matrix-card-aura {
+  inset: 12% -5% -2% -5%;
   background-image: url('/images/eisenhower/flames.webp');
-  background-size: cover;
-  background-position: left bottom;
-  opacity: 0.42;
+  background-size: 100% 100%;
+  background-position: center bottom;
+  opacity: 0.5;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent),
+    linear-gradient(180deg, transparent, #000 18%, #000 68%, transparent 96%);
+  mask-composite: intersect;
   animation: matrix-aura-drift 6s ease-in-out infinite alternate;
 }
 .matrix-quiet .matrix-card-aura i {
@@ -291,7 +261,7 @@
   );
 }
 .station-matrix.is-compact .matrix-illustrated .task-row {
-  background: color-mix(in srgb, var(--matrix-ground) 92%, transparent);
+  background: transparent;
   padding-inline: 6px;
 }
 @media (max-height: 750px) and (min-width: 800px) {
@@ -346,18 +316,23 @@
   overflow: visible;
 }
 .matrix-clock-scene {
-  --clock-size: min(74vw, 800px);
+  --clock-size: clamp(720px, 112vw, 1680px);
   position: absolute;
-  width: var(--clock-size);
-  height: calc(var(--clock-size) * 0.5);
-  top: -80px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   overflow: hidden;
   color: var(--clock-gold);
-  opacity: 0.78;
+  opacity: 0.48;
+}
+.matrix-clock-position {
+  position: absolute;
+  width: var(--clock-size);
+  height: var(--clock-size);
+  left: 50%;
+  top: 57%;
+  transform: translate(-50%, -50%);
 }
 .matrix-clock-wheel {
   display: block;
@@ -375,12 +350,12 @@
 .matrix-clock-animals {
   position: absolute;
   left: 50%;
-  top: 42px;
+  top: 104px;
   width: 50px;
   height: 50px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--clock-ground);
+  background: transparent;
   box-shadow: inset 0 0 0 1px var(--clock-gold);
 }
 .matrix-clock-animals span {
@@ -388,9 +363,13 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 27px;
   opacity: 0;
   animation: matrix-animal-cycle 40s linear infinite;
+}
+.animal-outline-mark {
+  width: 34px;
+  height: 34px;
+  fill: none;
 }
 .matrix-clock-animals span:first-child {
   opacity: 1;
@@ -429,34 +408,12 @@
     opacity: 0.8;
   }
 }
-@keyframes matrix-row-aura {
-  from {
-    transform: translateY(4px);
-    opacity: 0.25;
-  }
-  to {
-    transform: translateY(-2px);
-    opacity: 0.55;
-  }
-}
-.matrix-themed[data-motion-paused='true']
-  :is(
-    .matrix-clock-wheel,
-    .matrix-clock-animals span,
-    .matrix-card-aura,
-    .matrix-card-aura i,
-    .task-row::before
-  ) {
+:root[data-matrix-paused='true']
+  :is(.matrix-clock-wheel, .matrix-clock-animals span, .matrix-card-aura, .matrix-card-aura i) {
   animation-play-state: paused;
 }
 :root[data-motion='off']
-  :is(
-    .matrix-clock-wheel,
-    .matrix-clock-animals span,
-    .matrix-card-aura,
-    .matrix-card-aura i,
-    .matrix-illustrated .task-row::before
-  ) {
+  :is(.matrix-clock-wheel, .matrix-clock-animals span, .matrix-card-aura, .matrix-card-aura i) {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -469,20 +426,15 @@
 }
 @media (max-width: 600px) {
   .matrix-clock-scene {
-    --clock-size: 450px;
-    top: -65px;
-    opacity: 0.5;
+    opacity: 0.35;
   }
   .matrix-clock-animals {
-    top: 28px;
+    top: 94px;
     width: 38px;
     height: 38px;
   }
-  .matrix-clock-animals span {
-    font-size: 23px;
+  .animal-outline-mark {
+    width: 28px;
+    height: 28px;
   }
-}
-.matrix-themed[data-motion-paused='true'] .matrix-illustrated .task-row::before,
-:root[data-motion='off'] .matrix-illustrated .task-row::before {
-  animation-play-state: paused;
 }
