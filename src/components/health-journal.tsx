@@ -16,7 +16,6 @@ import { addDays, addMonths, formatDate, minutes, monthDates, parseDate } from '
 import { mealLabels } from '../lib/fitness'
 import {
   foodTotals,
-  isPushup,
   longestRun,
   mostFrequent,
   totalReps,
@@ -25,6 +24,7 @@ import {
 import { Button } from './ui'
 import { ViewTabs } from './paging'
 import { StoredPhoto } from './photo'
+import { trainingGroups } from '../lib/training'
 
 type View = 'day' | 'month' | 'year'
 type RecordItem = Meal | Workout
@@ -233,7 +233,7 @@ export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props
                   />
                 </JournalSection>
               ) : (
-                <PushupDay workouts={dayWorkouts} date={date} onEdit={onEdit} />
+                <TrainingDay workouts={dayWorkouts} date={date} onEdit={onEdit} />
               )
             ) : (
               <JournalSection
@@ -485,7 +485,7 @@ function MealOrbit({
   )
 }
 
-function PushupDay({
+function TrainingDay({
   workouts,
   date,
   onEdit,
@@ -494,58 +494,66 @@ function PushupDay({
   date: string
   onEdit: Props['onEdit']
 }) {
-  const pushups = workouts.filter(isPushup),
-    sets = pushups.flatMap((item) => item.sets),
+  const sets = workouts.flatMap((item) => item.sets),
     total = sets.reduce((sum, value) => sum + value, 0)
   return (
-    <JournalSection title="วิดพื้นของวันนี้" detail="จดตามที่ทำจริง ในจังหวะของคุณ" className="pushup-day">
+    <JournalSection
+      title="การฝึกของวันนี้"
+      detail="ทุกท่า ทุกเซ็ต ในจังหวะของคุณ"
+      className="pushup-day training-day"
+    >
       <div className="pushup-body">
-        <div className="pushup-total">
+        <div className="pushup-total training-total">
           <Dumbbell size={28} />
           <strong>
             {number(total)}
             <small>ครั้ง</small>
           </strong>
-          <p>{sets.length} เซ็ตที่บันทึกไว้</p>
-          <Button
-            variant="primary"
-            onClick={() => onEdit({ kind: 'workout', date, activity: 'วิดพื้น', sets: [30] })}
-          >
+          <p>
+            {new Set(workouts.map(workoutTitle)).size} ท่า · {sets.length} เซ็ตที่บันทึกไว้
+          </p>
+          <Button variant="primary" onClick={() => onEdit({ kind: 'workout', date })}>
+            <Plus size={16} />
+            บันทึกท่าที่เล่น
+          </Button>
+          <Button onClick={() => onEdit({ kind: 'workout', date, activity: 'วิดพื้น', sets: [30] })}>
             <Plus size={16} />
             จดวิดพื้น 30 ครั้ง
           </Button>
         </div>
-        <div className="pushup-context">
-          <h3>รูปแบบที่คุณใช้</h3>
-          <p>
-            <strong>30</strong> ครั้งต่อเซ็ต <span>· วันละไม่เกิน 120 ครั้ง</span>
-          </p>
-          <div
-            className="pushup-track"
-            role="meter"
-            aria-label="วิดพื้นที่บันทึกเทียบกับ 120 ครั้ง"
-            aria-valuemin={0}
-            aria-valuemax={120}
-            aria-valuenow={Math.min(120, total)}
-          >
-            <span style={{ width: `${Math.min(100, (total / 120) * 100)}%` }} />
+        <div className="training-context">
+          <h3>เลือกท่าที่จะจด</h3>
+          <p>มีท่าเพิ่มเติมแยกตามกล้ามเนื้อในแบบบันทึก และพิมพ์ท่าเองได้</p>
+          <div className="training-shortcuts">
+            {trainingGroups.map((group) => (
+              <button
+                type="button"
+                key={group.name}
+                onClick={() => onEdit({ kind: 'workout', date, activity: group.exercises[0] })}
+              >
+                <small>{group.name}</small>
+                <strong>{group.exercises[0]}</strong>
+                <Plus size={15} />
+              </button>
+            ))}
           </div>
-          <small>อ้างอิงจากรูปแบบที่คุณบอกไว้</small>
-          <div className="pushup-set-chips">
-            {sets.length
-              ? sets.map((reps, index) => (
-                  <span key={index}>
-                    เซ็ต {index + 1}
-                    <b>{reps}</b> ครั้ง
+          {!!workouts.length && (
+            <div className="training-today-list" aria-label="ท่าที่เล่นวันนี้">
+              {workouts.map((workout) => (
+                <button
+                  type="button"
+                  key={workout.id}
+                  onClick={() => onEdit({ kind: 'workout', id: workout.id })}
+                >
+                  <strong>{workoutTitle(workout)}</strong>
+                  <span>
+                    {workout.sets.length} เซ็ต · {workout.sets.join(' / ') || 'ไม่ระบุครั้ง'}
+                    {workout.loadKg != null ? ` · ${workout.loadKg} กก.` : ''}
                   </span>
-                ))
-              : [1, 2, 3, 4].map((index) => (
-                  <span className="empty-set" key={index}>
-                    เซ็ต {index}
-                    <b>—</b>
-                  </span>
-                ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </JournalSection>
@@ -839,6 +847,7 @@ function History({
                         ? `${item.duration} นาที`
                         : 'กิจกรรมที่คุณจดไว้'}
                 </small>
+                {!isMeal(item) && item.loadKg != null && <small>น้ำหนักที่ใช้ {item.loadKg} กก.</small>}
                 {item.notes && <p>{item.notes}</p>}
               </span>
               <span className="journal-record-value">

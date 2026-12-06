@@ -85,11 +85,12 @@ export const noteSchema = z.object({
 export const workoutSchema = z.object({
   id: idSchema,
   date: dateSchema.refine(Boolean),
-  activity: z.string().min(1).max(80),
+  activity: z.string().trim().min(1).max(80),
   duration: z.number().int().min(0).max(1440).default(0),
   weight: z.number().min(20).max(400).nullable().default(null),
   met: z.number().min(1).max(25).nullable().default(null),
   sets: z.array(z.number().int().min(1).max(10000)).max(100).default([]),
+  loadKg: z.number().min(0).max(2000).nullable().optional(),
   time: timeSchema.default(''),
   notes: z.string().max(10000),
   createdAt: timestampSchema,

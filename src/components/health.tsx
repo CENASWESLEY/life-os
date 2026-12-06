@@ -7,6 +7,7 @@ import type { LifeData, Meal, Workout } from '../lib/model'
 import { mealSchema, uid, workoutSchema } from '../lib/model'
 import { mealLabels } from '../lib/fitness'
 import { parseSets, workoutTitle } from '../lib/health-insights'
+import { trainingGroups, trainingNames } from '../lib/training'
 import { preparePhoto, putPhoto } from '../lib/photos'
 import { Button, Modal } from './ui'
 import { Field, Footer } from './editors'
@@ -83,6 +84,7 @@ function WorkoutForm({ target, data, today, onClose, onSave, onDelete }: HealthF
   const [time, setTime] = useState(existing?.time || '')
   const [setsText, setSetsText] = useState((existing?.sets || target.sets || []).join(', '))
   const [duration, setDuration] = useState(existing?.duration ? String(existing.duration) : '')
+  const [loadKg, setLoadKg] = useState(existing?.loadKg == null ? '' : String(existing.loadKg))
   const [notes, setNotes] = useState(existing?.notes || ''),
     [error, setError] = useState('')
   const sets = parseSets(setsText)
@@ -98,6 +100,7 @@ function WorkoutForm({ target, data, today, onClose, onSave, onDelete }: HealthF
       time,
       activity,
       sets,
+      loadKg: loadKg.trim() ? Number(loadKg) : null,
       duration: duration.trim() ? Number(duration) : 0,
       weight: existing?.weight ?? null,
       met: existing?.met ?? null,
@@ -105,13 +108,32 @@ function WorkoutForm({ target, data, today, onClose, onSave, onDelete }: HealthF
       createdAt: existing?.createdAt || new Date().toISOString(),
     })
     if (!parsed.success) {
-      setError('ตรวจชื่อกิจกรรม วันที่ และจำนวนครั้งอีกครั้ง')
+      setError('ตรวจชื่อกิจกรรม วันที่ จำนวนครั้ง และน้ำหนักอีกครั้ง')
       return
     }
     onSave('workout', parsed.data)
   }
   return (
     <FormPages onSubmit={submit}>
+      <Field label="เลือกท่าเวท" hint="เลือกชื่อท่า หรือพิมพ์ชื่อของคุณเองด้านล่าง · ระบุเซ็ตตามที่ทำจริง">
+        <select
+          value={trainingNames.includes(activity) ? activity : ''}
+          onChange={(event) => {
+            if (event.target.value) setActivity(event.target.value)
+          }}
+        >
+          <option value="">พิมพ์ท่าเอง / กิจกรรมอื่น</option>
+          {trainingGroups.map((group) => (
+            <optgroup key={group.name} label={group.name}>
+              {group.exercises.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </Field>
       <Field label="ชื่อกิจกรรม">
         <input
           autoFocus
@@ -119,12 +141,12 @@ function WorkoutForm({ target, data, today, onClose, onSave, onDelete }: HealthF
           maxLength={80}
           value={activity}
           onChange={(event) => setActivity(event.target.value)}
-          placeholder="เช่น วิดพื้น เดิน ยืดเหยียด"
+          placeholder="เช่น Bench Press, Squat หรือชื่อท่าที่คุณใช้"
           list="workout-names"
         />
       </Field>
       <datalist id="workout-names">
-        {[...new Set(['วิดพื้น', 'เดิน', 'ยืดเหยียด', ...data.workouts.map(workoutTitle)])].map(
+        {[...new Set([...trainingNames, 'เดิน', 'ยืดเหยียด', ...data.workouts.map(workoutTitle)])].map(
           (name) => (
             <option key={name} value={name} />
           ),
@@ -166,13 +188,13 @@ function WorkoutForm({ target, data, today, onClose, onSave, onDelete }: HealthF
       </div>
       <Field
         label="จำนวนครั้งในแต่ละเซ็ต"
-        hint="คั่นแต่ละเซ็ตด้วยจุลภาค เช่น 30, 30, 30, 30 รวม 120 ครั้ง · เว้นว่างได้สำหรับกิจกรรมอื่น"
+        hint="คั่นแต่ละเซ็ตด้วยจุลภาค เช่น 12, 10, 8 · เว้นว่างได้สำหรับกิจกรรมอื่น"
       >
         <input
           value={setsText}
           onChange={(event) => setSetsText(event.target.value)}
           maxLength={1000}
-          placeholder="30, 30, 30, 30"
+          placeholder="12, 10, 8"
         />
       </Field>
       <span className="sets-preview" aria-live="polite">
@@ -182,6 +204,20 @@ function WorkoutForm({ target, data, today, onClose, onSave, onDelete }: HealthF
             ? sets.length + ' เซ็ต · ' + sets.reduce((sum, value) => sum + value, 0) + ' ครั้ง'
             : 'จดชื่อกิจกรรมและรายละเอียดได้โดยไม่ต้องระบุเซ็ต'}
       </span>
+      <Field
+        label="น้ำหนักที่ใช้ (กก.)"
+        hint="ไม่จำเป็นต้องกรอก · ต่อดัมเบลหนึ่งข้าง หรือรวมบาร์ตามที่คุณจด · หากเปลี่ยนน้ำหนักให้แยกบันทึก"
+      >
+        <input
+          type="number"
+          min={0}
+          max={2000}
+          step="any"
+          value={loadKg}
+          onChange={(event) => setLoadKg(event.target.value)}
+          placeholder="เช่น 12.5"
+        />
+      </Field>
       <Field label="ระยะเวลา (นาที)" hint="ไม่จำเป็นต้องกรอก">
         <input
           type="number"

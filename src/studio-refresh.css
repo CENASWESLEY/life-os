@@ -29,9 +29,8 @@
 .navigation-tabs > button[aria-current='page'] {
   background: #e6c47c;
   color: #16120d;
-  box-shadow:
-    inset 0 0 0 1.5px #b78b3e,
-    0 3px 9px -5px #09060480;
+  border-color: transparent;
+  box-shadow: none;
 }
 .app-shell[data-page='overview'] {
   --page-photo: none;

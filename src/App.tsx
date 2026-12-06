@@ -50,6 +50,7 @@ import './zodiac-journal.css'
 import './personal-atmosphere.css'
 import './eisenhower.css'
 import './studio-refresh.css'
+import './studio-refinements.css'
 import { zodiacArtwork, zodiacForDate } from './lib/zodiac'
 
 type Overlay =

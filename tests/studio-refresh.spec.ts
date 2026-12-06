@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { emptyData } from '../src/lib/model'
 
-test('active navigation is framed in gold and removed screens and controls stay retired', async ({
+test('active navigation has a gold fill and removed screens and controls stay retired', async ({
   page,
 }) => {
   await page.goto('/#overview')

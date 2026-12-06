@@ -1,5 +1,5 @@
 /* The Zodiac Edition is local to this route; the selected studio theme is preserved. */
-:root[data-page='journal'] {
+:root[data-page='journal'][data-theme='gold'] {
   color-scheme: dark;
   color: #f1e8d8;
   --page-base: #0e1113;
