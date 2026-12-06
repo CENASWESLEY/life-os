@@ -1,3 +1,4 @@
+import { setMotion } from './helpers'
 import { test, expect } from '@playwright/test'
 import { fillField, showField } from './helpers'
 
@@ -23,13 +24,13 @@ test('Chinese clock, animal sequence and auras respect motion preferences', asyn
       .evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).fill === 'none')),
   ).toBe(true)
   await expect(page.locator('.matrix-card-aura')).toHaveCount(4)
-  await page.getByRole('button', { name: 'หยุดการเคลื่อนไหว', exact: true }).click()
+  await setMotion(page, false)
   await expect(page.locator('.matrix-clock-wheel')).toHaveCSS('animation-play-state', 'paused')
   await expect(page.locator('.matrix-card-aura i').first()).toHaveCSS(
     'animation-play-state',
     'paused',
   )
-  await page.getByRole('button', { name: 'เปิดการเคลื่อนไหว', exact: true }).click()
+  await setMotion(page, true)
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
     document.dispatchEvent(new Event('visibilitychange'))
@@ -104,11 +105,10 @@ test('four illustrated quadrants load in every theme and create tasks in the sel
   await expect(page.locator('.matrix-animal-do .task-title')).toHaveText('งานทดสอบdragon')
 })
 
-test('mobile changes all animal quadrants and stays within the viewport', async ({ page }) => {
+test('mobile shows all four animal quadrants together within the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#tasks')
   for (const item of quadrants) {
-    await page.getByRole('combobox', { name: 'กลุ่ม Eisenhower', exact: true }).selectOption(item.id)
     const panel = page.locator(`.matrix-animal-${item.id}`)
     await expect(panel).toBeInViewport({ ratio: 1 })
     await expect(panel.locator('img')).toHaveAttribute('src', new RegExp(`${item.animal}\\.webp$`))
@@ -120,5 +120,5 @@ test('mobile changes all animal quadrants and stays within the viewport', async 
     expect(overflow).toBe(false)
   }
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(page.locator('.matrix-animal-art')).toHaveCSS('transition-duration', '0s')
+  await expect(page.locator('.matrix-animal-art').first()).toHaveCSS('transition-duration', '0s')
 })

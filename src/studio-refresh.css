@@ -1,0 +1,413 @@
+/* Portrait-free decorative defaults. The profile avatar remains personal. */
+:root {
+  --photo-focus: url('/images/studio/brocade-sapphire.webp');
+  --photo-day: url('/images/studio/calendar.webp');
+  --photo-goals: url('/images/studio/brocade-emerald.webp');
+  --photo-library: var(--current-zodiac);
+}
+.workspace {
+  grid-template-rows: var(--shell-header) minmax(0, 1fr);
+}
+.workspace:has(.storage-alert) {
+  grid-template-rows: var(--shell-header) auto minmax(0, 1fr);
+}
+.header-actions .cloud-status {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.header-actions .cloud-status .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fullpage-nav > button[aria-current='page'],
+.app-shell[data-page] .fullpage-nav > button[aria-current='page'],
+.navigation-tabs > button[aria-current='page'] {
+  background: #e6c47c;
+  color: #16120d;
+  box-shadow:
+    inset 0 0 0 1.5px #b78b3e,
+    0 3px 9px -5px #09060480;
+}
+.app-shell[data-page='overview'] {
+  --page-photo: none;
+}
+.app-shell[data-page='overview'] .ambient-photo {
+  background-image: none;
+}
+.personal-scene {
+  background: #11181c;
+  color: #f8edd5;
+  isolation: isolate;
+}
+.overview-identity-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--background-opacity, 0.75);
+  z-index: -2;
+}
+.personal-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0710159c, transparent 40%, #080d13e6 90%);
+  z-index: -1;
+  pointer-events: none;
+}
+.personal-scene-copy {
+  position: relative;
+  z-index: 1;
+}
+.personal-scene-copy h2,
+.personal-scene-copy h2 > span,
+.personal-scene .personal-day {
+  color: #f9e8c7;
+}
+.personal-scene-bottom {
+  margin-top: auto;
+  background: transparent;
+  color: #f9e8c7;
+  gap: 12px;
+}
+.personal-scene-bottom > span {
+  color: #e6d4b4;
+}
+.personal-scene-bottom .button {
+  background: #e6c47c;
+  border-color: #d7ae61;
+  color: #17130c;
+}
+.personal-scene-bottom .text-button {
+  color: #f2d491;
+}
+.insight-tile:nth-child(6) {
+  --mood-photo: var(--custom-overview-journal, var(--current-zodiac));
+  --mood-position: center;
+}
+.overview-studio {
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.overview-studio .insight-tile {
+  padding: 14px 16px;
+}
+.overview-studio .insight-tile > small {
+  flex-shrink: 0;
+}
+.studio-bottom {
+  padding: 20px 22px 18px;
+  gap: 24px;
+}
+.studio-journal {
+  gap: 10px;
+}
+.overview-journal-card {
+  padding: 20px;
+}
+.overview-journal-card::before {
+  background: linear-gradient(90deg, #070b10ec, #080c11a6 50%, #080c1130);
+}
+.overview-journal-copy {
+  gap: 10px;
+}
+.overview-journal-action {
+  padding-top: 16px;
+}
+.studio-goal-cards {
+  height: calc(100% - 40px);
+  gap: 12px;
+}
+.studio-goal-cards > button,
+.studio-goal-cards > button:nth-child(2) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #112c27;
+  color: #fff0ce;
+  box-shadow: inset 0 0 0 1px #d5b36b80;
+  padding: 16px;
+}
+.studio-goal-cards > button:nth-child(2) {
+  background: #101b31;
+}
+.studio-goal-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  opacity: var(--background-opacity, 0.75);
+}
+.studio-goal-cards > button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #070d12ba, #070d124d);
+  pointer-events: none;
+}
+.studio-goal-cards > button > svg {
+  color: #edca7d;
+}
+.studio-goal-cards > button b {
+  background: #f0d28e;
+}
+.app-shell[data-page='journal'] .ambient-photo {
+  display: block;
+  background-image: var(--journal-backdrop, var(--current-zodiac));
+  background-position: center;
+  background-size: cover;
+  mask-image: none;
+  opacity: var(--background-opacity, 0.75);
+}
+@media (max-height: 500px) {
+  .app-shell[data-page='tasks'] {
+    --shell-header: 58px;
+  }
+  :root .station-tasks .station-matrix .matrix-illustrated .station-panel-heading {
+    height: 30px;
+    min-height: 30px;
+  }
+  .station-matrix .matrix-intent {
+    display: none;
+  }
+  .matrix-illustrated .pager {
+    height: 24px;
+    min-height: 24px;
+    font-size: 0.625rem;
+  }
+  .matrix-illustrated .pager small {
+    display: none;
+  }
+  .matrix-illustrated .pager button {
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    min-width: 24px;
+  }
+  .matrix-illustrated .task-meta {
+    display: none !important;
+  }
+  .matrix-illustrated .check-target {
+    min-height: 26px;
+    height: 26px;
+  }
+  .matrix-illustrated .task-title {
+    font-size: 0.6875rem;
+  }
+  .matrix-illustrated .task-row {
+    padding-block: 2px;
+  }
+}
+.app-shell[data-page='journal'] .ambient-veil {
+  display: block;
+  background: linear-gradient(90deg, #080b0ff2 0%, #080b0fba 40%, #080b0f99 70%, #080b0fd9 100%);
+}
+.app-shell[data-page='journal'] .ambient-surface {
+  background: #080b0f;
+}
+.zodiac-edition .diary-index,
+.zodiac-edition .diary-shelf-panel,
+.zodiac-edition .diary-book-panel {
+  background: #11191de8;
+}
+.fixed-year-month {
+  margin: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+.year-paged .paged-items {
+  gap: 16px;
+}
+.station-tasks .station-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+@media (max-height: 800px) and (min-width: 801px) {
+  .overview-studio .insight-tile > small {
+    display: none;
+  }
+  .overview-journal-card {
+    padding: 16px 18px;
+  }
+  .overview-journal-action {
+    padding-top: 10px;
+  }
+  .studio-bottom {
+    padding: 16px 20px;
+  }
+}
+@media (max-width: 800px) {
+  .overview-studio {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 14px;
+  }
+  .studio-bottom {
+    padding: 15px 16px;
+    gap: 14px;
+  }
+  .overview-journal-card {
+    padding: 15px;
+  }
+  .overview-journal-copy > strong {
+    -webkit-line-clamp: 2;
+  }
+  .overview-journal-action {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .station-tasks .station-tab-and-filter {
+    gap: 8px;
+  }
+  .station-tasks .station-tab-and-filter .view-tabs > div[role='group'] {
+    display: flex;
+  }
+  .station-tasks .station-tab-and-filter .compact-view-picker,
+  .station-tasks .station-tab-and-filter .view-position {
+    display: none;
+  }
+  .station-tasks .station-tab-and-filter .view-tabs {
+    min-width: 0;
+    flex: 1;
+  }
+  .station-tasks .station-tab-and-filter .view-tabs button {
+    padding: 7px 8px;
+    font-size: 0.625rem;
+  }
+  .station-tasks .station-filter select {
+    padding: 7px 8px;
+    font-size: 0.625rem;
+    max-width: 92px;
+  }
+  .station-tasks .station-matrix {
+    gap: 10px;
+  }
+  :root .station-tasks .station-matrix .station-panel.matrix-illustrated {
+    padding-inline: 10px;
+    border-radius: 18px;
+  }
+  :root .station-tasks .station-matrix .matrix-illustrated .station-panel-heading {
+    height: 52px;
+    min-height: 52px;
+  }
+  :root .station-tasks .station-matrix .matrix-illustrated .station-panel-heading h2 {
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    gap: 4px;
+    font-weight: 400;
+  }
+  .matrix-illustrated .station-panel-heading h2 > svg {
+    width: 13px;
+    height: 13px;
+  }
+  .matrix-illustrated .station-panel-heading h2 > span {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.5625rem;
+  }
+  .matrix-workarea {
+    width: 100%;
+  }
+  .matrix-intent {
+    font-size: 0.5625rem;
+    margin: 5px 0;
+  }
+  .matrix-animal-art {
+    width: 100%;
+    height: auto;
+    max-height: 54%;
+    top: auto;
+    bottom: 0;
+    object-fit: contain;
+    object-position: right bottom;
+    mask-image: linear-gradient(180deg, transparent, #000 14%);
+  }
+  .matrix-illustrated::after {
+    background: linear-gradient(
+      180deg,
+      var(--matrix-ground) 0%,
+      color-mix(in srgb, var(--matrix-ground) 94%, transparent) 37%,
+      color-mix(in srgb, var(--matrix-ground) 48%, transparent) 67%,
+      transparent
+    );
+  }
+  :root .station-tasks .station-matrix .matrix-illustrated .task-title {
+    font-size: 0.6875rem;
+  }
+  :root .station-tasks .station-matrix .matrix-illustrated .task-meta {
+    font-size: 0.5625rem;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .matrix-illustrated .check-target {
+    width: 26px;
+    min-width: 26px;
+    min-height: 30px;
+  }
+  .matrix-illustrated .check-visual {
+    width: 17px;
+    height: 17px;
+  }
+  .matrix-illustrated .task-row {
+    padding-inline: 0;
+    gap: 4px;
+  }
+  .matrix-illustrated .pager {
+    font-size: 0.5625rem;
+    gap: 3px;
+    min-height: 32px;
+  }
+  .matrix-illustrated .pager small {
+    display: none;
+  }
+  .matrix-illustrated .pager > div {
+    gap: 1px;
+  }
+  .matrix-illustrated .pager button {
+    width: 25px;
+    height: 26px;
+    min-width: 25px;
+    min-height: 26px;
+  }
+  .matrix-illustrated .empty-state h3 {
+    font-size: 0.625rem;
+    line-height: 1.6;
+  }
+  .matrix-illustrated .empty-state .button {
+    font-size: 0.625rem;
+    padding: 4px 7px;
+    min-height: 30px;
+    gap: 4px;
+  }
+  .matrix-illustrated .empty-state .button svg {
+    width: 12px;
+    height: 12px;
+  }
+  .matrix-illustrated .paged-empty {
+    padding-top: 4px;
+  }
+  .studio-bottom {
+    gap: 12px;
+    padding: 14px 14px 16px;
+  }
+  .studio-journal {
+    gap: 8px;
+  }
+  .overview-journal-card {
+    padding: 14px;
+  }
+}

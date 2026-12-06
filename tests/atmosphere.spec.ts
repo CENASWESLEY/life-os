@@ -77,21 +77,12 @@ test('selected photographs load locally, with no decorative food-page image', as
 }) => {
   await page.goto('/?theme=aurora#overview')
   const urls = new Set<string>()
-  for (const route of [
-    'overview',
-    'today',
-    'tasks',
-    'calendar',
-    'goals',
-    'library',
-    'food',
-    'exercise',
-  ]) {
+  for (const route of ['overview', 'tasks', 'calendar', 'goals', 'food', 'exercise']) {
     await page.goto(`/#${route}`)
     const photo = await page
       .locator('.ambient-photo')
       .evaluate((node) => getComputedStyle(node).backgroundImage)
-    if (route === 'food') expect(photo).toBe('none')
+    if (['food', 'overview'].includes(route)) expect(photo).toBe('none')
     else {
       expect(photo).not.toBe('none')
       urls.add(photo.slice(5, -2))

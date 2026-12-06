@@ -7,7 +7,6 @@ import {
   Dumbbell,
   Flag,
   LayoutDashboard,
-  Sun,
   Utensils,
   X,
 } from 'lucide-react'
@@ -16,13 +15,11 @@ import { MatrixClock } from './matrix-clock'
 
 export const navigation = [
   { id: 'overview', label: 'ภาพรวม', icon: LayoutDashboard, description: 'ทุกส่วนของชีวิต' },
-  { id: 'today', label: 'วันนี้', icon: Sun, description: 'สิ่งสำคัญและจังหวะของวัน' },
   { id: 'calendar', label: 'ปฏิทิน', icon: CalendarDays, description: 'วัน สัปดาห์ เดือน และปี' },
   { id: 'tasks', label: 'งาน', icon: CircleCheck, description: 'Inbox และ Eisenhower' },
   { id: 'goals', label: 'เป้าหมาย', icon: Flag, description: 'ให้เวลากับสิ่งที่อยากเป็น' },
   { id: 'exercise', label: 'ออกกำลังกาย', icon: Dumbbell, description: 'กิจกรรม เซ็ต และความสม่ำเสมอ' },
   { id: 'food', label: 'อาหาร', icon: Utensils, description: 'มื้ออาหารและภาพบันทึก' },
-  { id: 'library', label: 'คลัง', icon: BookOpen, description: 'โน้ตและความสนใจ' },
   {
     id: 'journal',
     label: 'สมุดบันทึก',
@@ -138,12 +135,10 @@ export function NavigationMenu({
 export function AmbientBackdrop({
   enabled,
   motion,
-  royal,
   matrix,
 }: {
   enabled: boolean
   motion: boolean
-  royal: boolean
   matrix: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -156,22 +151,9 @@ export function AmbientBackdrop({
     return () => document.removeEventListener('visibilitychange', sync)
   }, [motion])
   return (
-    <div
-      className="ambient-surface"
-      ref={ref}
-      data-enabled={enabled}
-      data-royal={royal}
-      aria-hidden="true"
-    >
+    <div className="ambient-surface" ref={ref} data-enabled={enabled} aria-hidden="true">
       <div className="ambient-photo" />
       {matrix && <MatrixClock motion={motion} />}
-      {royal && (
-        <>
-          <div className="royal-scene" />
-          <div className="royal-illumination" />
-          <div className="royal-dust" />
-        </>
-      )}
       <div className="ambient-veil" />
       <div className="ambient-ribbon ambient-mint" />
       <div className="ambient-ribbon ambient-peach" />

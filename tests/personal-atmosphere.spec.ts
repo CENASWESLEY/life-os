@@ -1,8 +1,9 @@
+import { setMotion } from './helpers'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { settingsPart } from './helpers'
 
-test('overview journal opens today, focus is on the right, and royal motion respects pause', async ({
+test('overview journal opens today, focus is on the right, and journal motion respects pause', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -20,28 +21,22 @@ test('overview journal opens today, focus is on the right, and royal motion resp
   await page.getByLabel('บันทึกประจำวัน', { exact: true }).fill('เนื้อหาบันทึกที่ยาวขึ้น '.repeat(20))
   await page.getByRole('button', { name: 'บันทึกลงสมุด', exact: true }).click()
   await page.goto('/#overview')
-  await page.getByRole('button', { name: 'สลับโหมดราชสำนัก', exact: true }).click()
-  await expect(page.locator('.royal-scene')).toBeVisible()
   await expect(page.locator('.gilded-border > i')).toHaveCSS('animation-play-state', 'running')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(page.locator('.royal-scene')).toHaveCSS('animation-play-state', 'paused')
   await expect(page.locator('.gilded-border > i')).toHaveCSS('animation-play-state', 'paused')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await expect(page.locator('.royal-scene')).toHaveCSS('animation-play-state', 'paused')
   await expect(page.locator('.gilded-border > i')).toHaveCSS('animation-play-state', 'paused')
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await page.getByRole('button', { name: 'หยุดการเคลื่อนไหว', exact: true }).click()
-  await expect(page.locator('.royal-scene')).toHaveCSS('animation-play-state', 'paused')
+  await setMotion(page, false)
   await expect(page.locator('.gilded-border > i')).toHaveCSS('animation-play-state', 'paused')
   await page.goto('/#journal')
-  await expect(page.locator('.royal-scene')).toHaveCount(0)
   await page.goto('/#overview')
   for (const size of [
     { width: 1280, height: 720 },

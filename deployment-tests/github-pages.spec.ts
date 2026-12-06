@@ -21,17 +21,7 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
     expect(new URL(script).pathname).toMatch(/^\/life-os\/assets\/.+\.js$/)
   }
 
-  for (const route of [
-    'overview',
-    'today',
-    'tasks',
-    'goals',
-    'calendar',
-    'library',
-    'food',
-    'exercise',
-    'journal',
-  ]) {
+  for (const route of ['overview', 'tasks', 'goals', 'calendar', 'food', 'exercise', 'journal']) {
     await page.goto(`${baseURL}#${route}`)
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.app-shell')).toHaveAttribute('data-page', route)
@@ -57,15 +47,11 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
         )
     }
     if (route === 'overview') {
-      await page.getByRole('button', { name: 'สลับโหมดราชสำนัก', exact: true }).click()
-      const image = await page
-        .locator('.royal-scene')
-        .evaluate((node) => getComputedStyle(node).backgroundImage)
-      const imageURL = image.slice(5, -2)
-      expect(new URL(imageURL).pathname).toBe('/life-os/images/wallpapers/royal-crimson.webp')
-      const imageResponse = await page.request.get(imageURL)
-      expect(imageResponse.headers()['content-type']).toContain('image/webp')
-      await page.getByRole('button', { name: 'สลับโหมดราชสำนัก', exact: true }).click()
+      await expect(page.locator('.royal-scene')).toHaveCount(0)
+      await expect(page.locator('.overview-identity-art')).toHaveAttribute(
+        'src',
+        /\/life-os\/images\/zodiac\//,
+      )
     }
     if (route === 'journal') {
       await page.getByRole('button', { name: 'รายปี', exact: true }).click()

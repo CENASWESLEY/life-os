@@ -1,5 +1,7 @@
 # Personal overview atmosphere
 
+Historical direction: the latest user-approved scope is recorded in studio-refresh.md. It replaces the portrait hero with zodiac art, removes the red palace mode, retires Today/Library navigation and removes the automatic-save footer. The older description below remains design history rather than the current UI contract.
+
 Mode: Operate. Code-led extension of the incumbent full-page studio. Preserve existing theme identity, data, paging and routes. The user explicitly pins a pale mint portrait fade, zodiac journal artwork, continuous gold border light, opacity 0.75 for decorative photography, custom background images, and an optional moving crimson/gold palace backdrop. No replacement of the global design system or its existing files.
 
 Desktop first viewport: mint portrait left, six overview insight tiles right, then journal on the left of the dark lower band, goals in the center, today's focus/tasks on the right. The journal opens today's actual entry and reflects the current month/sign. Phones retain the six insights with journal/focus side by side below; body remains viewport-bound and settings scroll internally. Existing compact landscape behavior remains.

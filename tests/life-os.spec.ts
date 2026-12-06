@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-28T03:00:00Z') })
-  await page.goto('/#today')
+  await page.goto('/#overview')
 })
 
 test('captures, schedules, completes and persists a task without changing its deadline', async ({
@@ -41,14 +41,15 @@ test('captures, schedules, completes and persists a task without changing its de
   await page.getByRole('button', { name: 'เปิดเมนูหลัก', exact: true }).click()
   await page
     .getByRole('navigation', { name: 'เมนูหลัก', exact: true })
-    .getByRole('button', { name: 'วันนี้', exact: true })
+    .getByRole('button', { name: 'งาน', exact: true })
     .click()
-  await page.getByRole('checkbox', { name: 'ทำ ส่งงานออกแบบ เสร็จ' }).check()
+  await page.getByRole('checkbox', { name: 'ทำ ส่งงานออกแบบ เสร็จ' }).click()
   await page.reload()
+  await page.locator('.station-filter select').selectOption('done')
   await expect(page.getByRole('checkbox', { name: 'ทำ ส่งงานออกแบบ เสร็จ' })).toBeChecked()
 })
 
-test('creates goals and notes, finds content, and preserves linked tasks when deleting a goal', async ({
+test('creates goals and journal entries, finds content, and preserves linked tasks when deleting a goal', async ({
   page,
 }) => {
   await page.getByRole('button', { name: 'เปิดเมนูหลัก', exact: true }).click()
@@ -80,19 +81,12 @@ test('creates goals and notes, finds content, and preserves linked tasks when de
   dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('เชื่อมกับเป้าหมาย', { exact: true })).toHaveValue('')
   await dialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
-  await page.getByRole('button', { name: 'เปิดเมนูหลัก', exact: true }).click()
-  await page
-    .getByRole('navigation', { name: 'เมนูหลัก', exact: true })
-    .getByRole('button', { name: 'คลัง', exact: true })
-    .click()
-  await page.getByRole('button', { name: 'เขียนบันทึกแรก', exact: true }).click()
-  await fillField(dialog, 'ชื่อบันทึก', 'บันทึกความสนใจ')
-  await selectField(dialog, 'ประเภท', 'interest')
-  await fillField(dialog, 'เนื้อหา', 'อยากลองเรียนเซรามิก')
-  await dialog.getByRole('button', { name: 'เก็บไว้', exact: true }).click()
+  await page.goto('/#journal')
+  await page.getByLabel('ชื่อเรื่องบันทึก', { exact: true }).fill('บันทึกความสนใจ')
+  await page.getByLabel('บันทึกประจำวัน', { exact: true }).fill('อยากลองเรียนเซรามิก')
+  await page.getByRole('button', { name: 'บันทึกลงสมุด', exact: true }).click()
   await page.reload()
-  await page.getByRole('button', { name: 'สิ่งที่สนใจ', exact: true }).click()
-  await expect(page.locator('.note-title')).toHaveText('บันทึกความสนใจ')
+  await expect(page.getByLabel('บันทึกประจำวัน', { exact: true })).toHaveValue('อยากลองเรียนเซรามิก')
 })
 
 test('shows real scheduling conflicts and rejects an invalid appointment', async ({ page }) => {
@@ -176,12 +170,10 @@ test('archives weekly reflection and resets data only after an explicit confirma
   await fillField(dialog, 'สัปดาห์นี้มีอะไรที่ดี และอยากปรับอะไร', 'ได้กันเวลาให้เป้าหมายแล้ว')
   await fillField(dialog, 'สิ่งสำคัญของสัปดาห์หน้า', 'อ่านหนังสือต่อเนื่อง')
   await dialog.getByRole('button', { name: 'เก็บบันทึกการทบทวน' }).click()
-  await page.getByRole('button', { name: 'เปิดเมนูหลัก', exact: true }).click()
-  await page
-    .getByRole('navigation', { name: 'เมนูหลัก', exact: true })
-    .getByRole('button', { name: 'คลัง', exact: true })
-    .click()
-  await expect(page.locator('.note-title')).toContainText('ทบทวนสัปดาห์')
+  await page.getByRole('button', { name: 'ค้นหาทั้งระบบ', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'ค้นหาทั้งระบบ', exact: true }).fill('ทบทวนสัปดาห์')
+  await expect(page.locator('.search-result')).toContainText('ทบทวนสัปดาห์')
+  await page.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
   await page.getByRole('button', { name: 'สำรองข้อมูล', exact: true }).click()
   await settingsPart(dialog, 'เริ่มใหม่')
   await dialog.getByRole('button', { name: 'เริ่มพื้นที่ใหม่', exact: true }).click()
@@ -196,17 +188,14 @@ test('archives weekly reflection and resets data only after an explicit confirma
   await expect(page.locator('.note-row')).toHaveCount(0)
 })
 
-test('all eight pages fit both themes and all device widths', async ({ page }, testInfo) => {
+test('all active pages fit all themes and all device widths', async ({ page }, testInfo) => {
   test.setTimeout(240000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.getByRole('button', { name: 'ลองข้อมูลตัวอย่าง', exact: true }).click()
   for (const theme of ['ivory', 'gold', 'aurora']) {
     await page.setViewportSize({ width: 1440, height: 900 })
-    if (theme === 'gold')
-      await page.getByRole('button', { name: 'เปลี่ยนเป็นธีมดำทอง', exact: true }).click()
-    if (theme === 'aurora')
-      await page.getByRole('button', { name: 'ใช้ธีมออโรรา', exact: true }).click()
+    await page.goto('/?theme=' + theme + '#overview')
     for (const [width, height] of [
       [1440, 900],
       [1366, 768],
@@ -217,16 +206,7 @@ test('all eight pages fit both themes and all device widths', async ({ page }, t
       [320, 568],
     ]) {
       await page.setViewportSize({ width, height })
-      for (const name of [
-        'ภาพรวม',
-        'วันนี้',
-        'ปฏิทิน',
-        'งาน',
-        'เป้าหมาย',
-        'ออกกำลังกาย',
-        'อาหาร',
-        'คลัง',
-      ]) {
+      for (const name of ['ภาพรวม', 'ปฏิทิน', 'งาน', 'เป้าหมาย', 'ออกกำลังกาย', 'อาหาร', 'สมุดบันทึก']) {
         await page.getByRole('button', { name: 'เปิดเมนูหลัก', exact: true }).click()
         const nav = page.getByRole('navigation', { name: 'เมนูหลัก', exact: true })
         await expect(nav).toBeInViewport()

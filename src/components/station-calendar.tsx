@@ -41,7 +41,7 @@ export function StationCalendar({
         : addDays(date, direction * (view === 'week' ? 7 : 1)),
     )
   }
-  const columns = width >= 1100 ? 4 : width >= 800 ? 3 : width >= 480 ? 2 : 1
+  const columns = width >= 960 ? 4 : width >= 800 ? 3 : width >= 480 ? 2 : 1
   return (
     <div className="calendar-workbench">
       <aside className="calendar-rail">
@@ -131,6 +131,7 @@ export function StationCalendar({
               )}
               columns={columns}
               rowHeight={160}
+              gap={16}
               label="เดือน"
               className="year-paged"
               render={(month) => (

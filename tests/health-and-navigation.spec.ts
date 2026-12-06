@@ -1,3 +1,4 @@
+import { setMotion } from './helpers'
 import { fillField, settingsPart, showField } from './helpers'
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
@@ -139,7 +140,7 @@ test('theme persists and menu supports keyboard focus and reduced motion', async
       .first()
       .evaluate((element) => getComputedStyle(element).animationName),
   ).toBe('none')
-  await page.getByRole('button', { name: 'หยุดการเคลื่อนไหว', exact: true }).click()
+  await setMotion(page, false)
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off')
 })
 
@@ -155,7 +156,7 @@ test('opens an older backup without losing existing tasks', async ({ page }) => 
   })
   await page.reload()
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect(page.locator('.task-row')).toHaveCount(3)
+  await expect(page.locator('.studio-focus-right .task-title').first()).toBeVisible()
   await page.getByRole('button', { name: 'เปลี่ยนเป็นธีมดำทอง', exact: true }).click()
   const data = await page.evaluate(() => JSON.parse(localStorage.getItem('life-os:data:v1')!))
   expect(data.tasks).toHaveLength(6)

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Camera, RotateCcw, Save, Crown, Layers } from 'lucide-react'
+import { Camera, RotateCcw, Save } from 'lucide-react'
 import type { LifeData } from '../lib/model'
 import { uid } from '../lib/model'
-import { appearanceSlots } from '../lib/appearance'
+import { appearanceSlots, visibleAppearanceSlots } from '../lib/appearance'
 import { getPhoto, photoScope, preparePhoto, putPhoto } from '../lib/photos'
 import { dateKey } from '../lib/dates'
 import { zodiacArtwork, zodiacForDate } from '../lib/zodiac'
@@ -99,28 +99,6 @@ export function AppearanceSettings({
     <section className="settings-section appearance-settings" data-page-label="ภาพพื้นหลัง">
       <h3>ภาพพื้นหลังของคุณ</h3>
       <p>ปรับภาพแต่ละจุดได้เอง รวมถึงปกสมุดราศี รูปจะรวมใน JSON และซิงก์เมื่อเปิด Firebase Storage</p>
-      <div className="appearance-mode">
-        <span>โหมดพื้นหลังหน้าภาพรวม</span>
-        <div className="button-row">
-          <Button
-            aria-pressed={preferences.wallpaperMode === 'ambient'}
-            variant={preferences.wallpaperMode === 'ambient' ? 'primary' : 'secondary'}
-            onClick={() => onSave({ wallpaperMode: 'ambient' })}
-          >
-            <Layers size={16} />
-            บรรยากาศเดิม
-          </Button>
-          <Button
-            aria-pressed={preferences.wallpaperMode === 'royal'}
-            variant={preferences.wallpaperMode === 'royal' ? 'primary' : 'secondary'}
-            onClick={() => onSave({ wallpaperMode: 'royal', wallpaper: true })}
-          >
-            <Crown size={16} />
-            ราชสำนักแดง–ทอง
-          </Button>
-        </div>
-        <small>พื้นหลังขยับอย่างช้า ๆ ตามตัวเลือกการเคลื่อนไหว</small>
-      </div>
       <label className="appearance-opacity">
         ความชัดภาพพื้นหลัง{' '}
         <span className="appearance-opacity-value">
@@ -143,9 +121,9 @@ export function AppearanceSettings({
           value={slot}
           onChange={(event) => setSlot(event.target.value)}
         >
-          {[...new Set(appearanceSlots.map((item) => item.group))].map((group) => (
+          {[...new Set(visibleAppearanceSlots.map((item) => item.group))].map((group) => (
             <optgroup key={group} label={group}>
-              {appearanceSlots
+              {visibleAppearanceSlots
                 .filter((item) => item.group === group)
                 .map((item) => (
                   <option key={item.id} value={item.id}>
@@ -185,7 +163,7 @@ function BackgroundEditor({
   const definition = appearanceSlots.find((item) => item.id === slot)!
   const fallback = definition.image
     ? `${import.meta.env.BASE_URL}${definition.image}`
-    : slot === 'overview-journal'
+    : ['overview-journal', 'overview-identity', 'page-overview'].includes(slot)
       ? zodiacArtwork(zodiacForDate(dateKey()).id)
       : ''
   useEffect(() => {

@@ -61,6 +61,16 @@ export function DailyJournal({
   const entry = filtered[index]
   const volume = zodiacForDate(date)
   const readingVolume = zodiacForDate(entry?.date || date)
+  const backdropSign = view === 'daily' ? volume.id : readingVolume.id
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--journal-backdrop',
+      `url("${zodiacArtwork(backdropSign)}")`,
+    )
+    return () => {
+      document.documentElement.style.removeProperty('--journal-backdrop')
+    }
+  }, [backdropSign])
   useLayoutEffect(() => {
     if (
       !readingDate ||

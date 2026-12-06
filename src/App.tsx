@@ -7,9 +7,6 @@ import {
   Search,
   Menu,
   Moon,
-  Pause,
-  Play,
-  Sparkles,
   X,
   AlertCircle,
 } from 'lucide-react'
@@ -52,6 +49,8 @@ import './daily-journal.css'
 import './zodiac-journal.css'
 import './personal-atmosphere.css'
 import './eisenhower.css'
+import './studio-refresh.css'
+import { zodiacArtwork, zodiacForDate } from './lib/zodiac'
 
 type Overlay =
   | { type: 'edit'; target: EditorTarget; instant?: boolean }
@@ -112,8 +111,8 @@ export default function App() {
     document.documentElement.dataset.theme = data.preferences.theme
     document.documentElement.dataset.motion = data.preferences.motion ? 'on' : 'off'
     document.documentElement.dataset.page = page
-    document.documentElement.dataset.wallpaperMode = data.preferences.wallpaperMode
-  }, [data.preferences.theme, data.preferences.motion, data.preferences.wallpaperMode, page])
+    delete document.documentElement.dataset.wallpaperMode
+  }, [data.preferences.theme, data.preferences.motion, page])
 
   useEffect(() => {
     const url = new URL(location.href)
@@ -175,8 +174,9 @@ export default function App() {
     }
   }
   function navigate(next: Page) {
-    setPage(next)
-    location.hash = next
+    const target = navigation.some((item) => item.id === next) ? next : 'overview'
+    setPage(target)
+    location.hash = target
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -326,18 +326,6 @@ export default function App() {
       setJournalDate(date)
       navigate('journal')
     },
-    onWallpaperMode: () =>
-      update(
-        (current) => ({
-          ...current,
-          preferences: {
-            ...current.preferences,
-            wallpaperMode: current.preferences.wallpaperMode === 'royal' ? 'ambient' : 'royal',
-            wallpaper: true,
-          },
-        }),
-        'เปลี่ยนโหมดภาพรวมแล้ว',
-      ),
     onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => {
       const current = dataRef.current.journal.find((row) => row.date === entry.date)
       if ((current?.updatedAt || '') !== expectedUpdatedAt) {
@@ -367,11 +355,19 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell" data-page={page} style={appearanceVariables}>
+    <div
+      className="app-shell"
+      data-page={page}
+      style={
+        {
+          ...appearanceVariables,
+          '--current-zodiac': `url("${zodiacArtwork(zodiacForDate(today).id)}")`,
+        } as React.CSSProperties
+      }
+    >
       <AmbientBackdrop
         enabled={data.preferences.wallpaper}
         motion={data.preferences.motion}
-        royal={page === 'overview' && data.preferences.wallpaperMode === 'royal'}
         matrix={page === 'tasks'}
       />
       <a className="skip-link" href="#main-content">
@@ -442,41 +438,22 @@ export default function App() {
               <Moon size={19} />
             </button>
             <button
-              className="icon-button motion-toggle"
-              aria-label={data.preferences.motion ? 'หยุดการเคลื่อนไหว' : 'เปิดการเคลื่อนไหว'}
-              aria-pressed={!data.preferences.motion}
-              onClick={() =>
-                update(
-                  (current) => ({
-                    ...current,
-                    preferences: { ...current.preferences, motion: !current.preferences.motion },
-                  }),
-                  'ปรับการเคลื่อนไหวแล้ว',
-                )
-              }
+              className="icon-button"
+              aria-label="สำรองข้อมูล"
+              onClick={() => setOverlay({ type: 'settings' })}
             >
-              {data.preferences.motion ? <Pause size={18} /> : <Play size={18} />}
+              <HardDrive size={18} />
             </button>
-            <button
-              className="icon-button aurora-toggle"
-              aria-label="ใช้ธีมออโรรา"
-              title="ธีมออโรรา · มิ้นต์ พีช ม่วง"
-              aria-pressed={data.preferences.theme === 'aurora'}
-              onClick={() =>
-                update(
-                  (current) => ({
-                    ...current,
-                    preferences: {
-                      ...current.preferences,
-                      theme: 'aurora',
-                    },
-                  }),
-                  'ใช้ธีมออโรราแล้ว',
-                )
-              }
-            >
-              <Sparkles size={19} />
-            </button>
+            {cloud.active && (
+              <button
+                className="icon-button cloud-status"
+                aria-label={`สถานะข้อมูล: ${cloud.label}`}
+                onClick={() => setOverlay({ type: 'settings' })}
+              >
+                <Cloud size={17} />
+                <span className="sr-only">{cloud.label}</span>
+              </button>
+            )}
             <button
               className="header-capture"
               aria-label="จดเพิ่ม"
@@ -510,23 +487,6 @@ export default function App() {
         <main id="main-content" className="page-content">
           <Station key={page} {...props} page={page} onHealth={editHealth} />
         </main>
-        <footer className="app-footer">
-          <button
-            className="cloud-status"
-            onClick={() => setOverlay({ type: 'settings' })}
-            aria-label={`สถานะข้อมูล: ${cloud.label}`}
-          >
-            {cloud.active ? <Cloud size={14} /> : <HardDrive size={14} />}
-            <span>
-              {!cloud.active && storageError
-                ? 'มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก'
-                : cloud.active
-                  ? cloud.label
-                  : 'บันทึกอัตโนมัติในเบราว์เซอร์นี้'}
-            </span>
-          </button>
-          <button onClick={() => setOverlay({ type: 'settings' })}>สำรองข้อมูล</button>
-        </footer>
       </div>
       <NavigationMenu
         open={menuOpen}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { ProfilePhoto } from './profile'
 import { BackgroundPicture } from './appearance'
 import { GildedBorder } from './gilded-border'
 import { zodiacArtwork, zodiacForDate } from '../lib/zodiac'
@@ -138,7 +137,12 @@ export function OverviewStudio({
               <span>พื้นที่สำหรับชีวิตของคุณ</span>
             </h2>
           </div>
-          <ProfilePhoto preferences={data.preferences} className="studio-portrait" />
+          <BackgroundPicture
+            preferences={data.preferences}
+            slot="overview-identity"
+            fallback={zodiacArtwork(volume.id)}
+            className="overview-identity-art"
+          />
           <div className="personal-scene-bottom">
             <span>{completed} งานเสร็จแล้ววันนี้</span>
             <Button onClick={() => onEdit({ kind: 'task' })}>
@@ -219,12 +223,12 @@ export function OverviewStudio({
           </InsightTile>
           <InsightTile
             icon={BookOpen}
-            title="พื้นที่ความคิด"
-            value={data.notes.length}
-            unit="บันทึก"
-            detail={`${data.notes.filter((item) => item.kind === 'interest').length} เรื่องที่สนใจ · ${data.notes.filter((item) => item.kind === 'someday').length} สิ่งที่อยากทำ`}
+            title="สมุดบันทึกชีวิต"
+            value={data.journal.length}
+            unit="วัน"
+            detail={journal ? 'เก็บเรื่องราวของวันนี้แล้ว' : 'เขียนวันนี้ เก็บไว้เปิดอ่านวันข้างหน้า'}
             tone="light"
-            onClick={() => onNavigate('library')}
+            onClick={() => onJournal(today)}
           >
             <span className="insight-book-lines" aria-hidden="true">
               <i />
@@ -281,8 +285,14 @@ export function OverviewStudio({
             </button>
           </div>
           <div className="studio-goal-cards">
-            {goals.slice(0, 2).map((goal) => (
+            {goals.slice(0, 2).map((goal, index) => (
               <button key={goal.id} onClick={() => onEdit({ kind: 'goal', id: goal.id })}>
+                <BackgroundPicture
+                  preferences={data.preferences}
+                  slot={`overview-goal-${index + 1}`}
+                  fallback={`${import.meta.env.BASE_URL}images/studio/brocade-${index ? 'sapphire' : 'emerald'}.webp`}
+                  className="studio-goal-art"
+                />
                 <Flag size={17} />
                 <strong>{goal.title}</strong>
                 <span>
@@ -305,7 +315,7 @@ export function OverviewStudio({
         <section className="studio-focus studio-focus-right">
           <div className="studio-section-title">
             <h2>โฟกัสของวันนี้</h2>
-            <button onClick={() => onNavigate('today')} aria-label="เปิดหน้าวันนี้">
+            <button onClick={() => onNavigate('tasks')} aria-label="เปิดหน้างาน">
               <ArrowUpRight size={17} />
             </button>
           </div>

@@ -59,9 +59,9 @@ test('keeps a draft through routes and reload, then deletes only the selected da
 }) => {
   await page.getByLabel('บันทึกประจำวัน', { exact: true }).fill('ฉบับร่างที่ต้องไม่หาย')
   await page.evaluate(() => {
-    location.hash = 'today'
+    location.hash = 'calendar'
   })
-  await expect(page.getByRole('heading', { name: 'พื้นที่ของวันนี้' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'เวลาของคุณ' })).toBeVisible()
   await page.evaluate(() => {
     location.hash = 'journal'
   })
@@ -124,7 +124,7 @@ test('customizes a profile, exports its photo with journals, and restores on ano
     await expect(
       other.getByRole('button', { name: 'Supavit Journal · ตั้งค่าและข้อมูล', exact: true }),
     ).toBeVisible()
-    const photo = other.locator('.studio-portrait img')
+    const photo = other.locator('.header-profile img')
     await expect(photo).toHaveAttribute('src', /^blob:/)
     expect(await photo.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(
       0,

@@ -74,6 +74,7 @@ export function PagedList<T>({
   rowHeight = 76,
   label = 'รายการ',
   columns = 1,
+  gap = 0,
   className = '',
 }: {
   items: T[]
@@ -82,11 +83,12 @@ export function PagedList<T>({
   rowHeight?: number
   label?: string
   columns?: number
+  gap?: number
   className?: string
 }) {
   const { ref, height } = useBox<HTMLDivElement>(),
     [requested, setRequested] = useState(0)
-  const rows = Math.max(1, Math.floor(Math.max(0, height - 40) / rowHeight)),
+  const rows = Math.max(1, Math.floor((Math.max(0, height - 40) + gap) / (rowHeight + gap))),
     size = rows * columns
   const pages = Math.max(1, Math.ceil(items.length / size)),
     page = Math.min(requested, pages - 1)
@@ -100,6 +102,7 @@ export function PagedList<T>({
             ? `${Math.min(rowHeight, Math.max(40, height - 40))}px`
             : 'minmax(0,1fr)',
           alignContent: items.length ? 'start' : 'stretch',
+          ...(gap ? { gap: `${gap}px` } : {}),
         }}
       >
         {items.length ? (

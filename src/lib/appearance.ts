@@ -2,6 +2,19 @@ import { zodiacVolumes } from './zodiac'
 import { eisenhowerAnimals } from './eisenhower'
 
 export const appearanceSlots = [
+  { id: 'overview-identity', label: 'ภาพรวม · ภาพหลักราศี', group: 'การ์ดภาพรวม', image: '' },
+  {
+    id: 'overview-goal-1',
+    label: 'เดินทีละนิด · ลายมรกต',
+    group: 'การ์ดภาพรวม',
+    image: 'images/studio/brocade-emerald.webp',
+  },
+  {
+    id: 'overview-goal-2',
+    label: 'เดินทีละนิด · ลายไพลิน',
+    group: 'การ์ดภาพรวม',
+    image: 'images/studio/brocade-sapphire.webp',
+  },
   ...Object.entries(eisenhowerAnimals).map(([id, animal]) => ({
     id: `matrix-${id}`,
     label: `Eisenhower · ${animal.name}`,
@@ -12,7 +25,7 @@ export const appearanceSlots = [
     id: 'overview-calendar',
     label: 'ภาพรวม · นัดหมาย',
     group: 'การ์ดภาพรวม',
-    image: 'images/SaveClip.App_900368522_18456016294133513_2701852904009718790_n.jpg',
+    image: 'images/studio/calendar.webp',
   },
   {
     id: 'overview-food',
@@ -30,32 +43,32 @@ export const appearanceSlots = [
     id: 'overview-library',
     label: 'ภาพรวม · พื้นที่ความคิด',
     group: 'การ์ดภาพรวม',
-    image: 'images/SaveClip.App_902094699_18456644107133513_4155362646123200509_n.jpg',
+    image: '',
   },
   { id: 'overview-journal', label: 'ภาพรวม · สมุดบันทึก', group: 'การ์ดภาพรวม', image: '' },
   {
     id: 'focus-session',
     label: 'วันนี้ · โฟกัส',
     group: 'ภาพประกอบแต่ละหน้า',
-    image: 'images/S__16040080_0.jpg',
+    image: 'images/studio/brocade-sapphire.webp',
   },
   {
     id: 'goal-spotlight',
     label: 'เป้าหมาย · ภาพหลัก',
     group: 'ภาพประกอบแต่ละหน้า',
-    image: 'images/SaveClip.App_902094695_18456871273133513_6198578434822550752_n.jpg',
+    image: 'images/studio/brocade-emerald.webp',
   },
   {
     id: 'calendar-rail',
     label: 'ปฏิทิน · แถบด้านข้าง',
     group: 'ภาพประกอบแต่ละหน้า',
-    image: 'images/SaveClip.App_900368522_18456016294133513_2701852904009718790_n.jpg',
+    image: 'images/studio/calendar.webp',
   },
   {
     id: 'library-index',
     label: 'คลัง · แถบด้านข้าง',
     group: 'ภาพประกอบแต่ละหน้า',
-    image: 'images/SaveClip.App_902094699_18456644107133513_4155362646123200509_n.jpg',
+    image: 'images/studio/brocade-sapphire.webp',
   },
   {
     id: 'exercise-hero',
@@ -64,12 +77,12 @@ export const appearanceSlots = [
     image: 'images/moods/pushups.jpg',
   },
   ...[
-    ['overview', 'ภาพรวม', 'S__16040080_0.jpg'],
-    ['today', 'วันนี้', 'S__16040080_0.jpg'],
-    ['tasks', 'งาน', 'S__16040080_0.jpg'],
-    ['goals', 'เป้าหมาย', 'SaveClip.App_902094695_18456871273133513_6198578434822550752_n.jpg'],
-    ['calendar', 'ปฏิทิน', 'SaveClip.App_900368522_18456016294133513_2701852904009718790_n.jpg'],
-    ['library', 'คลัง', 'SaveClip.App_902094699_18456644107133513_4155362646123200509_n.jpg'],
+    ['overview', 'ภาพรวม', ''],
+    ['today', 'วันนี้', 'studio/brocade-sapphire.webp'],
+    ['tasks', 'งาน', ''],
+    ['goals', 'เป้าหมาย', 'studio/brocade-emerald.webp'],
+    ['calendar', 'ปฏิทิน', 'studio/calendar.webp'],
+    ['library', 'คลัง', 'studio/brocade-sapphire.webp'],
     ['exercise', 'ออกกำลังกาย', 'moods/pushups.jpg'],
     ['food', 'อาหาร', ''],
   ].map(([id, label, image]) => ({
@@ -91,6 +104,16 @@ export const appearanceSlots = [
     image: `images/zodiac/${volume.id}.webp`,
   })),
 ]
+// Retain legacy IDs for backups, while retired screens/modes leave the settings UI.
+const retiredSlots = new Set([
+  'royal-wallpaper',
+  'overview-library',
+  'focus-session',
+  'library-index',
+  'page-today',
+  'page-library',
+])
+export const visibleAppearanceSlots = appearanceSlots.filter((slot) => !retiredSlots.has(slot.id))
 export const validAppearanceSlot = (key: string) => appearanceSlots.some((slot) => slot.id === key)
 export function preferencePhotoIds(value: {
   profilePhotoId?: unknown
