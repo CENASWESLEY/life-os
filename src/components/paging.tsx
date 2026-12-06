@@ -75,6 +75,7 @@ export function PagedList<T>({
   label = 'รายการ',
   columns = 1,
   gap = 0,
+  rows: fixedRows,
   className = '',
 }: {
   items: T[]
@@ -84,11 +85,13 @@ export function PagedList<T>({
   label?: string
   columns?: number
   gap?: number
+  rows?: number
   className?: string
 }) {
   const { ref, height } = useBox<HTMLDivElement>(),
     [requested, setRequested] = useState(0)
-  const rows = Math.max(1, Math.floor((Math.max(0, height - 40) + gap) / (rowHeight + gap))),
+  const rows =
+      fixedRows ?? Math.max(1, Math.floor((Math.max(0, height - 40) + gap) / (rowHeight + gap))),
     size = rows * columns
   const pages = Math.max(1, Math.ceil(items.length / size)),
     page = Math.min(requested, pages - 1)
@@ -99,7 +102,7 @@ export function PagedList<T>({
         style={{
           gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`,
           gridAutoRows: items.length
-            ? `${Math.min(rowHeight, Math.max(40, height - 40))}px`
+            ? `${fixedRows ? Math.max(1, (height - 40 - gap * (rows - 1)) / rows) : Math.min(rowHeight, Math.max(40, height - 40))}px`
             : 'minmax(0,1fr)',
           alignContent: items.length ? 'start' : 'stretch',
           ...(gap ? { gap: `${gap}px` } : {}),

@@ -13,3 +13,5 @@ Assets: original built-in image_gen plates in public/images/studio, with exact p
 The overview main image is fully opaque (100%), including custom uploads. Its dark veil is confined to the bottom edge; name/date use a small text shadow so the image stays bright without losing the identity copy.
 
 Journal writing and reading surfaces follow the global theme: ivory/Aurora are light; gold is dark. Zodiac cover artwork and its monthly identity remain. Thai headings use natural tracking and comfortable line heights. Exercise daily summaries include every recorded activity; the entry form offers muscle-group shortcuts, custom names, exact repetitions per set, and optional loadKg (distinct from the legacy body-weight field). Different loads can be recorded as separate entries, with no prescribed sets or calorie calculation.
+
+Goal lists on desktop use a two-by-two grid, with exactly four goals per page in both active and achieved filters. Rows share the available panel height with a 12px gutter; compact cards omit the description while keeping progress and editing actions. Small or short viewports retain readable single-column, adaptive pagination.

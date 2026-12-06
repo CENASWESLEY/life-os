@@ -260,17 +260,22 @@ function GoalsList({
   props,
   detailed = false,
   columns = 1,
+  grid = false,
 }: {
   goals: Goal[]
   props: StationProps
   detailed?: boolean
   columns?: number
+  grid?: boolean
 }) {
   return (
     <PagedList
       items={goals}
       rowHeight={detailed ? 158 : 76}
       columns={columns}
+      rows={grid ? 2 : undefined}
+      gap={grid ? 12 : 0}
+      className={grid ? 'goal-grid-page' : ''}
       label="เป้าหมาย"
       render={(goal) => (
         <div key={goal.id} className="station-goal">
@@ -622,7 +627,8 @@ function GoalsStation(props: StationProps) {
     goals = props.data.goals.filter((goal) =>
       tab === 'active' ? goal.current < goal.target : goal.current >= goal.target,
     )
-  const { ref, width } = useBox<HTMLDivElement>()
+  const { ref, width, height } = useBox<HTMLDivElement>()
+  const grid = width >= 850 && height >= 520
   return (
     <div className="station-layout goals-layout" ref={ref}>
       <ViewTabs
@@ -646,7 +652,8 @@ function GoalsStation(props: StationProps) {
               goals={goals}
               props={props}
               detailed
-              columns={width >= 1200 ? 2 : 1}
+              columns={grid ? 2 : 1}
+              grid={grid}
             />
           </Panel>
           <GoalPlanning data={props.data} today={props.today} onEdit={props.onEdit} />
