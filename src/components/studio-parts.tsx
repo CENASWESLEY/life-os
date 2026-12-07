@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { BackgroundPicture } from './appearance'
+import { HeroSlideshow, OverviewMonthCalendar } from './overview-widgets'
+import { appearanceFallback } from '../lib/appearance'
+import { foodTotals, totalReps, workoutTitle } from '../lib/health-insights'
 import { GildedBorder } from './gilded-border'
 import { zodiacArtwork, zodiacForDate } from '../lib/zodiac'
 import {
   ArrowUpRight,
-  BookOpen,
-  CalendarDays,
   CircleCheck,
   Dumbbell,
   Flag,
@@ -20,7 +21,7 @@ import type { ReactNode } from 'react'
 import type { Goal, LifeData, Page } from '../lib/model'
 import type { EditorTarget } from './editors'
 import { agendaEntries } from '../lib/model'
-import { addDays, dateKey, formatDate, timeLabel, weekStart } from '../lib/dates'
+import { addDays, dateKey, formatDate, weekStart } from '../lib/dates'
 import { Button } from './ui'
 
 function TinyBars({ values }: { values: number[] }) {
@@ -42,6 +43,9 @@ function InsightTile({
   tone,
   onClick,
   children,
+  photoSlot,
+  preferences,
+  note,
 }: {
   icon: LucideIcon
   title: string
@@ -51,9 +55,23 @@ function InsightTile({
   tone: string
   onClick: () => void
   children?: ReactNode
+  photoSlot: string
+  preferences: LifeData['preferences']
+  note: string
 }) {
   return (
-    <button type="button" className={`insight-tile insight-${tone}`} onClick={onClick}>
+    <button
+      type="button"
+      className={`insight-tile insight-${tone}`}
+      onClick={onClick}
+      data-image-slot={photoSlot}
+    >
+      <BackgroundPicture
+        preferences={preferences}
+        slot={photoSlot}
+        fallback={appearanceFallback(photoSlot)}
+        className="insight-background"
+      />
       <span className="insight-tile-tools">
         <span>
           <Icon size={18} />
@@ -62,6 +80,7 @@ function InsightTile({
       </span>
       <span className="insight-tile-title">{title}</span>
       <small>{detail}</small>
+      <span className="insight-context">{note}</span>
       <span className="insight-tile-reading">
         <strong>
           {value}
@@ -90,17 +109,13 @@ export function OverviewStudio({
   onJournal: (date: string) => void
   children: ReactNode
 }) {
-  const entries = agendaEntries(data),
-    agenda = entries.filter((item) => item.date === today)
+  const [mobilePanel, setMobilePanel] = useState('summary')
   const tasks = data.tasks.filter((item) => !item.done),
     goals = data.goals.filter((goal) => goal.current < goal.target)
   const meals = data.meals.filter((item) => item.date === today)
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
   const workouts = data.workouts.filter(
     (item) => item.date >= weekStart(today) && item.date < addDays(weekStart(today), 7),
-  )
-  const next = agenda.find(
-    (item) => !item.done && item.start >= new Date().getHours() * 60 + new Date().getMinutes(),
   )
   const percent = data.goals.length
     ? Math.round(
@@ -122,12 +137,47 @@ export function OverviewStudio({
       (item) => item.done && item.completedAt && dateKey(new Date(item.completedAt)) === day,
     ).length
   const completed = completedOn(today)
+  const overdue = tasks.filter((task) => task.dueDate && task.dueDate < today)
+  const priority = [...tasks].sort(
+    (a, b) =>
+      Number(b.quadrant === 'do') - Number(a.quadrant === 'do') ||
+      (a.dueDate || '9999').localeCompare(b.dueDate || '9999'),
+  )[0]
+  const focusGoal = [...goals].sort((a, b) =>
+    (a.deadline || '9999').localeCompare(b.deadline || '9999'),
+  )[0]
+  const food = foodTotals(meals)
+  const latestMeal = [...meals].sort(
+    (a, b) => b.time.localeCompare(a.time) || b.createdAt.localeCompare(a.createdAt),
+  )[0]
+  const latestWorkout = [...workouts].sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) ||
+      b.time.localeCompare(a.time) ||
+      b.createdAt.localeCompare(a.createdAt),
+  )[0]
   const journal = data.journal.find((entry) => entry.date === today)
   const volume = zodiacForDate(today)
   return (
     <div className="overview-studio">
-      <div className="studio-top">
-        <section className="personal-scene">
+      <div className="studio-top" data-mobile-panel={mobilePanel}>
+        <div className="overview-mobile-switch" role="group" aria-label="ส่วนของภาพรวมบนมือถือ">
+          {[
+            ['summary', 'สรุป 4 หมวด'],
+            ['calendar', 'ปฏิทินเดือนนี้'],
+            ['photos', 'ภาพของฉัน'],
+          ].map(([value, label]) => (
+            <button
+              type="button"
+              key={value}
+              aria-pressed={mobilePanel === value}
+              onClick={() => setMobilePanel(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <section className="personal-scene" data-image-slot="overview-identity">
           <div className="personal-scene-copy">
             <span className="personal-day">
               {formatDate(today, { weekday: 'long', day: 'numeric', month: 'short' })}
@@ -137,12 +187,7 @@ export function OverviewStudio({
               <span>พื้นที่สำหรับชีวิตของคุณ</span>
             </h2>
           </div>
-          <BackgroundPicture
-            preferences={data.preferences}
-            slot="overview-identity"
-            fallback={zodiacArtwork(volume.id)}
-            className="overview-identity-art"
-          />
+          <HeroSlideshow preferences={data.preferences} />
           <div className="personal-scene-bottom">
             <span>{completed} งานเสร็จแล้ววันนี้</span>
             <Button onClick={() => onEdit({ kind: 'task' })}>
@@ -158,22 +203,34 @@ export function OverviewStudio({
         </section>
         <div className="insight-cluster">
           <InsightTile
+            photoSlot="overview-tasks"
+            preferences={data.preferences}
+            note={priority ? `เริ่มจาก · ${priority.title}` : 'ไม่มีงานค้าง · จดสิ่งที่อยากทำต่อได้'}
             icon={CircleCheck}
             title="งานที่รอคุณ"
             value={tasks.length}
             unit="งาน"
-            detail={`${completed} งานเสร็จแล้ววันนี้`}
+            detail={`${overdue.length} เลยกำหนด · ${tasks.filter((task) => task.quadrant === 'do').length} สำคัญเร่งด่วน`}
             tone="peach"
             onClick={() => onNavigate('tasks')}
           >
             <TinyBars values={week.map(completedOn)} />
           </InsightTile>
           <InsightTile
+            photoSlot="overview-goals"
+            preferences={data.preferences}
+            note={
+              focusGoal
+                ? `${focusGoal.title}${focusGoal.deadline ? ` · ${focusGoal.deadline < today ? 'เลยกำหนด ' : 'ถึง '}${formatDate(focusGoal.deadline)}` : ''}`
+                : data.goals.length
+                  ? 'ไปถึงทุกเป้าหมายแล้ว'
+                  : 'เริ่มจากเป้าหมายเล็ก ๆ ที่อยากทำให้ได้'
+            }
             icon={Flag}
             title="ภาพรวมเป้าหมาย"
             value={percent}
             unit="%"
-            detail={`${data.goals.length} เป้าหมาย · ความคืบหน้าเฉลี่ย`}
+            detail={`${goals.length} กำลังทำ · ${data.goals.length - goals.length} สำเร็จแล้ว`}
             tone="mint"
             onClick={() => onNavigate('goals')}
           >
@@ -184,23 +241,22 @@ export function OverviewStudio({
             </span>
           </InsightTile>
           <InsightTile
-            icon={CalendarDays}
-            title="นัดถัดไปวันนี้"
-            value={next ? timeLabel(next.start) : '—'}
-            detail={next?.title || 'ยังไม่มีนัดถัดไปวันนี้'}
-            tone="light"
-            onClick={() =>
-              next ? onEdit({ kind: next.source, id: next.id }) : onNavigate('calendar')
+            photoSlot="overview-food"
+            preferences={data.preferences}
+            note={
+              latestMeal
+                ? `ล่าสุด · ${latestMeal.title}${latestMeal.time ? ` ${latestMeal.time}` : ''}`
+                : 'เก็บมื้อแรกของวันนี้ไว้'
             }
-          >
-            <span className="insight-small-note">{agenda.length} กำหนดการ</span>
-          </InsightTile>
-          <InsightTile
             icon={Utensils}
             title="มื้ออาหารวันนี้"
             value={meals.length}
             unit="รายการ"
-            detail={`${new Set(meals.map((meal) => meal.mealType)).size} มื้อที่บันทึกไว้`}
+            detail={
+              food.calories === null
+                ? `${new Set(meals.map((meal) => meal.mealType)).size} มื้อ · ยังไม่ระบุ kcal`
+                : `${food.calories.toLocaleString()} kcal ที่ระบุ${food.unknown ? ` · ยังไม่ระบุ ${food.unknown} รายการ` : ''}`
+            }
             tone="rose"
             onClick={() => onNavigate('food')}
           >
@@ -209,33 +265,33 @@ export function OverviewStudio({
             />
           </InsightTile>
           <InsightTile
+            photoSlot="overview-exercise"
+            preferences={data.preferences}
+            note={
+              latestWorkout
+                ? `ล่าสุด · ${workoutTitle(latestWorkout)}${latestWorkout.loadKg != null ? ` ${latestWorkout.loadKg} กก.` : ''}`
+                : 'สัปดาห์นี้ยังไม่มีบันทึกการฝึก'
+            }
             icon={Dumbbell}
             title="ได้ขยับสัปดาห์นี้"
             value={new Set(workouts.map((item) => item.date)).size}
             unit="วัน"
-            detail={`${workouts.length} กิจกรรมที่คุณจดไว้`}
+            detail={`${workouts.reduce((sum, item) => sum + item.sets.length, 0)} เซ็ต · ${workouts.reduce((sum, item) => sum + totalReps(item), 0)} ครั้งในสัปดาห์นี้`}
             tone="lilac"
             onClick={() => onNavigate('exercise')}
           >
             <TinyBars
-              values={week.map((day) => data.workouts.filter((item) => item.date === day).length)}
+              values={Array.from({ length: 7 }, (_, index) => addDays(weekStart(today), index)).map(
+                (day) => data.workouts.filter((item) => item.date === day).length,
+              )}
             />
           </InsightTile>
-          <InsightTile
-            icon={BookOpen}
-            title="สมุดบันทึกชีวิต"
-            value={data.journal.length}
-            unit="วัน"
-            detail={journal ? 'เก็บเรื่องราวของวันนี้แล้ว' : 'เขียนวันนี้ เก็บไว้เปิดอ่านวันข้างหน้า'}
-            tone="light"
-            onClick={() => onJournal(today)}
-          >
-            <span className="insight-book-lines" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          </InsightTile>
+          <OverviewMonthCalendar
+            data={data}
+            today={today}
+            onEdit={onEdit}
+            onNavigate={onNavigate}
+          />
         </div>
       </div>
       <div className="studio-bottom">

@@ -14,8 +14,8 @@ test('overview totals use local completion dates and the same goal population as
     localStorage.setItem('life-os:data:v1', JSON.stringify(data))
   })
   await page.reload()
-  await expect(page.locator('.insight-peach > small')).toHaveText('1 งานเสร็จแล้ววันนี้')
-  await expect(page.locator('.insight-mint > small')).toHaveText('2 เป้าหมาย · ความคืบหน้าเฉลี่ย')
+  await expect(page.locator('.personal-scene-bottom > span')).toHaveText('1 งานเสร็จแล้ววันนี้')
+  await expect(page.locator('.insight-mint > small')).toHaveText('1 กำลังทำ · 1 สำเร็จแล้ว')
   await expect(page.locator('.insight-mint .insight-tile-reading > strong')).toHaveText('50%')
 })
 

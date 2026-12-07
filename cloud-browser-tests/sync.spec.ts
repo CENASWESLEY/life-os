@@ -144,6 +144,18 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
       data.preferences.profilePhotoId = 'cloud-profile-photo'
       data.preferences.backgroundImages = { 'overview-food': 'cloud-background-photo' }
       data.preferences.backgroundPositions = { 'overview-food': 65 }
+      const heroSlots = [
+        'overview-identity',
+        'overview-identity-2',
+        'overview-identity-3',
+        'overview-identity-4',
+        'overview-identity-5',
+      ]
+      data.preferences.backgroundFrames = {}
+      heroSlots.forEach((slot, index) => {
+        data.preferences.backgroundImages[slot] = `cloud-slide-${index}`
+        data.preferences.backgroundFrames[slot] = { x: 30 + index, y: 65, zoom: 1.5 }
+      })
       const now = new Date().toISOString()
       data.journal = [
         {
@@ -159,7 +171,12 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
       ]
       return {
         ...data,
-        photos: ['cloud-test-photo', 'cloud-profile-photo', 'cloud-background-photo'].map((id) => ({
+        photos: [
+          'cloud-test-photo',
+          'cloud-profile-photo',
+          'cloud-background-photo',
+          ...heroSlots.map((_, index) => `cloud-slide-${index}`),
+        ].map((id) => ({
           id,
           data: canvas.toDataURL('image/png'),
         })),
@@ -203,23 +220,25 @@ test('a meal photo reaches the other device, exports in JSON, and stays private 
         const { readBackup } = await import('/src/lib/photos.ts')
         return readBackup(raw).photos.length
       }, JSON.stringify(exported)),
-    ).toBe(3)
+    ).toBe(8)
+    expect(exported.preferences.backgroundFrames['overview-identity-5']).toEqual({
+      x: 34,
+      y: 65,
+      zoom: 1.5,
+    })
     await exportDialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
     const avatar = b.locator('.header-profile img')
     await expect(avatar).toHaveAttribute('src', /^blob:/)
     await b.goto('http://127.0.0.1:5190/#overview')
+    await expect(b.locator('.hero-slide')).toHaveCount(5)
+    await expect
+      .poll(() => b.locator('.insight-rose .insight-background').getAttribute('src'))
+      .toMatch(/^blob:/)
     await expect
       .poll(() =>
         b
-          .locator('.insight-rose')
-          .evaluate((node) => getComputedStyle(node, '::before').backgroundImage),
-      )
-      .toMatch(/^url\("blob:/)
-    await expect
-      .poll(() =>
-        b
-          .locator('.insight-rose')
-          .evaluate((node) => getComputedStyle(node, '::before').backgroundPosition),
+          .locator('.insight-rose .insight-background')
+          .evaluate((node) => getComputedStyle(node).objectPosition),
       )
       .toBe('50% 65%')
     await b.goto('http://127.0.0.1:5190/#journal')

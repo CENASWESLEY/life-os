@@ -65,6 +65,8 @@ test('custom background saves, exports, restores in another browser, and resets 
   await page.getByRole('button', { name: / · ตั้งค่าและข้อมูล$/ }).click()
   const dialog = page.getByRole('dialog')
   await settingsPart(dialog, 'ภาพพื้นหลัง')
+  await dialog.getByRole('button', { name: 'การ์ดภาพรวม', exact: true }).click()
+  await dialog.getByRole('button', { name: 'ภาพรวม · อาหาร', exact: true }).click()
   await expect(dialog.getByLabel('ความชัดภาพพื้นหลัง', { exact: true })).toHaveValue('75')
   await dialog
     .getByLabel('อัปโหลดภาพพื้นหลัง', { exact: true })
@@ -75,18 +77,14 @@ test('custom background saves, exports, restores in another browser, and resets 
   await expect(dialog.getByRole('status')).toContainText('บันทึกภาพพื้นหลังแล้ว')
   await dialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
   await expect
-    .poll(() =>
-      page
-        .locator('.insight-rose')
-        .evaluate((node) => getComputedStyle(node, '::before').backgroundImage),
-    )
-    .toMatch(/^url\("blob:/)
+    .poll(() => page.locator('.insight-rose .insight-background').getAttribute('src'))
+    .toMatch(/^blob:/)
   await page.reload()
   await expect
     .poll(() =>
       page
-        .locator('.insight-rose')
-        .evaluate((node) => getComputedStyle(node, '::before').backgroundPosition),
+        .locator('.insight-rose .insight-background')
+        .evaluate((node) => getComputedStyle(node).objectPosition),
     )
     .toBe('50% 25%')
   await page.getByRole('button', { name: 'สำรองข้อมูล', exact: true }).click()
@@ -113,22 +111,16 @@ test('custom background saves, exports, restores in another browser, and resets 
     await settingsPart(settings, 'ภาพพื้นหลัง')
     await settings.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
     await expect
-      .poll(() =>
-        other
-          .locator('.insight-rose')
-          .evaluate((node) => getComputedStyle(node, '::before').backgroundImage),
-      )
-      .toMatch(/^url\("blob:/)
+      .poll(() => other.locator('.insight-rose .insight-background').getAttribute('src'))
+      .toMatch(/^blob:/)
     await other.getByRole('button', { name: / · ตั้งค่าและข้อมูล$/ }).click()
     await settingsPart(settings, 'ภาพพื้นหลัง')
+    await settings.getByRole('button', { name: 'การ์ดภาพรวม', exact: true }).click()
+    await settings.getByRole('button', { name: 'ภาพรวม · อาหาร', exact: true }).click()
     await settings.getByRole('button', { name: 'คืนภาพเดิม', exact: true }).click()
     await settings.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
     await expect
-      .poll(() =>
-        other
-          .locator('.insight-rose')
-          .evaluate((node) => getComputedStyle(node, '::before').backgroundImage),
-      )
+      .poll(() => other.locator('.insight-rose .insight-background').getAttribute('src'))
       .toContain('steak.jpg')
   } finally {
     await context.close()

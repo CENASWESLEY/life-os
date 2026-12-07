@@ -2,7 +2,25 @@ import { zodiacVolumes } from './zodiac'
 import { eisenhowerAnimals } from './eisenhower'
 
 export const appearanceSlots = [
-  { id: 'overview-identity', label: 'ภาพรวม · ภาพหลักราศี', group: 'การ์ดภาพรวม', image: '' },
+  { id: 'overview-identity', label: 'ภาพหลัก · รูปที่ 1', group: 'ภาพหลักวนทุก 10 วินาที', image: '' },
+  ...[2, 3, 4, 5].map((number) => ({
+    id: `overview-identity-${number}`,
+    label: `ภาพหลัก · รูปที่ ${number}`,
+    group: 'ภาพหลักวนทุก 10 วินาที',
+    image: '',
+  })),
+  {
+    id: 'overview-tasks',
+    label: 'ภาพรวม · งานของคุณ',
+    group: 'การ์ดภาพรวม',
+    image: 'images/studio/overview-work.webp',
+  },
+  {
+    id: 'overview-goals',
+    label: 'ภาพรวม · เป้าหมาย',
+    group: 'การ์ดภาพรวม',
+    image: 'images/studio/overview-goal.webp',
+  },
   {
     id: 'overview-goal-1',
     label: 'เดินทีละนิด · ลายมรกต',
@@ -112,9 +130,40 @@ const retiredSlots = new Set([
   'library-index',
   'page-today',
   'page-library',
+  'overview-calendar',
+  'page-tasks',
 ])
 export const visibleAppearanceSlots = appearanceSlots.filter((slot) => !retiredSlots.has(slot.id))
 export const validAppearanceSlot = (key: string) => appearanceSlots.some((slot) => slot.id === key)
+export const heroSlots = [
+  'overview-identity',
+  ...[2, 3, 4, 5].map((number) => `overview-identity-${number}`),
+]
+export type ImageFrame = { x: number; y: number; zoom: number }
+export function imageFrame(
+  preferences: {
+    backgroundFrames?: Record<string, ImageFrame>
+    backgroundPositions: Record<string, number>
+  },
+  slot: string,
+): ImageFrame {
+  return (
+    preferences.backgroundFrames?.[slot] || {
+      x: slot.startsWith('matrix-') ? 100 : 50,
+      y:
+        preferences.backgroundPositions[slot] ??
+        (slot.startsWith('page-') ||
+        ['goal-spotlight', 'calendar-rail', 'exercise-hero'].includes(slot)
+          ? 40
+          : 50),
+      zoom: 1,
+    }
+  )
+}
+export function appearanceFallback(slot: string): string {
+  const definition = appearanceSlots.find((item) => item.id === slot)
+  return definition?.image ? `${import.meta.env.BASE_URL}${definition.image}` : ''
+}
 export function preferencePhotoIds(value: {
   profilePhotoId?: unknown
   backgroundImages?: unknown

@@ -127,6 +127,20 @@ export const preferencesSchema = z.object({
         Object.keys(positions).length <= 64 && Object.keys(positions).every(validAppearanceSlot),
     )
     .default({}),
+  backgroundFrames: z
+    .record(
+      z.string(),
+      z.object({
+        x: z.number().min(0).max(100),
+        y: z.number().min(0).max(100),
+        zoom: z.number().min(1).max(4),
+      }),
+    )
+    .refine(
+      (frames) =>
+        Object.keys(frames).length <= 64 && Object.keys(frames).every(validAppearanceSlot),
+    )
+    .default({}),
   theme: z.enum(['ivory', 'gold', 'aurora']).default('ivory'),
   wallpaper: z.boolean().default(true),
   motion: z.boolean().default(true),

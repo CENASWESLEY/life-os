@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { emptyData, newTask } from '../model'
+import { heroSlots } from '../appearance'
 import { CloudPersistence, SyncEngine } from './engine'
 import { encode } from './records'
 import type { Pending, Records } from './records'
@@ -70,6 +71,10 @@ describe('persistent cloud outbox', () => {
       'overview-food': 'food-art',
       'page-overview': 'page-art',
     }
+    heroSlots.forEach((slot, index) => {
+      after.preferences.backgroundImages[slot] = `slide-${index}`
+      after.preferences.backgroundFrames[slot] = { x: 30, y: 70, zoom: 1.5 }
+    })
     after.preferences.profileName = 'Custom name'
     session.receive(encode(before))
     session.engine.stage(before, after)
@@ -85,6 +90,12 @@ describe('persistent cloud outbox', () => {
     expect(session.backend.ensurePhoto).toHaveBeenCalledWith('new-profile', expect.any(Function))
     expect(session.backend.ensurePhoto).toHaveBeenCalledWith('food-art', expect.any(Function))
     expect(session.backend.ensurePhoto).toHaveBeenCalledWith('page-art', expect.any(Function))
+    heroSlots.forEach((_, index) =>
+      expect(session.backend.ensurePhoto).toHaveBeenCalledWith(
+        `slide-${index}`,
+        expect.any(Function),
+      ),
+    )
     expect(session.backend.commit).toHaveBeenCalledOnce()
     session.engine.stop()
   })

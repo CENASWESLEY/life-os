@@ -1,6 +1,6 @@
 # Studio illustration assets
 
-Original built-in image_gen plates: a portrait-free calendar still life and two royal brocade goal backgrounds. WebP derivatives are 1280px wide. No UI labels are baked into the artwork.
+Original built-in image_gen plates: a portrait-free calendar still life, two royal brocade goal backgrounds, and distinct work-desk / ascending-stair illustrations for overview summaries. WebP derivatives are 1280px wide. No UI labels are baked into the artwork.
 
 ## calendar.webp
 
@@ -25,3 +25,23 @@ Origin: C:\Users\supav\.codex\generated_images\01a22082-3f15-7d13-b4c4-f8716bbe6
 Prompt:
 
 Production background plate for a luxury personal goal card, companion to emerald antique-gold brocade. Landscape 3:2, royal Chinese-inspired midnight sapphire blue silk woven with intricate antique gold peony vines and flowing cloud scroll motifs, tiny ornamental geometric rosettes, fine-thread dimensional texture. Pattern richer toward RIGHT and outer edges, left half darker and quiet for live text. Elegant luminous golden threads, restrained fabric folds. No people, no portraits, lettering, logos, flags, actual state emblems, UI or frame. Palette deep sapphire, indigo, antique gold.
+
+## overview-work.webp
+
+Origin: C:/Users/supav/.codex/generated_images/01a22082-3f15-7d13-b4c4-f8716bbe6299/exec-fbecbd8a-7e0c-4f34-ab09-44868ae7a988.png
+
+Tool: built-in image_gen
+
+Prompt:
+
+Use case: photorealistic-natural. Asset type: production background photograph for a luxury personal task dashboard card, wide landscape 3:2. A refined productive workspace on warm walnut: open cream notebook with subtle blank checklist lines, a brushed brass fountain pen laid diagonally across it, one neatly stacked charcoal document folder, soft sidelight. Objects occupy the RIGHT two-thirds, LEFT third softly blurred quiet pale taupe negative space for live black interface text. Close editorial still life, tactile paper, soft natural shadow, warm muted champagne and charcoal with a touch of dusty blue. Beautiful, understated, recognizably about work and planning. No people, no flowers, no brocade, no calendar, no readable words, letters, numbers, logos, watermarks, UI or frame.
+
+## overview-goal.webp
+
+Origin: C:/Users/supav/.codex/generated_images/01a22082-3f15-7d13-b4c4-f8716bbe6299/exec-35669c2e-4310-44c5-b5d5-d6dc865b14fb.png
+
+Tool: built-in image_gen
+
+Prompt:
+
+Use case: stylized-concept. Asset type: original production background artwork for a luxury personal goals dashboard card, wide landscape 3:2. A sculptural ivory marble staircase ascending gracefully toward a luminous circular opening in a quiet architectural space, a slender brushed gold handrail following the steps, gentle warm sunlight falling on the upper destination. Staircase concentrated on RIGHT two-thirds, LEFT third quiet misty pale sage negative space for live black interface text. Premium architectural photography quality, realistic stone and metal, pearl white, soft sage, champagne gold. Evokes steady personal progress and reaching a goal. No people, no flowers, no brocade patterns, no text, no readable symbols, logos, watermarks, UI or frame.

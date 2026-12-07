@@ -179,7 +179,7 @@ export function SettingsDialog({
     if (fileRef.current) fileRef.current.value = ''
   }
   return (
-    <Modal title="พื้นที่และข้อมูลของคุณ" onClose={onClose}>
+    <Modal title="พื้นที่และข้อมูลของคุณ" onClose={onClose} wide>
       <div className="settings-list" role="region" aria-label="รายการตั้งค่า" tabIndex={0}>
         <CloudSettings cloud={cloud} />
         <ProfileSettings preferences={data.preferences} onSave={onPreferences} />

@@ -95,12 +95,9 @@ test('selected photographs load locally, with no decorative food-page image', as
       shadow: getComputedStyle(node).boxShadow,
       pointerEvents: getComputedStyle(node, '::before').pointerEvents,
     }))
-    const title = await tile.locator('.insight-tile-title').innerText()
-    if (['งานที่รอคุณ', 'ภาพรวมเป้าหมาย'].includes(title)) expect(surface.image).toBe('none')
-    else {
-      expect(surface.image).not.toBe('none')
-      urls.add(surface.image.slice(5, -2))
-    }
+    const photo = tile.locator('.insight-background')
+    await expect(photo).toHaveAttribute('src', /images\//)
+    urls.add(await photo.evaluate((node) => (node as HTMLImageElement).src))
     expect(surface.shadow).toContain('inset')
     expect(surface.pointerEvents).toBe('none')
   }
