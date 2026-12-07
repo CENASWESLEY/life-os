@@ -69,7 +69,7 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
         await page
           .locator('.culinary-page-art')
           .evaluate((node) => getComputedStyle(node).backgroundImage),
-      ).toContain('/life-os/images/culinary/culinary-backdrop.webp')
+      ).toContain('/life-os/images/culinary/culinary-backdrop-v2.webp')
     }
     if (route === 'journal') {
       await page.getByRole('button', { name: 'รายปี', exact: true }).click()

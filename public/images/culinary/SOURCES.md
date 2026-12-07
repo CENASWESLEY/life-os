@@ -1,10 +1,12 @@
 # Culinary anime artwork
 
+Active backdrop: [culinary-backdrop-v2.webp](culinary-backdrop-v2.webp). Its revision prompt and origin are in [BACKDROP-V2.md](BACKDROP-V2.md). The original backdrop is retained as the previous revision.
+
 Generated 2026-12-07 with the built-in image_gen tool (transparent_background: true), from the user-approved Food Wars × Life OS concept. Authored fan illustrations; not official anime screenshots.
 
 Reference: C:/Users/supav/.codex/generated_images/01a22082-3f15-7d13-b4c4-f8716bbe6299/exec-bd1ba0f0-c68b-434c-817f-866be7628fd7.png
 
-Original PNGs remain in that generated_images folder. Runtime WebP copies preserve transparency, converted with sharp at quality 88 / alpha quality 95, 1600px max width for backdrop and 720px for dishes; no content edits. Artwork totals approximately 616 KiB.
+Original PNGs remain in that generated_images folder. Runtime WebP copies preserve transparency, converted with sharp at quality 88 / alpha quality 95, 1600px max width for backdrop and 720px for dishes; no content edits.
 
 The backdrop is decorative. Meal fallbacks use a deterministic per-record shuffle, vary by meal category, and never modify photoId, photo counts or calories. Uploaded photos take precedence. Reopening missing stored photos retains the existing missing-photo state rather than substituting invented user photos. No external requests, random values or extra data fields are needed for fallback art to survive JSON/cloud round trips.
 

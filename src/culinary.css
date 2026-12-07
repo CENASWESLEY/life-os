@@ -6,12 +6,16 @@
   --culinary-gold: #9a702d;
   --culinary-edge: #ad8a4b66;
   --culinary-surface: #fffaf1ed;
+  --culinary-clock-edge: #bd8a2f;
+  --culinary-clock-glow: #c3953e40;
 }
 :root[data-theme='gold'] .app-shell[data-page='food'] {
   --page-base: #121315;
   --culinary-gold: #dfbd77;
   --culinary-edge: #d4b5796b;
   --culinary-surface: #1b1d20ee;
+  --culinary-clock-edge: #ffdf8f;
+  --culinary-clock-glow: #efb73d70;
 }
 .app-shell[data-page='food'] .ambient-surface {
   background: radial-gradient(ellipse at 78% 15%, #b9852c12, transparent 55%), var(--page-base);
@@ -20,7 +24,7 @@
   display: block;
   position: absolute;
   inset: 0;
-  background: url('/images/culinary/culinary-backdrop.webp') center 8px / 100% auto no-repeat;
+  background: url('/images/culinary/culinary-backdrop-v2.webp') center 8px / 100% auto no-repeat;
   opacity: 0.32;
   pointer-events: none;
   mask-image: linear-gradient(#000 0%, #000b 75%, transparent);
@@ -61,10 +65,12 @@
   border-radius: 12px;
 }
 .app-shell[data-page='food'] .app-header {
-  background: linear-gradient(
-    var(--page-base),
-    color-mix(in srgb, var(--page-base) 80%, transparent)
-  );
+  background: transparent;
+}
+.app-shell[data-page='food'] .fullpage-nav {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 .station-food .station-title-actions time {
   padding: 5px 9px;
@@ -178,15 +184,30 @@
   background: radial-gradient(ellipse at center, #c79e3e16, transparent 67%);
   max-width: 350px;
 }
+.food-journal .meal-clock-face::before {
+  content: '';
+  position: absolute;
+  inset: 9.65%;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 12px var(--culinary-clock-glow),
+    0 0 30px var(--culinary-clock-glow),
+    inset 0 0 14px var(--culinary-clock-glow);
+}
 .food-journal .clock-outline {
-  stroke: var(--culinary-edge);
+  stroke: var(--culinary-clock-edge);
+  stroke-width: 1.3;
+  filter: drop-shadow(0 0 3px var(--culinary-clock-glow));
 }
 .food-journal .clock-tick {
-  stroke: var(--culinary-gold);
-  opacity: 0.5;
+  stroke: var(--culinary-clock-edge);
+  opacity: 0.8;
 }
 .food-journal .major-tick {
-  stroke: var(--culinary-gold);
+  stroke: var(--culinary-clock-edge);
+  stroke-width: 2.1;
+  filter: drop-shadow(0 0 3px var(--culinary-clock-glow));
 }
 .food-journal .clock-label {
   fill: var(--ink);
