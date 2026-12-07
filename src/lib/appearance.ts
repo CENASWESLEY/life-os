@@ -49,13 +49,13 @@ export const appearanceSlots = [
     id: 'overview-food',
     label: 'ภาพรวม · อาหาร',
     group: 'การ์ดภาพรวม',
-    image: 'images/moods/steak.jpg',
+    image: 'images/studio/overview-meal-v2.webp',
   },
   {
     id: 'overview-exercise',
     label: 'ภาพรวม · ออกกำลังกาย',
     group: 'การ์ดภาพรวม',
-    image: 'images/moods/pushups.jpg',
+    image: 'images/studio/overview-strength-v2.webp',
   },
   {
     id: 'overview-library',
@@ -92,7 +92,7 @@ export const appearanceSlots = [
     id: 'exercise-hero',
     label: 'ออกกำลังกาย · ภาพหลัก',
     group: 'ภาพประกอบแต่ละหน้า',
-    image: 'images/moods/pushups.jpg',
+    image: 'images/studio/overview-strength-v2.webp',
   },
   ...[
     ['overview', 'ภาพรวม', ''],
@@ -101,7 +101,7 @@ export const appearanceSlots = [
     ['goals', 'เป้าหมาย', 'studio/brocade-emerald.webp'],
     ['calendar', 'ปฏิทิน', 'studio/calendar.webp'],
     ['library', 'คลัง', 'studio/brocade-sapphire.webp'],
-    ['exercise', 'ออกกำลังกาย', 'moods/pushups.jpg'],
+    ['exercise', 'ออกกำลังกาย', 'studio/overview-strength-v2.webp'],
     ['food', 'อาหาร', ''],
   ].map(([id, label, image]) => ({
     id: `page-${id}`,

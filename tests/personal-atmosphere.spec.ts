@@ -121,7 +121,7 @@ test('custom background saves, exports, restores in another browser, and resets 
     await settings.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
     await expect
       .poll(() => other.locator('.insight-rose .insight-background').getAttribute('src'))
-      .toContain('steak.jpg')
+      .toContain('overview-meal-v2.webp')
   } finally {
     await context.close()
   }
