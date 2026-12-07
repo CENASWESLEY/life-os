@@ -148,6 +148,7 @@ export function AmbientBackdrop({ enabled, motion }: { enabled: boolean; motion:
   return (
     <div className="ambient-surface" ref={ref} data-enabled={enabled} aria-hidden="true">
       <div className="ambient-photo" />
+      <div className="culinary-page-art" />
       <div className="ambient-veil" />
       <div className="ambient-ribbon ambient-mint" />
       <div className="ambient-ribbon ambient-peach" />

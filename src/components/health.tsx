@@ -376,7 +376,7 @@ function MealForm({ target, data, today, onClose, onSave, onDelete }: HealthForm
         ) : (
           <div className="photo-upload-empty">
             <Camera size={27} />
-            <span>เก็บภาพมื้อนี้ไว้</span>
+            <span>แนบรูปของคุณ หรือใช้ภาพอาหารประกอบอัตโนมัติ</span>
           </div>
         )}
         <div className="button-row">

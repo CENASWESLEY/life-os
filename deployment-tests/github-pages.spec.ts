@@ -53,6 +53,24 @@ test('the production app and assets load under the GitHub Pages subdirectory', a
         /\/life-os\/images\/zodiac\//,
       )
     }
+    if (route === 'food') {
+      const art = page.locator('.culinary-clock-dish,.orbit-food-art')
+      await expect(art).toHaveCount(5)
+      await expect
+        .poll(() =>
+          art.evaluateAll(
+            (nodes) => nodes.filter((node) => (node as HTMLImageElement).naturalWidth > 0).length,
+          ),
+        )
+        .toBe(5)
+      for (const image of await art.all())
+        await expect(image).toHaveAttribute('src', /\/life-os\/images\/culinary\/[a-z-]+\.webp$/)
+      expect(
+        await page
+          .locator('.culinary-page-art')
+          .evaluate((node) => getComputedStyle(node).backgroundImage),
+      ).toContain('/life-os/images/culinary/culinary-backdrop.webp')
+    }
     if (route === 'journal') {
       await page.getByRole('button', { name: 'รายปี', exact: true }).click()
       await expect(page.locator('.zodiac-cover-art')).toHaveCount(12)

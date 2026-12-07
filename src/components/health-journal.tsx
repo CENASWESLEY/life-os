@@ -23,7 +23,8 @@ import {
 } from '../lib/health-insights'
 import { Button } from './ui'
 import { ViewTabs } from './paging'
-import { StoredPhoto } from './photo'
+import { MealPicture } from './meal-picture'
+import { culinaryArt } from '../lib/culinary-art'
 import { trainingGroups } from '../lib/training'
 
 type View = 'day' | 'month' | 'year'
@@ -207,11 +208,16 @@ export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props
               : ' · ใช้ตัวเลขที่คุณกรอกเอง'}
           </p>
         )}
+        {food && <p className="culinary-image-note">มื้อที่ไม่ได้แนบรูป ใช้ภาพอาหารประกอบให้โดยอัตโนมัติ</p>}
         <div className="journal-columns">
           <div className="journal-primary">
             {view === 'day' ? (
               food ? (
-                <JournalSection title="จังหวะมื้ออาหาร" detail="เวลา 24 ชั่วโมง · 00:00 เที่ยงคืน ถึง 23:59">
+                <JournalSection
+                  className="culinary-rhythm"
+                  title="จังหวะมื้ออาหาร"
+                  detail="เวลา 24 ชั่วโมง · 00:00 เที่ยงคืน ถึง 23:59"
+                >
                   <MealOrbit
                     meals={dayMeals}
                     onEdit={onEdit}
@@ -297,6 +303,13 @@ export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props
                   {ranking.map((item, index) => (
                     <li key={item.title}>
                       <span className="ranking-order">{index + 1}</span>
+                      {food && isMeal(item.item) && (
+                        <MealPicture
+                          meal={item.item}
+                          className="culinary-ranking-photo"
+                          decorative
+                        />
+                      )}
                       <div>
                         <strong>{item.title}</strong>
                         <div className="ranking-bar">
@@ -399,6 +412,17 @@ function MealOrbit({
               )
             })}
           </svg>
+          <img
+            className="culinary-clock-dish"
+            src={culinaryArt('donburi')}
+            alt=""
+            aria-hidden="true"
+          />
+          <div className="culinary-steam" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
           <div className="meal-clock-center">
             <Utensils size={20} />
             <strong>{meals.length}</strong>
@@ -457,7 +481,7 @@ function MealOrbit({
             >
               {list.length ? (
                 <>
-                  {list[0].photoId && <StoredPhoto id={list[0].photoId} alt="" />}
+                  <MealPicture meal={list[0]} className="orbit-food-art" decorative />
                   <strong>{list[0].title}</strong>
                   <span>
                     {list[0].time || 'ยังไม่ระบุเวลา'}
@@ -472,6 +496,22 @@ function MealOrbit({
                 </>
               ) : (
                 <>
+                  <img
+                    className="orbit-food-art culinary-illustration"
+                    src={culinaryArt(
+                      (
+                        {
+                          breakfast: 'omurice',
+                          lunch: 'salmon-bento',
+                          dinner: 'donburi',
+                          snack: 'matcha-dessert',
+                        } as const
+                      )[type],
+                    )}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                  />
                   <Utensils size={19} />
                   <span>เก็บมื้อนี้ไว้</span>
                 </>
@@ -820,17 +860,7 @@ function History({
                 {item.time || 'ไม่ระบุเวลา'}
               </span>
               {isMeal(item) ? (
-                item.photoId ? (
-                  <StoredPhoto
-                    className="journal-food-photo"
-                    id={item.photoId}
-                    alt={`อาหาร ${item.title}`}
-                  />
-                ) : (
-                  <span className="journal-food-photo no-photo">
-                    <Utensils size={22} />
-                  </span>
-                )
+                <MealPicture meal={item} className="journal-food-photo" />
               ) : (
                 <span className="journal-activity-icon">
                   <Dumbbell size={22} />
@@ -848,6 +878,9 @@ function History({
                         : 'กิจกรรมที่คุณจดไว้'}
                 </small>
                 {!isMeal(item) && item.loadKg != null && <small>น้ำหนักที่ใช้ {item.loadKg} กก.</small>}
+                {isMeal(item) && !item.photoId && (
+                  <small className="culinary-image-caption">ภาพประกอบ</small>
+                )}
                 {item.notes && <p>{item.notes}</p>}
               </span>
               <span className="journal-record-value">

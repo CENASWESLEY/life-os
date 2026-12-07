@@ -1,0 +1,414 @@
+/* Approved Food Wars collector edition: real UI above an independent illustrated layer. */
+.culinary-page-art {
+  display: none;
+}
+.app-shell[data-page='food'] {
+  --culinary-gold: #9a702d;
+  --culinary-edge: #ad8a4b66;
+  --culinary-surface: #fffaf1ed;
+}
+:root[data-theme='gold'] .app-shell[data-page='food'] {
+  --page-base: #121315;
+  --culinary-gold: #dfbd77;
+  --culinary-edge: #d4b5796b;
+  --culinary-surface: #1b1d20ee;
+}
+.app-shell[data-page='food'] .ambient-surface {
+  background: radial-gradient(ellipse at 78% 15%, #b9852c12, transparent 55%), var(--page-base);
+}
+.app-shell[data-page='food'] .culinary-page-art {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: url('/images/culinary/culinary-backdrop.webp') center 8px / 100% auto no-repeat;
+  opacity: 0.32;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 0%, #000b 75%, transparent);
+}
+:root[data-theme='gold'] .app-shell[data-page='food'] .culinary-page-art {
+  opacity: 0.75;
+}
+.app-shell[data-page='food'] .ambient-surface[data-enabled='false'] .culinary-page-art {
+  display: none;
+}
+.app-shell[data-page='food'] .ambient-ribbon {
+  display: none;
+}
+.app-shell[data-page='food'] .ambient-veil {
+  opacity: 0.2;
+}
+.food-journal {
+  --accent: var(--culinary-gold);
+}
+.food-journal .journal-toolbar {
+  position: relative;
+}
+.food-journal .journal-date-control {
+  background: var(--culinary-surface);
+  border-radius: 12px;
+  padding: 3px;
+}
+.food-journal .journal-period-title {
+  margin-top: 10px;
+}
+.food-journal .journal-metrics {
+  padding-block: 10px 6px;
+  background: linear-gradient(
+    90deg,
+    var(--page-base),
+    color-mix(in srgb, var(--page-base) 85%, transparent)
+  );
+  border-radius: 12px;
+}
+.app-shell[data-page='food'] .app-header {
+  background: linear-gradient(
+    var(--page-base),
+    color-mix(in srgb, var(--page-base) 80%, transparent)
+  );
+}
+.station-food .station-title-actions time {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--culinary-surface);
+}
+.food-journal .journal-metrics strong {
+  font-variant-numeric: tabular-nums;
+}
+.food-journal .journal-data-note {
+  margin-bottom: 4px;
+}
+.culinary-image-note {
+  font-size: 0.625rem;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+:root .food-journal .journal-section {
+  background: var(--culinary-surface);
+  border: 1px solid var(--culinary-edge);
+  box-shadow:
+    inset 0 1px 0 #ffffff28,
+    inset 0 -8px 20px -18px #0008,
+    0 14px 32px -28px #0007;
+  border-radius: 24px;
+}
+.food-journal .journal-section-heading {
+  position: relative;
+  z-index: 1;
+}
+.food-journal .journal-section-heading h2 {
+  font-weight: 500;
+}
+.food-journal .journal-section-heading p {
+  color: var(--muted);
+}
+.food-journal .meal-orbit {
+  gap: 16px 20px;
+  grid-template-columns: minmax(160px, 1fr) minmax(230px, 1.1fr) minmax(160px, 1fr);
+}
+:root .food-journal .orbit-meal {
+  position: relative;
+  overflow: hidden;
+  padding: 0 14px;
+  border: 1px solid var(--culinary-edge);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--culinary-gold) 9%, transparent),
+    transparent 70%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff21,
+    0 8px 18px -17px #0006;
+  border-radius: 18px;
+}
+.food-journal .orbit-meal-heading {
+  position: relative;
+  z-index: 2;
+  border-color: var(--culinary-edge);
+  padding-block: 7px 4px;
+}
+.food-journal .orbit-meal-content {
+  min-height: 145px;
+  padding: 14px 0 22px;
+  gap: 9px;
+  isolation: isolate;
+}
+.food-journal .orbit-meal-content > :is(strong, span, small, svg) {
+  position: relative;
+  z-index: 1;
+}
+.food-journal .orbit-meal-content > strong {
+  white-space: normal;
+  max-width: 64%;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.food-journal .orbit-meal-content > span,
+.food-journal .orbit-meal-summary {
+  max-width: 65%;
+}
+.food-journal .orbit-meal-content > .orbit-food-art {
+  position: absolute;
+  right: -24%;
+  bottom: -10%;
+  width: 95%;
+  height: 115%;
+  object-fit: contain;
+  border-radius: 0;
+  opacity: 0.95;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 40%);
+  transition:
+    transform 350ms ease-out,
+    opacity 250ms ease-out;
+}
+.food-journal .orbit-meal-content > .orbit-food-art:not(.culinary-illustration) {
+  object-fit: cover;
+  border-radius: 12px 0 0 12px;
+}
+.food-journal .orbit-meal-content > .photo-placeholder {
+  font-size: 0.625rem;
+}
+.food-journal .orbit-link {
+  position: absolute !important;
+  right: 0;
+  bottom: 7px;
+}
+.food-journal .meal-clock-face {
+  background: radial-gradient(ellipse at center, #c79e3e16, transparent 67%);
+  max-width: 350px;
+}
+.food-journal .clock-outline {
+  stroke: var(--culinary-edge);
+}
+.food-journal .clock-tick {
+  stroke: var(--culinary-gold);
+  opacity: 0.5;
+}
+.food-journal .major-tick {
+  stroke: var(--culinary-gold);
+}
+.food-journal .clock-label {
+  fill: var(--ink);
+  font-size: 10px;
+}
+.culinary-clock-dish {
+  position: absolute;
+  inset: -6% -15%;
+  width: 130%;
+  height: 112%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.food-journal .meal-clock-center {
+  inset: calc(100% + 2px) 20% auto;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--culinary-surface);
+  border: 1px solid var(--culinary-edge);
+  flex-direction: row;
+  gap: 6px;
+}
+.food-journal .meal-clock > p {
+  margin-top: 42px;
+}
+.food-journal .meal-clock-center > svg {
+  display: none;
+}
+.food-journal .meal-clock-center strong {
+  font-size: 1rem;
+}
+.food-journal .meal-clock-center > span {
+  font-size: 0.5625rem;
+}
+.food-journal .meal-clock-point {
+  z-index: 3;
+}
+.culinary-steam {
+  position: absolute;
+  inset: -2% 25% 48%;
+  pointer-events: none;
+  opacity: 0.45;
+  overflow: hidden;
+}
+.culinary-steam i {
+  position: absolute;
+  width: 25%;
+  height: 80%;
+  border-radius: 50%;
+  border-left: 1px solid var(--culinary-gold);
+  left: 30%;
+  top: 20%;
+  filter: blur(2px);
+  animation: culinary-steam-rise 7s ease-in-out infinite;
+}
+.culinary-steam i:nth-child(2) {
+  left: 50%;
+  animation-delay: -2.5s;
+  height: 60%;
+}
+.culinary-steam i:nth-child(3) {
+  left: 65%;
+  animation-delay: -4.5s;
+}
+@keyframes culinary-steam-rise {
+  0%,
+  100% {
+    transform: translate3d(0, 12%, 0) scaleX(1);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(-12%, -10%, 0) scaleX(1.4);
+    opacity: 0.65;
+  }
+}
+.food-journal .culinary-ranking-photo {
+  width: 55px;
+  height: 46px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.food-journal .culinary-ranking-photo:not(.culinary-illustration) {
+  object-fit: cover;
+}
+.food-journal .journal-ranking li {
+  gap: 9px;
+  padding-block: 10px;
+}
+.food-journal .journal-ranking li > span:last-child {
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  color: var(--accent);
+}
+.food-journal .journal-ranking .ranking-bar > span,
+.food-journal .journal-bar-track > span {
+  background: linear-gradient(0deg, var(--accent), color-mix(in srgb, var(--accent) 50%, #fff));
+  border-radius: 4px 4px 0 0;
+}
+.food-journal .journal-history-anchor .journal-section {
+  color: var(--ink);
+  --paper: var(--card-ground);
+  --ink: inherit;
+  --muted: inherit;
+  --line: var(--culinary-edge);
+  --accent: var(--culinary-gold);
+}
+.food-journal .journal-food-photo.culinary-illustration {
+  object-fit: contain;
+  width: 90px;
+  height: 74px;
+}
+.culinary-image-caption {
+  color: var(--accent) !important;
+  font-size: 0.5625rem !important;
+}
+:root[data-motion='off'] .culinary-steam i,
+:root[data-ambient-paused='true'] .culinary-steam i {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .culinary-steam i {
+    animation: none;
+  }
+  .food-journal .orbit-food-art {
+    transition: none;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .food-journal .orbit-meal:hover .orbit-food-art {
+    transform: translate3d(-3px, -2px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+@media (min-width: 1200px) {
+  .food-journal .health-scroll {
+    padding-left: clamp(40px, 6vw, 100px);
+  }
+}
+@media (max-width: 1100px) {
+  .food-journal .meal-orbit {
+    grid-template-columns: minmax(120px, 1fr) minmax(200px, 1.2fr) minmax(120px, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .app-shell[data-page='food'] .culinary-page-art {
+    background-size: auto 640px;
+    background-position: 65% top;
+    opacity: 0.2;
+  }
+  :root[data-theme='gold'] .app-shell[data-page='food'] .culinary-page-art {
+    opacity: 0.4;
+  }
+  .food-journal .meal-orbit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .food-journal .meal-clock {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .food-journal .orbit-meal-content {
+    min-height: 145px;
+  }
+  .food-journal .orbit-meal-content > strong {
+    max-width: 80%;
+    font-size: 0.75rem;
+  }
+  .food-journal .orbit-meal-content > :is(span, small) {
+    max-width: 80%;
+    font-size: 0.625rem;
+  }
+  .food-journal .orbit-meal-content > .orbit-food-art {
+    opacity: 0.62;
+    right: -28%;
+  }
+  .food-journal .orbit-meal-content > .orbit-food-art:not(.culinary-illustration) {
+    opacity: 0.45;
+  }
+  .food-journal .journal-date-control {
+    padding: 0;
+  }
+  .food-journal .journal-date-control input {
+    width: 130px;
+  }
+  .food-journal .journal-metrics strong {
+    font-size: 1.75rem;
+  }
+  .food-journal .culinary-image-note {
+    max-width: 90%;
+  }
+}
+@media (max-width: 480px) {
+  .food-journal .journal-section {
+    padding: 14px;
+    border-radius: 20px;
+  }
+  :root .food-journal .orbit-meal {
+    padding-inline: 10px;
+    border-radius: 14px;
+  }
+  .food-journal .orbit-meal-heading {
+    gap: 4px;
+  }
+  .food-journal .orbit-meal-heading h3 {
+    font-size: 0.6875rem;
+  }
+  .food-journal .orbit-meal-content {
+    min-height: 155px;
+  }
+  .food-journal .orbit-meal-content > .orbit-food-art {
+    height: 92%;
+    width: 125%;
+    bottom: -10%;
+    right: -34%;
+    opacity: 0.45;
+  }
+  .food-journal .orbit-meal-content > strong {
+    max-width: 100%;
+  }
+  .food-journal .orbit-meal-content > :is(span, small) {
+    max-width: 100%;
+  }
+}
