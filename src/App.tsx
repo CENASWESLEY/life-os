@@ -50,6 +50,7 @@ import './zodiac-journal.css'
 import './personal-atmosphere.css'
 import './eisenhower.css'
 import './studio-refresh.css'
+import './task-workspace.css'
 import './studio-refinements.css'
 import './overview-experience.css'
 import { zodiacArtwork, zodiacForDate } from './lib/zodiac'
@@ -367,11 +368,7 @@ export default function App() {
         } as React.CSSProperties
       }
     >
-      <AmbientBackdrop
-        enabled={data.preferences.wallpaper}
-        motion={data.preferences.motion}
-        matrix={page === 'tasks'}
-      />
+      <AmbientBackdrop enabled={data.preferences.wallpaper} motion={data.preferences.motion} />
       <a className="skip-link" href="#main-content">
         ข้ามไปเนื้อหา
       </a>

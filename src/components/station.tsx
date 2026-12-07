@@ -26,6 +26,8 @@ import { Button, EmptyState, Progress, TaskRow } from './ui'
 import { Panel, PagedList, useBox, ViewTabs } from './paging'
 import { StoredPhoto } from './photo'
 import { StationCalendar } from './station-calendar'
+import { TaskTodayCard, TaskHistory } from './task-review'
+import { taskCompletedDay } from '../lib/task-history'
 const DailyJournal = lazy(() =>
   import('./daily-journal').then((module) => ({ default: module.DailyJournal })),
 )
@@ -518,7 +520,9 @@ function TodayStation(props: StationProps) {
 
 function TasksStation(props: StationProps) {
   const [view, setView] = useState('matrix'),
-    [filter, setFilter] = useState('active')
+    [filter, setFilter] = useState('active'),
+    [mobilePane, setMobilePane] = useState('matrix'),
+    [reviewCompleted, setReviewCompleted] = useState(false)
   const { tasks } = props.data,
     inbox = tasks.filter((task) => task.quadrant === 'inbox' && !task.done)
   const filtered = tasks.filter((task) =>
@@ -544,57 +548,93 @@ function TasksStation(props: StationProps) {
           onChange={setView}
           label="มุมมองงาน"
         />
-        <label className="station-filter">
-          <span className="sr-only">กรองงาน</span>
-          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="active">ยังไม่เสร็จ</option>
-            <option value="today">วันนี้</option>
-            <option value="overdue">เลยกำหนด</option>
-            <option value="done">เสร็จแล้ว</option>
-          </select>
-        </label>
+        {view !== 'list' && (
+          <label className="station-filter">
+            <span className="sr-only">กรองงาน</span>
+            <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+              <option value="active">ยังไม่เสร็จ</option>
+              <option value="today">วันนี้</option>
+              <option value="overdue">เลยกำหนด</option>
+              <option value="done">เสร็จแล้ว</option>
+            </select>
+          </label>
+        )}
       </div>
-      <div className={`station-fill ${view === 'matrix' ? 'station-matrix' : ''}`}>
+      {view === 'matrix' && (
+        <div className="task-mobile-panes" role="group" aria-label="พื้นที่งาน">
+          <button
+            type="button"
+            aria-pressed={mobilePane === 'matrix'}
+            onClick={() => setMobilePane('matrix')}
+          >
+            จัดลำดับ
+          </button>
+          <button
+            type="button"
+            aria-pressed={mobilePane === 'today'}
+            onClick={() => setMobilePane('today')}
+          >
+            วันนี้เสร็จ {tasks.filter((task) => taskCompletedDay(task) === props.today).length}
+          </button>
+        </div>
+      )}
+      <div
+        className={`station-fill ${view === 'matrix' ? 'task-workbench' : ''}`}
+        data-pane={mobilePane}
+      >
         {view === 'matrix' ? (
-          quadrants.map((item) => (
-            <Panel
-              key={item.id}
-              title={item.title}
-              icon={
-                item.id === 'do' ? (
-                  <AlarmClock size={18} />
-                ) : item.id === 'schedule' ? (
-                  <CalendarClock size={18} />
-                ) : item.id === 'delegate' ? (
-                  <Users size={18} />
-                ) : (
-                  <Archive size={18} />
-                )
-              }
-              count={filtered.filter((task) => task.quadrant === item.id).length}
-              className={`matrix-${item.tone} matrix-illustrated matrix-animal-${item.id}`}
-            >
-              <span className="matrix-card-aura" aria-hidden="true">
-                <i />
-                <i />
-              </span>
-              <BackgroundPicture
-                preferences={props.data.preferences}
-                slot={`matrix-${item.id}`}
-                fallback={`${import.meta.env.BASE_URL}images/eisenhower/${eisenhowerAnimals[item.id].image}.webp`}
-                className="matrix-animal-art"
-              />
-              <div className="matrix-workarea">
-                <p className="matrix-intent">{item.action}</p>
-                <TasksList
-                  items={filtered.filter((task) => task.quadrant === item.id)}
-                  props={props}
-                  label={item.title}
-                  quadrant={item.id}
-                />
-              </div>
-            </Panel>
-          ))
+          <>
+            <TaskTodayCard
+              props={props}
+              onHistory={() => {
+                setReviewCompleted(true)
+                setView('list')
+              }}
+            />
+            <div className="station-matrix task-priority-grid">
+              {quadrants.map((item) => (
+                <Panel
+                  key={item.id}
+                  title={item.title}
+                  icon={
+                    item.id === 'do' ? (
+                      <AlarmClock size={18} />
+                    ) : item.id === 'schedule' ? (
+                      <CalendarClock size={18} />
+                    ) : item.id === 'delegate' ? (
+                      <Users size={18} />
+                    ) : (
+                      <Archive size={18} />
+                    )
+                  }
+                  count={filtered.filter((task) => task.quadrant === item.id).length}
+                  className={`matrix-${item.tone} matrix-illustrated matrix-animal-${item.id}`}
+                >
+                  <span className="matrix-card-aura" aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                  <BackgroundPicture
+                    preferences={props.data.preferences}
+                    slot={`matrix-${item.id}`}
+                    fallback={`${import.meta.env.BASE_URL}images/eisenhower/${eisenhowerAnimals[item.id].image}.webp`}
+                    className="matrix-animal-art"
+                  />
+                  <div className="matrix-workarea">
+                    <p className="matrix-intent">{item.action}</p>
+                    <TasksList
+                      items={filtered.filter((task) => task.quadrant === item.id)}
+                      props={props}
+                      label={item.title}
+                      quadrant={item.id}
+                    />
+                  </div>
+                </Panel>
+              ))}
+            </div>
+          </>
+        ) : view === 'list' ? (
+          <TaskHistory props={props} initiallyCompleted={reviewCompleted} />
         ) : (
           <Panel title={view === 'inbox' ? 'จดไว้ก่อน แล้วค่อยจัด' : 'รายการงาน'}>
             <TasksList
@@ -608,7 +648,9 @@ function TasksStation(props: StationProps) {
         )}
       </div>
       <div className="station-context-status">
-        <span>{filtered.length} งานในตัวกรองนี้</span>
+        <span>
+          {view === 'list' ? 'ย้อนดูงานตามวันที่สร้างและวันที่ปิด' : `${filtered.length} งานในตัวกรองนี้`}
+        </span>
         <button
           onClick={() => {
             setFilter('active')

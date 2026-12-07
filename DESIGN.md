@@ -70,3 +70,6 @@ Buttons use pill shapes, minimum shared height (44px), padding (10px 16px), and 
 - Do preserve all three themes, distinct route compositions, supplied portrait, optional ambient motion, and reduced-motion behavior.
 - Don't restore an outer dashboard frame, space imagery, or stars; don't normalize the large inner radii or pastel gradients into another style.
 - Do follow `src/studio.css` over imported base styles; product truth lives in `PRODUCT.md`. Render references are `.impeccable/review/studio-{route}-1440-900.png` and `studio-{route}-390-844.png`.
+
+## Task workspace refinement
+A neutral daily task rail sits left of the illustrated 2×2 Eisenhower grid at widths above 1000px. The rail distinguishes today’s actual closures from unfinished work planned or due today. At smaller widths, inline buttons switch between the rail and all four quadrants. Remove the decorative time wheel and cycling animal outlines; preserve the four quadrant illustrations, gold rims and reduced-motion-aware auras. The full list tab is a bounded month/year review with period controls, created/closed counts, completion bars, search and paginated dated records. Short screens compact controls before sacrificing record access.

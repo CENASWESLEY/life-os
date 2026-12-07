@@ -11,7 +11,6 @@ import {
   X,
 } from 'lucide-react'
 import type { Page } from '../lib/model'
-import { MatrixClock } from './matrix-clock'
 
 export const navigation = [
   { id: 'overview', label: 'ภาพรวม', icon: LayoutDashboard, description: 'ทุกส่วนของชีวิต' },
@@ -132,28 +131,23 @@ export function NavigationMenu({
   )
 }
 
-export function AmbientBackdrop({
-  enabled,
-  motion,
-  matrix,
-}: {
-  enabled: boolean
-  motion: boolean
-  matrix: boolean
-}) {
+export function AmbientBackdrop({ enabled, motion }: { enabled: boolean; motion: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const sync = () => {
       if (ref.current) ref.current.dataset.paused = String(document.hidden || !motion)
+      document.documentElement.dataset.ambientPaused = String(document.hidden || !motion)
     }
     sync()
     document.addEventListener('visibilitychange', sync)
-    return () => document.removeEventListener('visibilitychange', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      delete document.documentElement.dataset.ambientPaused
+    }
   }, [motion])
   return (
     <div className="ambient-surface" ref={ref} data-enabled={enabled} aria-hidden="true">
       <div className="ambient-photo" />
-      {matrix && <MatrixClock motion={motion} />}
       <div className="ambient-veil" />
       <div className="ambient-ribbon ambient-mint" />
       <div className="ambient-ribbon ambient-peach" />

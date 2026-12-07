@@ -13,6 +13,7 @@ Personal local-first web application for Supavit Mungmalee. Primary language Tha
 - One place for appointments, tasks, goals, notes, interests, food, and exercise.
 - Used as a screen left open, with a wide desktop composition and usable mobile views.
 - Overview, Today, tasks/Eisenhower, goals, calendar, and library use a bounded viewport with pagination/subviews. Food, exercise, settings, and long reading/editing surfaces may scroll internally.
+- Tasks: a desktop left rail shows actual local-day completions and unfinished tasks planned/due today beside all four illustrated Eisenhower quadrants. Mobile switches between the today rail and the full 2×2 matrix. No decorative clock or cycling animal icons. The full list tab reviews created or completed tasks by month/year, with search, status filters, and annual month drilldown. Legacy closures without timestamps remain explicitly undated; never infer their completion date.
 - Time is always 24-hour HH:mm, from 00:00 to 23:59. Meal and exercise times are optional; unknown values are not inferred.
 - Exercise is manually written, with optional repetitions for each set and duration. Supavit's stated pushup pattern is 30 per set and no more than 120 per day. This is a personal reference, not a medical recommendation or enforced cap.
 - Food accepts photos and optional user-entered calories. Date/calendar history, frequent dishes, and charts use actual records.
