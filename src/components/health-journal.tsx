@@ -16,7 +16,6 @@ import { addDays, addMonths, formatDate, minutes, monthDates, parseDate } from '
 import { mealLabels } from '../lib/fitness'
 import {
   foodTotals,
-  isPushup,
   longestRun,
   mostFrequent,
   totalReps,
@@ -24,7 +23,9 @@ import {
 } from '../lib/health-insights'
 import { Button } from './ui'
 import { ViewTabs } from './paging'
-import { StoredPhoto } from './photo'
+import { MealPicture } from './meal-picture'
+import { culinaryArt } from '../lib/culinary-art'
+import { trainingGroups } from '../lib/training'
 
 type View = 'day' | 'month' | 'year'
 type RecordItem = Meal | Workout
@@ -66,6 +67,7 @@ function JournalSection({
   )
 }
 
+/** Review manual health records by day/month/year with an independent internal history scroller. */
 export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props) {
   const [date, setDate] = useState(today),
     [view, setView] = useState<View>('day')
@@ -207,11 +209,16 @@ export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props
               : ' · ใช้ตัวเลขที่คุณกรอกเอง'}
           </p>
         )}
+        {food && <p className="culinary-image-note">มื้อที่ไม่ได้แนบรูป ใช้ภาพอาหารประกอบให้โดยอัตโนมัติ</p>}
         <div className="journal-columns">
           <div className="journal-primary">
             {view === 'day' ? (
               food ? (
-                <JournalSection title="จังหวะมื้ออาหาร" detail="เวลา 24 ชั่วโมง · 00:00 เที่ยงคืน ถึง 23:59">
+                <JournalSection
+                  className="culinary-rhythm"
+                  title="จังหวะมื้ออาหาร"
+                  detail="เวลา 24 ชั่วโมง · 00:00 เที่ยงคืน ถึง 23:59"
+                >
                   <MealOrbit
                     meals={dayMeals}
                     onEdit={onEdit}
@@ -233,7 +240,7 @@ export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props
                   />
                 </JournalSection>
               ) : (
-                <PushupDay workouts={dayWorkouts} date={date} onEdit={onEdit} />
+                <TrainingDay workouts={dayWorkouts} date={date} onEdit={onEdit} />
               )
             ) : (
               <JournalSection
@@ -297,6 +304,13 @@ export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props
                   {ranking.map((item, index) => (
                     <li key={item.title}>
                       <span className="ranking-order">{index + 1}</span>
+                      {food && isMeal(item.item) && (
+                        <MealPicture
+                          meal={item.item}
+                          className="culinary-ranking-photo"
+                          decorative
+                        />
+                      )}
                       <div>
                         <strong>{item.title}</strong>
                         <div className="ranking-bar">
@@ -399,6 +413,17 @@ function MealOrbit({
               )
             })}
           </svg>
+          <img
+            className="culinary-clock-dish"
+            src={culinaryArt('donburi')}
+            alt=""
+            aria-hidden="true"
+          />
+          <div className="culinary-steam" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
           <div className="meal-clock-center">
             <Utensils size={20} />
             <strong>{meals.length}</strong>
@@ -457,7 +482,7 @@ function MealOrbit({
             >
               {list.length ? (
                 <>
-                  {list[0].photoId && <StoredPhoto id={list[0].photoId} alt="" />}
+                  <MealPicture meal={list[0]} className="orbit-food-art" decorative />
                   <strong>{list[0].title}</strong>
                   <span>
                     {list[0].time || 'ยังไม่ระบุเวลา'}
@@ -472,6 +497,22 @@ function MealOrbit({
                 </>
               ) : (
                 <>
+                  <img
+                    className="orbit-food-art culinary-illustration"
+                    src={culinaryArt(
+                      (
+                        {
+                          breakfast: 'omurice',
+                          lunch: 'salmon-bento',
+                          dinner: 'donburi',
+                          snack: 'matcha-dessert',
+                        } as const
+                      )[type],
+                    )}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                  />
                   <Utensils size={19} />
                   <span>เก็บมื้อนี้ไว้</span>
                 </>
@@ -485,7 +526,7 @@ function MealOrbit({
   )
 }
 
-function PushupDay({
+function TrainingDay({
   workouts,
   date,
   onEdit,
@@ -494,58 +535,66 @@ function PushupDay({
   date: string
   onEdit: Props['onEdit']
 }) {
-  const pushups = workouts.filter(isPushup),
-    sets = pushups.flatMap((item) => item.sets),
+  const sets = workouts.flatMap((item) => item.sets),
     total = sets.reduce((sum, value) => sum + value, 0)
   return (
-    <JournalSection title="วิดพื้นของวันนี้" detail="จดตามที่ทำจริง ในจังหวะของคุณ" className="pushup-day">
+    <JournalSection
+      title="การฝึกของวันนี้"
+      detail="ทุกท่า ทุกเซ็ต ในจังหวะของคุณ"
+      className="pushup-day training-day"
+    >
       <div className="pushup-body">
-        <div className="pushup-total">
+        <div className="pushup-total training-total">
           <Dumbbell size={28} />
           <strong>
             {number(total)}
             <small>ครั้ง</small>
           </strong>
-          <p>{sets.length} เซ็ตที่บันทึกไว้</p>
-          <Button
-            variant="primary"
-            onClick={() => onEdit({ kind: 'workout', date, activity: 'วิดพื้น', sets: [30] })}
-          >
+          <p>
+            {new Set(workouts.map(workoutTitle)).size} ท่า · {sets.length} เซ็ตที่บันทึกไว้
+          </p>
+          <Button variant="primary" onClick={() => onEdit({ kind: 'workout', date })}>
+            <Plus size={16} />
+            บันทึกท่าที่เล่น
+          </Button>
+          <Button onClick={() => onEdit({ kind: 'workout', date, activity: 'วิดพื้น', sets: [30] })}>
             <Plus size={16} />
             จดวิดพื้น 30 ครั้ง
           </Button>
         </div>
-        <div className="pushup-context">
-          <h3>รูปแบบที่คุณใช้</h3>
-          <p>
-            <strong>30</strong> ครั้งต่อเซ็ต <span>· วันละไม่เกิน 120 ครั้ง</span>
-          </p>
-          <div
-            className="pushup-track"
-            role="meter"
-            aria-label="วิดพื้นที่บันทึกเทียบกับ 120 ครั้ง"
-            aria-valuemin={0}
-            aria-valuemax={120}
-            aria-valuenow={Math.min(120, total)}
-          >
-            <span style={{ width: `${Math.min(100, (total / 120) * 100)}%` }} />
+        <div className="training-context">
+          <h3>เลือกท่าที่จะจด</h3>
+          <p>มีท่าเพิ่มเติมแยกตามกล้ามเนื้อในแบบบันทึก และพิมพ์ท่าเองได้</p>
+          <div className="training-shortcuts">
+            {trainingGroups.map((group) => (
+              <button
+                type="button"
+                key={group.name}
+                onClick={() => onEdit({ kind: 'workout', date, activity: group.exercises[0] })}
+              >
+                <small>{group.name}</small>
+                <strong>{group.exercises[0]}</strong>
+                <Plus size={15} />
+              </button>
+            ))}
           </div>
-          <small>อ้างอิงจากรูปแบบที่คุณบอกไว้</small>
-          <div className="pushup-set-chips">
-            {sets.length
-              ? sets.map((reps, index) => (
-                  <span key={index}>
-                    เซ็ต {index + 1}
-                    <b>{reps}</b> ครั้ง
+          {!!workouts.length && (
+            <div className="training-today-list" aria-label="ท่าที่เล่นวันนี้">
+              {workouts.map((workout) => (
+                <button
+                  type="button"
+                  key={workout.id}
+                  onClick={() => onEdit({ kind: 'workout', id: workout.id })}
+                >
+                  <strong>{workoutTitle(workout)}</strong>
+                  <span>
+                    {workout.sets.length} เซ็ต · {workout.sets.join(' / ') || 'ไม่ระบุครั้ง'}
+                    {workout.loadKg != null ? ` · ${workout.loadKg} กก.` : ''}
                   </span>
-                ))
-              : [1, 2, 3, 4].map((index) => (
-                  <span className="empty-set" key={index}>
-                    เซ็ต {index}
-                    <b>—</b>
-                  </span>
-                ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </JournalSection>
@@ -812,17 +861,7 @@ function History({
                 {item.time || 'ไม่ระบุเวลา'}
               </span>
               {isMeal(item) ? (
-                item.photoId ? (
-                  <StoredPhoto
-                    className="journal-food-photo"
-                    id={item.photoId}
-                    alt={`อาหาร ${item.title}`}
-                  />
-                ) : (
-                  <span className="journal-food-photo no-photo">
-                    <Utensils size={22} />
-                  </span>
-                )
+                <MealPicture meal={item} className="journal-food-photo" />
               ) : (
                 <span className="journal-activity-icon">
                   <Dumbbell size={22} />
@@ -839,6 +878,10 @@ function History({
                         ? `${item.duration} นาที`
                         : 'กิจกรรมที่คุณจดไว้'}
                 </small>
+                {!isMeal(item) && item.loadKg != null && <small>น้ำหนักที่ใช้ {item.loadKg} กก.</small>}
+                {isMeal(item) && !item.photoId && (
+                  <small className="culinary-image-caption">ภาพประกอบ</small>
+                )}
                 {item.notes && <p>{item.notes}</p>}
               </span>
               <span className="journal-record-value">

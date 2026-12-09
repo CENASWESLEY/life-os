@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { addDays, dateKey, minutes, nextDate, validDate } from './dates'
+import { validAppearanceSlot } from './appearance'
 
 const idSchema = z.string().min(1).max(100)
 const dateSchema = z.string().refine((value) => value === '' || validDate(value), 'วันที่ไม่ถูกต้อง')
@@ -84,11 +85,12 @@ export const noteSchema = z.object({
 export const workoutSchema = z.object({
   id: idSchema,
   date: dateSchema.refine(Boolean),
-  activity: z.string().min(1).max(80),
+  activity: z.string().trim().min(1).max(80),
   duration: z.number().int().min(0).max(1440).default(0),
   weight: z.number().min(20).max(400).nullable().default(null),
   met: z.number().min(1).max(25).nullable().default(null),
   sets: z.array(z.number().int().min(1).max(10000)).max(100).default([]),
+  loadKg: z.number().min(0).max(2000).nullable().optional(),
   time: timeSchema.default(''),
   notes: z.string().max(10000),
   createdAt: timestampSchema,
@@ -104,11 +106,64 @@ export const mealSchema = z.object({
   notes: z.string().max(10000),
   createdAt: timestampSchema,
 })
+/** Backward-compatible appearance and profile settings; all new fields have legacy-safe defaults. */
 export const preferencesSchema = z.object({
+  profileName: z.string().trim().min(1).max(80).default('Supavit Mungmalee'),
+  profilePhotoId: z.string().max(100).default(''),
+  profilePhotoPosition: z.number().min(0).max(100).default(25),
+  profilePhotoZoom: z.number().min(1).max(4).default(2.2),
+  backgroundOpacity: z.number().min(0).max(1).default(0.75),
+  wallpaperMode: z.enum(['ambient', 'royal']).default('ambient'),
+  backgroundImages: z
+    .record(z.string(), z.string().min(1).max(100))
+    .refine(
+      (images) =>
+        Object.keys(images).length <= 64 && Object.keys(images).every(validAppearanceSlot),
+    )
+    .default({}),
+  backgroundPositions: z
+    .record(z.string(), z.number().min(0).max(100))
+    .refine(
+      (positions) =>
+        Object.keys(positions).length <= 64 && Object.keys(positions).every(validAppearanceSlot),
+    )
+    .default({}),
+  backgroundFrames: z
+    .record(
+      z.string(),
+      z.object({
+        x: z.number().min(0).max(100),
+        y: z.number().min(0).max(100),
+        zoom: z.number().min(1).max(4),
+      }),
+    )
+    .refine(
+      (frames) =>
+        Object.keys(frames).length <= 64 && Object.keys(frames).every(validAppearanceSlot),
+    )
+    .default({}),
   theme: z.enum(['ivory', 'gold', 'aurora']).default('ivory'),
   wallpaper: z.boolean().default(true),
   motion: z.boolean().default(true),
 })
+/** Validate one saved local-calendar journal entry; its ID must equal daily-YYYY-MM-DD. */
+export const journalSchema = z
+  .object({
+    id: idSchema,
+    date: dateSchema.refine(Boolean),
+    title: z.string().trim().max(200),
+    body: z.string().max(100000),
+    mood: z.enum(['', 'great', 'good', 'neutral', 'low', 'hard']),
+    highlight: z.string().trim().max(1000),
+    createdAt: timestampSchema,
+    updatedAt: timestampSchema,
+  })
+  .refine((entry) => entry.id === `daily-${entry.date}`, 'รหัสบันทึกต้องตรงกับวันที่')
+  .refine(
+    (entry) => Boolean(entry.body.trim() || entry.title || entry.highlight || entry.mood),
+    'เขียนบันทึกหรือเลือกอารมณ์ก่อนบันทึก',
+  )
+/** Validate schema version 1, unique record IDs and goal references; missing legacy collections use defaults. */
 export const dataSchema = z
   .object({
     version: z.literal(1),
@@ -118,7 +173,8 @@ export const dataSchema = z
     notes: z.array(noteSchema).max(20000),
     workouts: z.array(workoutSchema).max(20000).default([]),
     meals: z.array(mealSchema).max(20000).default([]),
-    preferences: preferencesSchema.default({ theme: 'ivory', wallpaper: true, motion: true }),
+    journal: z.array(journalSchema).max(40000).default([]),
+    preferences: preferencesSchema.default(() => preferencesSchema.parse({})),
     review: z.object({
       reflection: z.string().max(50000),
       intention: z.string().max(50000),
@@ -126,7 +182,15 @@ export const dataSchema = z
     }),
   })
   .superRefine((data, ctx) => {
-    for (const key of ['tasks', 'events', 'goals', 'notes', 'workouts', 'meals'] as const) {
+    for (const key of [
+      'tasks',
+      'events',
+      'goals',
+      'notes',
+      'workouts',
+      'meals',
+      'journal',
+    ] as const) {
       const ids = data[key].map((item) => item.id)
       if (new Set(ids).size !== ids.length)
         ctx.addIssue({ code: 'custom', path: [key], message: 'มีรหัสข้อมูลซ้ำ' })
@@ -145,8 +209,17 @@ export type Note = z.infer<typeof noteSchema>
 export type LifeData = z.infer<typeof dataSchema>
 export type Workout = z.infer<typeof workoutSchema>
 export type Meal = z.infer<typeof mealSchema>
+export type JournalEntry = z.infer<typeof journalSchema>
 export type Page =
-  'overview' | 'today' | 'calendar' | 'tasks' | 'goals' | 'library' | 'exercise' | 'food'
+  | 'overview'
+  | 'today'
+  | 'calendar'
+  | 'tasks'
+  | 'goals'
+  | 'library'
+  | 'exercise'
+  | 'food'
+  | 'journal'
 export type EntryKind = 'task' | 'event' | 'goal' | 'note'
 export type AgendaEntry = {
   id: string
@@ -160,7 +233,9 @@ export type AgendaEntry = {
   done: boolean
 }
 
+/** Create an immutable browser-generated identity for a new record or uploaded photo. */
 export const uid = () => crypto.randomUUID()
+/** Create an independent empty dataset with defaults for the current schema version. */
 export function emptyData(): LifeData {
   return {
     version: 1,
@@ -170,11 +245,13 @@ export function emptyData(): LifeData {
     notes: [],
     workouts: [],
     meals: [],
-    preferences: { theme: 'ivory', wallpaper: true, motion: true },
+    journal: [],
+    preferences: preferencesSchema.parse({}),
     review: { reflection: '', intention: '', savedAt: '' },
   }
 }
 
+/** Create an unsaved task with a unique identity and no inferred deadline or completion time. */
 export function newTask(): Task {
   const id = uid()
   return {
@@ -196,6 +273,8 @@ export function newTask(): Task {
   }
 }
 
+/** Toggle completion and create at most one next recurring occurrence when closing a task.
+ * Reopening clears completedAt; it does not delete an already-created next occurrence. */
 export function toggleTask(data: LifeData, id: string, today = dateKey()): LifeData {
   const task = data.tasks.find((item) => item.id === id)
   if (!task) return data
@@ -226,6 +305,7 @@ export function toggleTask(data: LifeData, id: string, today = dateKey()): LifeD
   return { ...data, tasks }
 }
 
+/** Project dated events and explicitly scheduled tasks into calendar intervals. */
 export function agendaEntries(data: LifeData): AgendaEntry[] {
   return [
     ...data.events.map((event) => ({
@@ -255,6 +335,7 @@ export function agendaEntries(data: LifeData): AgendaEntry[] {
   ].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start || a.end - b.end)
 }
 
+/** Return IDs of overlapping entries; touching endpoints do not conflict. */
 export function conflictingEntries(entries: AgendaEntry[]): Set<string> {
   const conflicts = new Set<string>()
   const active = entries.filter((entry) => !entry.done)
@@ -271,6 +352,7 @@ export function conflictingEntries(entries: AgendaEntry[]): Set<string> {
   return conflicts
 }
 
+/** Create opt-in sample records relative to a local calendar date. */
 export function demoData(today = dateKey()): LifeData {
   const data = emptyData(),
     now = new Date().toISOString(),

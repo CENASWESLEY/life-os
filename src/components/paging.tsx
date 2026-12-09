@@ -1,27 +1,9 @@
 import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react'
+import { useBox } from '../hooks/use-box'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { FormHTMLAttributes, ReactNode } from 'react'
 
-export function useBox<T extends HTMLElement>() {
-  const ref = useRef<T>(null),
-    [size, setSize] = useState({ width: 0, height: 0 })
-  useLayoutEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      setSize((previous) =>
-        Math.abs(previous.width - width) < 1 && Math.abs(previous.height - height) < 1
-          ? previous
-          : { width, height },
-      )
-    })
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-  return { ref, ...size }
-}
-
+/** Navigate a bounded list while exposing record range and disabled boundary controls. */
 export function Pager({
   page,
   pages,
@@ -67,6 +49,7 @@ export function Pager({
   )
 }
 
+/** Measure available height and paginate records so every item remains reachable in a fixed viewport. */
 export function PagedList<T>({
   items,
   render,
@@ -74,6 +57,8 @@ export function PagedList<T>({
   rowHeight = 76,
   label = 'รายการ',
   columns = 1,
+  gap = 0,
+  rows: fixedRows,
   className = '',
 }: {
   items: T[]
@@ -82,11 +67,14 @@ export function PagedList<T>({
   rowHeight?: number
   label?: string
   columns?: number
+  gap?: number
+  rows?: number
   className?: string
 }) {
   const { ref, height } = useBox<HTMLDivElement>(),
     [requested, setRequested] = useState(0)
-  const rows = Math.max(1, Math.floor(Math.max(0, height - 40) / rowHeight)),
+  const rows =
+      fixedRows ?? Math.max(1, Math.floor((Math.max(0, height - 40) + gap) / (rowHeight + gap))),
     size = rows * columns
   const pages = Math.max(1, Math.ceil(items.length / size)),
     page = Math.min(requested, pages - 1)
@@ -97,9 +85,10 @@ export function PagedList<T>({
         style={{
           gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`,
           gridAutoRows: items.length
-            ? `${Math.min(rowHeight, Math.max(40, height - 40))}px`
+            ? `${fixedRows ? Math.max(1, (height - 40 - gap * (rows - 1)) / rows) : Math.min(rowHeight, Math.max(40, height - 40))}px`
             : 'minmax(0,1fr)',
           alignContent: items.length ? 'start' : 'stretch',
+          ...(gap ? { gap: `${gap}px` } : {}),
         }}
       >
         {items.length ? (
@@ -122,6 +111,7 @@ export function PagedList<T>({
   )
 }
 
+/** Provide a bounded titled surface whose content may own pagination or internal scrolling. */
 export function Panel({
   title,
   action,
@@ -158,6 +148,7 @@ export function Panel({
   )
 }
 
+/** Expose view choices as buttons or a compact picker, preserving the same selection contract. */
 export function ViewTabs<T extends string>({
   value,
   options,
@@ -206,6 +197,7 @@ export function ViewTabs<T extends string>({
   )
 }
 
+/** Group form fields into viewport-sized sections without remounting entered values. */
 export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormElement>) {
   const nodes = Children.toArray(children),
     footer = nodes.at(-1)
@@ -337,6 +329,7 @@ export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormEle
   )
 }
 
+/** Switch bounded content sections without changing the document scroll position. */
 export function ContentTabs({
   children,
   label = 'ส่วนของหน้าต่าง',

@@ -10,6 +10,8 @@ export const activities = [
   { id: 'vigorous-weights', label: 'เวทเทรนนิงหนัก', met: 6, code: '02050' },
   { id: 'bodyweight', label: 'บอดี้เวททั่วไป', met: 3, code: '02056' },
 ] as const
+/** Estimate legacy MET-based expenditure from MET, kilograms and minutes.
+ * @deprecated Retained for legacy calculations/tests; the exercise editor no longer estimates calories. */
 export function estimateCalories(met: number, weight: number, duration: number): number {
   if (![met, weight, duration].every(Number.isFinite) || met <= 0 || weight <= 0 || duration <= 0)
     return 0

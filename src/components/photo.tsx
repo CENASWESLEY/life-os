@@ -1,23 +1,29 @@
 import { useEffect, useState } from 'react'
 import { ImageOff } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { getPhoto } from '../lib/photos'
+import { usePhotoScope } from '../hooks/use-photo-scope'
 
-export function StoredPhoto({
-  id,
-  alt,
-  className = '',
-}: {
+type StoredPhotoProps = {
   id: string
   alt: string
   className?: string
-}) {
+  style?: CSSProperties
+  decorative?: boolean
+}
+
+/** Render a scoped uploaded photo and reset loading state when its namespace or ID changes. */
+export function StoredPhoto(props: StoredPhotoProps) {
+  const scope = usePhotoScope()
+  return <ScopedPhoto key={`${scope}:${props.id}`} {...props} />
+}
+
+function ScopedPhoto({ id, alt, className = '', style, decorative = false }: StoredPhotoProps) {
   const [url, setURL] = useState(''),
     [failed, setFailed] = useState(false)
   useEffect(() => {
     let active = true,
       objectURL = ''
-    setURL('')
-    setFailed(false)
     getPhoto(id)
       .then((blob) => {
         if (!active) return
@@ -39,8 +45,10 @@ export function StoredPhoto({
   return url ? (
     <img
       className={className}
+      style={style}
       src={url}
       alt={alt}
+      aria-hidden={decorative || undefined}
       loading="lazy"
       onError={() => {
         setURL('')
@@ -50,7 +58,9 @@ export function StoredPhoto({
   ) : (
     <div
       className={`photo-placeholder ${className}`}
+      style={style}
       role="img"
+      aria-hidden={decorative || undefined}
       aria-label={failed ? 'หารูปไม่พบ' : 'กำลังเปิดรูป'}
     >
       <ImageOff size={22} />

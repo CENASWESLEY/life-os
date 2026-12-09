@@ -7,7 +7,9 @@ import { addDays, formatDate, humanDuration, weekStart } from '../lib/dates'
 import { estimateCalories } from '../lib/fitness'
 import { Agenda, Button, EmptyState, PageHeading, Progress, SectionHeading } from './ui'
 import { StoredPhoto } from './photo'
+import { ProfilePhoto } from './profile'
 
+/** Render the reusable legacy overview composition; the current route uses OverviewStudio. */
 export function OverviewPage({
   data,
   today,
@@ -41,7 +43,8 @@ export function OverviewPage({
     !data.notes.length &&
     !data.goals.length &&
     !data.workouts.length &&
-    !data.meals.length
+    !data.meals.length &&
+    !data.journal.length
   return (
     <>
       <PageHeading
@@ -49,9 +52,9 @@ export function OverviewPage({
         subtitle={`ทุกเรื่องสำคัญในพื้นที่เดียว · ${formatDate(today, { day: 'numeric', month: 'long', year: 'numeric' })}`}
       />
       <div className="personal-intro">
-        <div className="profile-portrait" role="img" aria-label="รูปโปรไฟล์ Supavit Mungmalee" />
+        <ProfilePhoto preferences={data.preferences} className="profile-portrait" />
         <div>
-          <h2>Supavit Mungmalee</h2>
+          <h2>{data.preferences.profileName}</h2>
           <p>จัดวันของคุณ ให้มีพื้นที่สำหรับชีวิตที่ต้องการ</p>
           <div className="button-row">
             <Button variant="primary" onClick={() => onEdit({ kind: 'task' })}>

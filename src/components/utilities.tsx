@@ -1,3 +1,4 @@
+import type { SavePreferences } from '../lib/preference-revisions'
 import { FormPages, PagedList, Panel, ViewTabs } from './paging'
 import { useDeferredValue, useRef, useState } from 'react'
 import {
@@ -17,19 +18,34 @@ import { downloadFile } from '../lib/storage'
 import { makeBackup, readBackup, restorePhotos } from '../lib/photos'
 import type { Backup } from '../lib/photos'
 import { Button, EmptyState, Modal, TaskRow } from './ui'
+import { CloudSettings } from './cloud-settings'
+import { ProfileSettings } from './profile'
+import { AppearanceSettings } from './appearance'
+import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 
+/** Search stored records and open their corresponding editor or journal date. */
 export function SearchDialog({
   data,
   onClose,
   onOpen,
+  onJournal,
 }: {
   data: LifeData
   onClose: () => void
   onOpen: (target: EditorTarget) => void
+  onJournal: (date: string) => void
 }) {
   const [query, setQuery] = useState(''),
     deferred = useDeferredValue(query.trim().toLocaleLowerCase())
   const entries = [
+    ...data.journal.map((entry) => ({
+      id: entry.date,
+      title: entry.title || formatDate(entry.date),
+      text: `${entry.body} ${entry.highlight}`,
+      kind: 'journal' as const,
+      label: `สมุดบันทึก · ${formatDate(entry.date)}`,
+      icon: BookOpen,
+    })),
     ...data.tasks.map((task) => ({
       id: task.id,
       title: task.title,
@@ -89,7 +105,11 @@ export function SearchDialog({
             <button
               className="search-result"
               key={entry.kind + '-' + entry.id}
-              onClick={() => onOpen({ kind: entry.kind, id: entry.id })}
+              onClick={() =>
+                entry.kind === 'journal'
+                  ? onJournal(entry.id)
+                  : onOpen({ kind: entry.kind, id: entry.id })
+              }
             >
               <entry.icon size={19} />
               <span>
@@ -110,7 +130,9 @@ export function SearchDialog({
   )
 }
 
+/** Coordinate preferences, backups, recovery, import and optional Cloud controls. */
 export function SettingsDialog({
+  cloud,
   data,
   storageError,
   recovery,
@@ -120,14 +142,15 @@ export function SettingsDialog({
   onNotify,
   onPreferences,
 }: {
+  cloud: CloudSync
   data: LifeData
   storageError: string
   recovery: string | null
-  onReplace: (data: LifeData) => void
+  onReplace: (data: LifeData) => boolean | void
   onReset: () => void
   onClose: () => void
   onNotify: (message: string) => void
-  onPreferences: (patch: Partial<LifeData['preferences']>) => void
+  onPreferences: SavePreferences
 }) {
   const fileRef = useRef<HTMLInputElement>(null),
     [incoming, setIncoming] = useState<Backup | null>(null),
@@ -138,7 +161,8 @@ export function SettingsDialog({
     next.goals.length +
     next.notes.length +
     next.workouts.length +
-    next.meals.length
+    next.meals.length +
+    next.journal.length
   const [resetReady, setResetReady] = useState(false)
   const [busy, setBusy] = useState(false)
   async function readFile(file?: File) {
@@ -158,10 +182,13 @@ export function SettingsDialog({
     if (fileRef.current) fileRef.current.value = ''
   }
   return (
-    <Modal title="พื้นที่และข้อมูลของคุณ" onClose={onClose}>
+    <Modal title="พื้นที่และข้อมูลของคุณ" onClose={onClose} wide>
       <div className="settings-list" role="region" aria-label="รายการตั้งค่า" tabIndex={0}>
+        <CloudSettings cloud={cloud} />
+        <ProfileSettings preferences={data.preferences} onSave={onPreferences} />
+        <AppearanceSettings preferences={data.preferences} onSave={onPreferences} />
         <section data-page-label="หน้าตา" className="settings-section">
-          <h3>Supavit Mungmalee</h3>
+          <h3>หน้าตาและบรรยากาศ</h3>
           <p>ธีมและบรรยากาศของพื้นที่ส่วนตัว</p>
           <div className="button-row">
             <Button
@@ -205,10 +232,11 @@ export function SettingsDialog({
           </label>
         </section>
         <section data-page-label="ข้อมูล" className="settings-section">
-          <h3>บันทึกในเบราว์เซอร์นี้</h3>
+          <h3>{cloud.active ? 'ข้อมูล Cloud ของคุณ' : 'บันทึกในเบราว์เซอร์นี้'}</h3>
           <p>
-            ข้อมูลอยู่บนอุปกรณ์และเบราว์เซอร์ที่กำลังใช้งาน ยังไม่มีบัญชีหรือการซิงก์ข้ามอุปกรณ์ ควรส่งออกสำเนาเป็นระยะ
-            และก่อนล้างข้อมูลเบราว์เซอร์
+            {cloud.active
+              ? 'รายการจะซิงก์กับ Cloud เมื่อเชื่อมต่อได้ คุณยังส่งออกสำเนา JSON ได้เสมอ'
+              : 'ข้อมูลอยู่บนอุปกรณ์และเบราว์เซอร์ที่กำลังใช้งาน ควรส่งออกสำเนาเป็นระยะและก่อนล้างข้อมูลเบราว์เซอร์'}
           </p>
           <div className="data-counts">
             <span>{data.tasks.length} งาน</span>
@@ -217,6 +245,7 @@ export function SettingsDialog({
             <span>{data.notes.length} บันทึก</span>
             <span>{data.workouts.length} กิจกรรม</span>
             <span>{data.meals.length} อาหาร</span>
+            <span>{data.journal.length} บันทึกรายวัน</span>
           </div>
         </section>
         {storageError && (
@@ -241,8 +270,10 @@ export function SettingsDialog({
         <section data-page-label="สำรอง" className="settings-section">
           <h3>สำรองข้อมูล</h3>
           <p>
-            ไฟล์ JSON รวมงาน นัดหมาย เป้าหมาย บันทึก การออกกำลังกาย อาหาร และรูปที่แนบไว้
-            รูปอาหารเก็บในอุปกรณ์นี้ด้วย IndexedDB
+            ไฟล์ JSON รวมโปรไฟล์ สมุดบันทึกรายวัน งาน นัดหมาย เป้าหมาย โน้ต การออกกำลังกาย อาหาร และรูปที่แนบไว้
+            {cloud.active
+              ? 'ระบบจะดาวน์โหลดรูปจาก Cloud เพื่อรวมในไฟล์สำรองด้วย'
+              : 'รูปโปรไฟล์และอาหารเก็บในอุปกรณ์นี้ด้วย IndexedDB'}
           </p>
           <Button
             disabled={busy}
@@ -298,7 +329,7 @@ export function SettingsDialog({
                     setError('')
                     try {
                       await restorePhotos(incoming)
-                      onReplace(incoming.data)
+                      if (onReplace(incoming.data) === false) return
                       setIncoming(null)
                     } catch {
                       setError('นำเข้ารูปไม่สำเร็จ กรุณาตรวจพื้นที่เก็บข้อมูลแล้วลองใหม่ ข้อมูลข้อความเดิมยังอยู่')
@@ -353,6 +384,7 @@ export function SettingsDialog({
   )
 }
 
+/** Edit the weekly reflection without inventing completed work or goal progress. */
 export function ReviewDialog({
   data,
   today,

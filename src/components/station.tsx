@@ -1,5 +1,5 @@
 import { OverviewStudio, FocusSession, GoalSpotlight, GoalPlanning } from './studio-parts'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import {
   BookOpen,
   CircleCheck,
@@ -16,14 +16,23 @@ import type { AgendaEntry, Goal, LifeData, Meal, Note, Page, Task, Workout } fro
 import type { EditorTarget } from './editors'
 import type { HealthTarget } from './health'
 import { agendaEntries, conflictingEntries, quadrants } from '../lib/model'
+import { eisenhowerAnimals } from '../lib/eisenhower'
+import { BackgroundPicture } from './appearance'
 import { mealLabels } from '../lib/fitness'
 import { totalReps, workoutTitle } from '../lib/health-insights'
 import { HealthJournal } from './health-journal'
 import { addDays, dateKey, formatDate, humanDuration, timeLabel, weekStart } from '../lib/dates'
 import { Button, EmptyState, Progress, TaskRow } from './ui'
-import { Panel, PagedList, useBox, ViewTabs } from './paging'
+import { useBox } from '../hooks/use-box'
+import { Panel, PagedList, ViewTabs } from './paging'
 import { StoredPhoto } from './photo'
 import { StationCalendar } from './station-calendar'
+import { TaskTodayCard, TaskHistory } from './task-review'
+import { taskCompletedDay } from '../lib/task-history'
+const DailyJournal = lazy(() =>
+  import('./daily-journal').then((module) => ({ default: module.DailyJournal })),
+)
+import type { JournalEntry } from '../lib/model'
 
 export type StationProps = {
   data: LifeData
@@ -35,6 +44,10 @@ export type StationProps = {
   onToggle: (id: string) => void
   onReview: () => void
   onDemo: () => void
+  onJournal: (date: string) => void
+  journalDate: string
+  onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
+  onDeleteJournal: (entry: JournalEntry) => boolean
 }
 const titles: Record<Page, [string, string]> = {
   overview: ['ภาพรวมชีวิต', 'ทุกเรื่องสำคัญในมุมมองเดียว'],
@@ -45,8 +58,10 @@ const titles: Record<Page, [string, string]> = {
   library: ['พื้นที่เก็บความคิด', 'โน้ต ความสนใจ และสิ่งที่อยากทำ'],
   exercise: ['ขยับในจังหวะของคุณ', 'เวลาและกิจกรรมที่ให้ร่างกาย'],
   food: ['อาหารในวันของคุณ', 'มื้ออาหารและภาพบันทึก'],
+  journal: ['สมุดบันทึกชีวิต', 'เก็บวันนี้ไว้ แล้วกลับมาอ่านในวันข้างหน้า'],
 }
 
+/** Choose the bounded active-page composition and delegate record mutations to the app. */
 export function Station(props: StationProps) {
   const { page, today, onEdit, onHealth } = props
   const [healthDate, setHealthDate] = useState(today)
@@ -82,22 +97,35 @@ export function Station(props: StationProps) {
               year: 'numeric',
             })}
           </time>
-          <Button variant="primary" onClick={action}>
-            <Plus size={16} />
-            <span>
-              {page === 'food'
-                ? 'บันทึกอาหาร'
-                : page === 'exercise'
-                  ? 'บันทึกกิจกรรม'
-                  : page === 'goals'
-                    ? 'ตั้งเป้าหมาย'
-                    : 'จดเพิ่ม'}
-            </span>
-          </Button>
+          {page !== 'journal' && (
+            <Button variant="primary" onClick={action}>
+              <Plus size={16} />
+              <span>
+                {page === 'food'
+                  ? 'บันทึกอาหาร'
+                  : page === 'exercise'
+                    ? 'บันทึกกิจกรรม'
+                    : page === 'goals'
+                      ? 'ตั้งเป้าหมาย'
+                      : 'จดเพิ่ม'}
+              </span>
+            </Button>
+          )}
         </div>
       </div>
       <div className="station-page-body">
-        {page === 'overview' ? (
+        {page === 'journal' ? (
+          <Suspense fallback={<p role="status">กำลังเปิดสมุดบันทึก…</p>}>
+            <DailyJournal
+              key={props.journalDate}
+              data={props.data}
+              today={today}
+              initialDate={props.journalDate}
+              onSave={props.onSaveJournal}
+              onDelete={props.onDeleteJournal}
+            />
+          </Suspense>
+        ) : page === 'overview' ? (
           <OverviewStation {...props} />
         ) : page === 'today' ? (
           <TodayStation {...props} />
@@ -198,10 +226,12 @@ function TasksList({
   items,
   props,
   label = 'งาน',
+  quadrant,
 }: {
   items: Task[]
   props: StationProps
   label?: string
+  quadrant?: Task['quadrant']
 }) {
   return (
     <PagedList
@@ -222,7 +252,7 @@ function TasksList({
         <EmptyState
           title="ไม่มีงานในส่วนนี้"
           action="เพิ่มงาน"
-          onAction={() => props.onEdit({ kind: 'task', date: props.today })}
+          onAction={() => props.onEdit({ kind: 'task', date: props.today, quadrant })}
         />
       }
     />
@@ -234,17 +264,22 @@ function GoalsList({
   props,
   detailed = false,
   columns = 1,
+  grid = false,
 }: {
   goals: Goal[]
   props: StationProps
   detailed?: boolean
   columns?: number
+  grid?: boolean
 }) {
   return (
     <PagedList
       items={goals}
       rowHeight={detailed ? 158 : 76}
       columns={columns}
+      rows={grid ? 2 : undefined}
+      gap={grid ? 12 : 0}
+      className={grid ? 'goal-grid-page' : ''}
       label="เป้าหมาย"
       render={(goal) => (
         <div key={goal.id} className="station-goal">
@@ -336,20 +371,22 @@ function OverviewStation(props: StationProps) {
       (task) => !task.done && (task.plannedDate === today || task.dueDate === today),
     ),
     goals = data.goals.filter((goal) => goal.current < goal.target)
-  const upcoming = entries.filter(
-      (entry) => entry.date >= today && entry.date <= addDays(today, 7),
-    ),
-    notes = [...data.notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const upcoming = entries.filter((entry) => entry.date >= today && entry.date <= addDays(today, 7))
   const options = [
     { value: 'summary', label: 'สรุปวันนี้' },
     { value: 'time', label: 'เวลาและงาน' },
     { value: 'goals', label: 'เป้าหมาย' },
     { value: 'health', label: 'ดูแลตัวเอง' },
-    { value: 'notes', label: 'บันทึก' },
+    { value: 'journal', label: 'สมุดบันทึก' },
   ]
   return (
     <div className="station-layout overview-layout">
-      <ViewTabs value={tab} options={options} onChange={setTab} label="หมวดในภาพรวม" />
+      <ViewTabs
+        value={tab}
+        options={options}
+        onChange={(value) => (value === 'journal' ? props.onJournal(today) : setTab(value))}
+        label="หมวดในภาพรวม"
+      />
       {tab !== 'summary' && <MiniStats data={data} today={today} />}
       <div className={`overview-fixed-body ${tab === 'summary' ? 'is-summary' : ''}`}>
         {tab === 'summary' ? (
@@ -359,6 +396,7 @@ function OverviewStation(props: StationProps) {
             onNavigate={onNavigate}
             onEdit={onEdit}
             onDemo={props.onDemo}
+            onJournal={props.onJournal}
           >
             <TasksList items={tasks} props={props} />
           </OverviewStudio>
@@ -377,11 +415,7 @@ function OverviewStation(props: StationProps) {
           </Panel>
         ) : tab === 'health' ? (
           <HealthOverview props={props} />
-        ) : (
-          <Panel title="ความคิดล่าสุด" action="เปิดคลัง" onAction={() => onNavigate('library')}>
-            <NotesList notes={notes} onEdit={onEdit} />
-          </Panel>
-        )}
+        ) : null}
       </div>
       <div className="station-context-status">
         <span>ภาพรวม / {options.find((option) => option.value === tab)?.label}</span>
@@ -489,9 +523,8 @@ function TodayStation(props: StationProps) {
 function TasksStation(props: StationProps) {
   const [view, setView] = useState('matrix'),
     [filter, setFilter] = useState('active'),
-    [quadrant, setQuadrant] = useState('do')
-  const { ref, width, height } = useBox<HTMLDivElement>()
-  const matrixFull = width >= 760 && height >= 340
+    [mobilePane, setMobilePane] = useState('matrix'),
+    [reviewCompleted, setReviewCompleted] = useState(false)
   const { tasks } = props.data,
     inbox = tasks.filter((task) => task.quadrant === 'inbox' && !task.done)
   const filtered = tasks.filter((task) =>
@@ -505,7 +538,7 @@ function TasksStation(props: StationProps) {
             : true),
   )
   return (
-    <div className="station-layout" ref={ref}>
+    <div className={`station-layout ${view === 'matrix' ? 'matrix-themed' : ''}`}>
       <div className="station-tab-and-filter">
         <ViewTabs
           value={view}
@@ -517,55 +550,93 @@ function TasksStation(props: StationProps) {
           onChange={setView}
           label="มุมมองงาน"
         />
-        <label className="station-filter">
-          <span className="sr-only">กรองงาน</span>
-          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="active">ยังไม่เสร็จ</option>
-            <option value="today">วันนี้</option>
-            <option value="overdue">เลยกำหนด</option>
-            <option value="done">เสร็จแล้ว</option>
-          </select>
-        </label>
+        {view !== 'list' && (
+          <label className="station-filter">
+            <span className="sr-only">กรองงาน</span>
+            <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+              <option value="active">ยังไม่เสร็จ</option>
+              <option value="today">วันนี้</option>
+              <option value="overdue">เลยกำหนด</option>
+              <option value="done">เสร็จแล้ว</option>
+            </select>
+          </label>
+        )}
       </div>
-      {view === 'matrix' && !matrixFull && (
-        <ViewTabs
-          value={quadrant}
-          options={quadrants.map((item) => ({ value: item.id, label: item.title }))}
-          onChange={setQuadrant}
-          label="กลุ่ม Eisenhower"
-        />
+      {view === 'matrix' && (
+        <div className="task-mobile-panes" role="group" aria-label="พื้นที่งาน">
+          <button
+            type="button"
+            aria-pressed={mobilePane === 'matrix'}
+            onClick={() => setMobilePane('matrix')}
+          >
+            จัดลำดับ
+          </button>
+          <button
+            type="button"
+            aria-pressed={mobilePane === 'today'}
+            onClick={() => setMobilePane('today')}
+          >
+            วันนี้เสร็จ {tasks.filter((task) => taskCompletedDay(task) === props.today).length}
+          </button>
+        </div>
       )}
       <div
-        className={`station-fill ${view === 'matrix' ? `station-matrix ${matrixFull ? '' : 'is-compact'}` : ''}`}
+        className={`station-fill ${view === 'matrix' ? 'task-workbench' : ''}`}
+        data-pane={mobilePane}
       >
         {view === 'matrix' ? (
-          quadrants
-            .filter((item) => matrixFull || item.id === quadrant)
-            .map((item) => (
-              <Panel
-                key={item.id}
-                title={item.title}
-                icon={
-                  item.id === 'do' ? (
-                    <AlarmClock size={18} />
-                  ) : item.id === 'schedule' ? (
-                    <CalendarClock size={18} />
-                  ) : item.id === 'delegate' ? (
-                    <Users size={18} />
-                  ) : (
-                    <Archive size={18} />
-                  )
-                }
-                count={filtered.filter((task) => task.quadrant === item.id).length}
-                className={`matrix-${item.tone}`}
-              >
-                <TasksList
-                  items={filtered.filter((task) => task.quadrant === item.id)}
-                  props={props}
-                  label={item.title}
-                />
-              </Panel>
-            ))
+          <>
+            <TaskTodayCard
+              props={props}
+              onHistory={() => {
+                setReviewCompleted(true)
+                setView('list')
+              }}
+            />
+            <div className="station-matrix task-priority-grid">
+              {quadrants.map((item) => (
+                <Panel
+                  key={item.id}
+                  title={item.title}
+                  icon={
+                    item.id === 'do' ? (
+                      <AlarmClock size={18} />
+                    ) : item.id === 'schedule' ? (
+                      <CalendarClock size={18} />
+                    ) : item.id === 'delegate' ? (
+                      <Users size={18} />
+                    ) : (
+                      <Archive size={18} />
+                    )
+                  }
+                  count={filtered.filter((task) => task.quadrant === item.id).length}
+                  className={`matrix-${item.tone} matrix-illustrated matrix-animal-${item.id}`}
+                >
+                  <span className="matrix-card-aura" aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                  <BackgroundPicture
+                    preferences={props.data.preferences}
+                    slot={`matrix-${item.id}`}
+                    fallback={`${import.meta.env.BASE_URL}images/eisenhower/${eisenhowerAnimals[item.id].image}.webp`}
+                    className="matrix-animal-art"
+                  />
+                  <div className="matrix-workarea">
+                    <p className="matrix-intent">{item.action}</p>
+                    <TasksList
+                      items={filtered.filter((task) => task.quadrant === item.id)}
+                      props={props}
+                      label={item.title}
+                      quadrant={item.id}
+                    />
+                  </div>
+                </Panel>
+              ))}
+            </div>
+          </>
+        ) : view === 'list' ? (
+          <TaskHistory props={props} initiallyCompleted={reviewCompleted} />
         ) : (
           <Panel title={view === 'inbox' ? 'จดไว้ก่อน แล้วค่อยจัด' : 'รายการงาน'}>
             <TasksList
@@ -579,7 +650,9 @@ function TasksStation(props: StationProps) {
         )}
       </div>
       <div className="station-context-status">
-        <span>{filtered.length} งานในตัวกรองนี้</span>
+        <span>
+          {view === 'list' ? 'ย้อนดูงานตามวันที่สร้างและวันที่ปิด' : `${filtered.length} งานในตัวกรองนี้`}
+        </span>
         <button
           onClick={() => {
             setFilter('active')
@@ -598,7 +671,8 @@ function GoalsStation(props: StationProps) {
     goals = props.data.goals.filter((goal) =>
       tab === 'active' ? goal.current < goal.target : goal.current >= goal.target,
     )
-  const { ref, width } = useBox<HTMLDivElement>()
+  const { ref, width, height } = useBox<HTMLDivElement>()
+  const grid = width >= 850 && height >= 520
   return (
     <div className="station-layout goals-layout" ref={ref}>
       <ViewTabs
@@ -622,7 +696,8 @@ function GoalsStation(props: StationProps) {
               goals={goals}
               props={props}
               detailed
-              columns={width >= 1200 ? 2 : 1}
+              columns={grid ? 2 : 1}
+              grid={grid}
             />
           </Panel>
           <GoalPlanning data={props.data} today={props.today} onEdit={props.onEdit} />

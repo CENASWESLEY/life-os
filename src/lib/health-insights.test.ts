@@ -1,8 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { dataSchema, demoData, mealSchema, workoutSchema } from './model'
 import { foodTotals, longestRun, mostFrequent, parseSets, totalReps } from './health-insights'
+import { decode, encode } from './cloud/records'
 
 describe('health journal data and summaries', () => {
+  it('round-trips training load separately from legacy body weight and keeps old records valid', () => {
+    const data = demoData('2026-12-06')
+    const entry = workoutSchema.parse({
+      id: 'bench',
+      activity: 'Bench Press',
+      date: '2026-12-06',
+      sets: [12, 10, 8],
+      loadKg: 22.5,
+      weight: 70,
+      notes: '',
+      createdAt: '2026-12-06T03:00:00.000Z',
+    })
+    data.workouts = [entry, workoutSchema.parse({ ...entry, id: 'old', loadKg: undefined })]
+    const restored = dataSchema.parse(JSON.parse(JSON.stringify(data)))
+    expect(restored.workouts[0]).toMatchObject({ loadKg: 22.5, weight: 70, sets: [12, 10, 8] })
+    expect(restored.workouts[1].loadKg).toBeUndefined()
+    expect(decode(encode(restored)).workouts).toEqual(restored.workouts)
+    for (const loadKg of [-1, 2001, Infinity])
+      expect(workoutSchema.safeParse({ ...entry, loadKg }).success).toBe(false)
+  })
   it('reads old exercise and meal logs without inventing times or repetitions', () => {
     const old = demoData('2026-11-28')
     const createdAt = '2026-11-28T03:00:00.000Z'

@@ -1,0 +1,224 @@
+/* Thai headings need natural tracking for vowels and tone marks. */
+.goals-layout .goal-grid-page .station-goal {
+  height: 100%;
+  margin-bottom: 0;
+  padding: 12px 16px;
+  container: goal-card / size;
+}
+.goal-grid-page .station-goal-actions {
+  margin-top: auto;
+}
+@container goal-card (max-height: 90px) {
+  .goals-layout .station-goal p {
+    display: none;
+  }
+}
+.app-shell :is(h1, h2, h3, h4),
+.diary-title-field input,
+.diary-reading-title {
+  letter-spacing: normal;
+}
+.station-title h1 {
+  line-height: 1.5;
+}
+.journal-section-heading h2,
+.journal-record-copy,
+.diary-section-heading h2 {
+  line-height: 1.7;
+}
+.training-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.exercise-journal .training-day {
+  --accent-soft: #31463a;
+}
+.training-context {
+  flex: 1;
+  min-width: 0;
+}
+.training-context > p {
+  margin: 8px 0 16px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+}
+.training-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.training-shortcuts > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 8px;
+  text-align: left;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  line-height: 1.7;
+}
+.training-shortcuts small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.training-shortcuts strong {
+  font-weight: 500;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.training-shortcuts svg {
+  align-self: center;
+}
+.training-today-list {
+  margin-top: 18px;
+}
+.training-today-list > button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  gap: 6px 16px;
+  text-align: left;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+}
+.training-today-list span {
+  color: var(--muted);
+}
+
+/* Ivory and Aurora keep the zodiac artwork on a light writing surface. */
+:root[data-page='journal']:not([data-theme='gold']) {
+  color-scheme: light;
+}
+:root:not([data-theme='gold']) .app-shell[data-page='journal'] .ambient-surface {
+  background: #f6f3ec;
+}
+:root:not([data-theme='gold']) .app-shell[data-page='journal'] .ambient-veil {
+  background: linear-gradient(90deg, #faf8f3f5, #faf8f3d9 45%, #faf8f3b3 75%, #faf8f3e6);
+}
+:root:not([data-theme='gold'])
+  .app-shell[data-page='journal']
+  :is(.fullpage-nav, .header-actions > .icon-button) {
+  background: #fffdf7e6;
+  color: var(--ink);
+}
+:root:not([data-theme='gold']) .app-shell[data-page='journal'] .station-title h1 {
+  color: var(--ink);
+}
+:root:not([data-theme='gold']) .app-shell[data-page='journal'] .button-secondary {
+  background: #fffdf7;
+  color: #715126;
+  border-color: #c8b38a;
+}
+:root:not([data-theme='gold']) .app-shell[data-page='journal'] .button-quiet {
+  color: #715126;
+}
+:root:not([data-theme='gold'])
+  .zodiac-edition
+  :is(
+    .diary-index,
+    .diary-shelf-panel,
+    .diary-book-panel,
+    .diary-writing-page,
+    .diary-section-heading,
+    .diary-book,
+    .diary-contents,
+    .diary-page-turn,
+    .diary-highlights
+  ) {
+  background: #fffdf7f2;
+}
+:root:not([data-theme='gold']) .zodiac-edition .view-tabs > div[role='group'] {
+  background: #eae4d8;
+}
+:root:not([data-theme='gold']) .zodiac-edition :is(.diary-prose, .diary-summary-toggle) {
+  color: var(--ink);
+}
+:root:not([data-theme='gold'])
+  .zodiac-edition
+  :is(.diary-period .icon-button, .diary-shelf-caption) {
+  color: #715126;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-writing-header > span {
+  background: #eee6d6;
+  color: #6a512d;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-form :is(input, textarea)::placeholder {
+  color: #746c5e;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-mood-picker [aria-pressed='true'] {
+  background: #eee3cd;
+  color: #654b22;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-reading-scroll blockquote {
+  background: #f1eadb;
+  color: #59472b;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-reading-scroll blockquote > span {
+  color: #715126;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-draft-notice {
+  color: #6c522b;
+  background: #f4ead5;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-delete-confirm {
+  color: #813e34;
+  background: #f8e9e2;
+}
+:root[data-page='journal']:not([data-theme='gold']) ::selection {
+  color: #302719;
+  background: #e8d5aa;
+}
+:root[data-page='journal']:not([data-theme='gold']) ::-webkit-scrollbar-thumb {
+  background: #b7a78a;
+}
+:root:not([data-theme='gold']) .zodiac-edition .diary-volume-heading .diary-search {
+  background: #fffdf7;
+  color: #59472b;
+}
+:root:not([data-theme='gold'])
+  .zodiac-edition
+  .diary-volume-heading
+  .diary-search
+  input::placeholder {
+  color: #746c5e;
+}
+@media (max-width: 800px) {
+  .training-day .training-total {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 12px;
+  }
+  .training-total > svg {
+    display: none;
+  }
+  .exercise-journal .training-total > strong {
+    font-size: 3rem;
+    line-height: 1.25;
+  }
+  .training-total > p {
+    margin: 0;
+    line-height: 1.8;
+  }
+  .training-total > .button {
+    justify-content: center;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 500px) {
+  .training-day .pushup-body {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    gap: 24px;
+  }
+  .training-day .pushup-total {
+    width: 100%;
+    min-width: 0;
+  }
+}

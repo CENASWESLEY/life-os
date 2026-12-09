@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { InputHTMLAttributes } from 'react'
 
+/** Edit validated 24-hour HH:mm values without ambiguous twelve-hour browser controls. */
 export function TimeInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const hintId = useId()
   return (

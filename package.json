@@ -7,12 +7,19 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc -b && vite build",
     "build:pages": "tsc -b && vite build --base=/life-os/",
-    "lint": "oxlint",
+    "lint": "oxlint --max-warnings 0",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:pages": "playwright test --config playwright.pages.config.ts",
-    "format": "prettier --write src tests *.ts *.json index.html README.md"
+    "test:cloud": "firebase emulators:exec --project demo-life-os --only auth,firestore,storage \"vitest run --config vitest.cloud.config.ts\"",
+    "test:cloud:e2e": "firebase emulators:exec --project demo-life-os --only auth,firestore,storage \"playwright test --config playwright.cloud.config.ts\"",
+    "emulators": "firebase emulators:start --project demo-life-os --only auth,firestore,storage",
+    "cloud:authorize-device": "node scripts/authorize-device.mjs",
+    "cloud:revoke-device": "node scripts/authorize-device.mjs --remove",
+    "format": "prettier --write src tests cloud-browser-tests cloud-tests deployment-tests *.ts *.json index.html README.md CODING_STANDARDS.md CHANGELOG.md CODE_REVIEW.md",
+    "format:check": "prettier --check src tests cloud-browser-tests cloud-tests deployment-tests *.ts *.json index.html README.md CODING_STANDARDS.md CHANGELOG.md CODE_REVIEW.md",
+    "typecheck": "tsc -b"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -21,17 +28,24 @@
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/noto-sans-thai": "^5.3.0",
     "@fontsource/playfair-display": "^5.3.0",
+    "firebase": "^13.4.0",
     "lucide-react": "^1.82.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "tar": "^8.0.5"
+  },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "firebase-tools": "^15.37.0",
     "oxlint": "^1.94.0",
     "prettier": "^3.10.1",
     "typescript": "~7.0.2",

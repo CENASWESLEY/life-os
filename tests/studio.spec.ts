@@ -14,8 +14,8 @@ test('overview totals use local completion dates and the same goal population as
     localStorage.setItem('life-os:data:v1', JSON.stringify(data))
   })
   await page.reload()
-  await expect(page.locator('.insight-peach > small')).toHaveText('1 งานเสร็จแล้ววันนี้')
-  await expect(page.locator('.insight-mint > small')).toHaveText('2 เป้าหมาย · ความคืบหน้าเฉลี่ย')
+  await expect(page.locator('.personal-scene-bottom > span')).toHaveText('1 งานเสร็จแล้ววันนี้')
+  await expect(page.locator('.insight-mint > small')).toHaveText('1 กำลังทำ · 1 สำเร็จแล้ว')
   await expect(page.locator('.insight-mint .insight-tile-reading > strong')).toHaveText('50%')
 })
 
@@ -65,22 +65,10 @@ test('Aurora fills the viewport and persists as an additional theme without spac
   ).toBe('none')
 })
 
-test('focus session keeps elapsed time through navigation and preserves a paused session on reload', async ({
-  page,
-}) => {
-  await page.clock.install({ time: new Date('2026-11-29T03:00:00Z') })
-  await page.goto('/#today')
-  await page.getByRole('button', { name: '15 นาที', exact: true }).click()
-  await page.getByRole('button', { name: 'เริ่มโฟกัส', exact: true }).click()
-  await page.clock.fastForward(60_000)
-  await expect(page.getByRole('timer')).toHaveText('14:00')
-  await page.goto('/#calendar')
-  await page.goto('/#today')
-  await expect(page.getByRole('timer')).toHaveText('14:00')
-  await page.getByRole('button', { name: 'พักการโฟกัส', exact: true }).click()
-  await page.reload()
-  await page.clock.fastForward(60_000)
-  await expect(page.getByRole('timer')).toHaveText('14:00')
-  await page.getByRole('button', { name: 'เริ่มเวลาใหม่', exact: true }).click()
-  await expect(page.getByRole('timer')).toHaveText('15:00')
+test('retired today and library routes safely open overview', async ({ page }) => {
+  for (const route of ['today', 'library']) {
+    await page.goto('/#' + route)
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-page', 'overview')
+    await expect(page.locator('.fullpage-nav')).not.toContainText('คลัง')
+  }
 })

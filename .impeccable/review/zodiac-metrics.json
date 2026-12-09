@@ -1,0 +1,92 @@
+[
+  {
+    "view": "daily",
+    "width": 1440,
+    "height": 900,
+    "theme": "ivory",
+    "documentWidth": 1440,
+    "documentHeight": 900,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": null
+  },
+  {
+    "view": "monthly",
+    "width": 1440,
+    "height": 900,
+    "theme": "ivory",
+    "documentWidth": 1440,
+    "documentHeight": 900,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": "400"
+  },
+  {
+    "view": "yearly",
+    "width": 1440,
+    "height": 900,
+    "theme": "ivory",
+    "documentWidth": 1440,
+    "documentHeight": 900,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": null
+  },
+  {
+    "view": "daily",
+    "width": 1280,
+    "height": 720,
+    "theme": "aurora",
+    "documentWidth": 1280,
+    "documentHeight": 720,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": null
+  },
+  {
+    "view": "monthly",
+    "width": 1280,
+    "height": 720,
+    "theme": "aurora",
+    "documentWidth": 1280,
+    "documentHeight": 720,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": "400"
+  },
+  {
+    "view": "yearly",
+    "width": 1280,
+    "height": 720,
+    "theme": "aurora",
+    "documentWidth": 1280,
+    "documentHeight": 720,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": null
+  },
+  {
+    "view": "daily",
+    "width": 390,
+    "height": 844,
+    "theme": "gold",
+    "documentWidth": 390,
+    "documentHeight": 844,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": null
+  },
+  {
+    "view": "monthly",
+    "width": 390,
+    "height": 844,
+    "theme": "gold",
+    "documentWidth": 390,
+    "documentHeight": 844,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": "400"
+  },
+  {
+    "view": "yearly",
+    "width": 390,
+    "height": 844,
+    "theme": "gold",
+    "documentWidth": 390,
+    "documentHeight": 844,
+    "title": "สมุดบันทึกชีวิต",
+    "proseWeight": null
+  }
+]

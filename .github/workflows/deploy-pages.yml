@@ -28,10 +28,22 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check code standards
+        run: npm run lint
+      - name: Check TypeScript
+        run: npm run typecheck
       - name: Check data rules
         run: npm test
       - name: Build for the repository subdirectory
         run: npm run build:pages
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
       - name: Install the browser for the production smoke test
         run: npx playwright install --with-deps chromium
       - name: Check all pages and production assets
