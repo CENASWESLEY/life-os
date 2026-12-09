@@ -30,3 +30,4 @@ The UX/UI integration branch is `codex/update-ux-ui-dec2025-life-studio`. “Dec
 - Photo views reset by image ID and namespace; obsolete background CSS mappings are hidden while new scoped images resolve.
 - Reusable hooks, calendar layout and navigation metadata have separate module boundaries; lint now rejects warnings.
 - English JSDoc covers public domain contracts and reusable UI modules. README and coding standards describe the current implementation and checks.
+- The profile backup/restore browser check waits for the restored image to decode before reading its natural width, avoiding a timing race after its Blob URL becomes available.

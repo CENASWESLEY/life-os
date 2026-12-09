@@ -126,9 +126,9 @@ test('customizes a profile, exports its photo with journals, and restores on ano
     ).toBeVisible()
     const photo = other.locator('.header-profile img')
     await expect(photo).toHaveAttribute('src', /^blob:/)
-    expect(await photo.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(
-      0,
-    )
+    await expect
+      .poll(() => photo.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0)
     await other.reload()
     await expect(other.locator('.personal-scene-copy')).toContainText('Supavit Journal')
     await other.goto('/#journal')
