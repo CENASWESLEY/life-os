@@ -53,6 +53,8 @@ The final commit records the results of formatting, strict lint, TypeScript, uni
 
 The hero-gallery follow-up starts a fresh editor session after a successful multi-image upload, so the newly added image is editable immediately without being misclassified as an external update. It retains the stale-edit checks for actual remote changes.
 
+Cloud validation also exposed an outdated browser scenario: it attempted to toggle completion in the now read-only history tab. The scenario now closes the offline-created task through Inbox, then still verifies the completion arrives on the other device. Sync assertions and timeouts are unchanged.
+
 Regression cases added in `tests/review-regressions.spec.ts` cover quota-failed journal retry, stale profile edits, quota-failed profile retry and stale artwork/default crop handling. `src/lib/preference-revisions.test.ts` covers atomic ownership and slot merging.
 
 Known build advisory: the existing Firebase/application chunks exceed Vite's 500 kB advisory threshold. This review does not change runtime dependencies or treat a bundle-size advisory as a passing performance audit.

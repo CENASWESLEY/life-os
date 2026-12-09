@@ -92,7 +92,7 @@ test('two browser sessions share data, preserve offline work, and migrate withou
     )
 
     await desktop.goto('http://127.0.0.1:5190/#tasks')
-    await desktop.getByRole('button', { name: 'รายการ', exact: true }).click()
+    await desktop.getByRole('button', { name: /^Inbox \(\d+\)$/ }).click()
     await desktop.getByRole('checkbox', { name: 'ทำ จดจากมือถือขณะออฟไลน์ เสร็จ', exact: true }).click()
     await expect(phone.locator('.insight-peach .insight-tile-reading > strong')).toHaveText('6งาน')
     expect(errors).toEqual([])
