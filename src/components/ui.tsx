@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import type { Task, AgendaEntry } from '../lib/model'
 import { formatDate, humanDuration, timeLabel } from '../lib/dates'
 
+/** Render a themed button with safe non-submit defaults unless a submit type is explicitly supplied. */
 export function Button({
   children,
   onClick,
@@ -25,6 +26,7 @@ export function Button({
   )
 }
 
+/** Render the shared page heading and optional primary action. */
 export function PageHeading({
   title,
   subtitle,
@@ -45,6 +47,7 @@ export function PageHeading({
   )
 }
 
+/** Render a section title with optional secondary content. */
 export function SectionHeading({
   title,
   action,
@@ -66,6 +69,7 @@ export function SectionHeading({
   )
 }
 
+/** Explain an empty collection and expose its relevant next action. */
 export function EmptyState({
   title,
   description,
@@ -91,6 +95,7 @@ export function EmptyState({
   )
 }
 
+/** Render accessible progress values while keeping the visual fill bounded. */
 export function Progress({ value, max, label }: { value: number; max: number; label: string }) {
   return (
     <div
@@ -106,6 +111,7 @@ export function Progress({ value, max, label }: { value: number; max: number; la
   )
 }
 
+/** Display and toggle a task without altering its deadline or linked goal. */
 export function TaskRow({
   task,
   today,
@@ -150,6 +156,7 @@ export function TaskRow({
   )
 }
 
+/** Display supplied calendar entries in chronological UI rows. */
 export function Agenda({
   entries,
   conflicts,
@@ -209,6 +216,7 @@ export function Agenda({
   )
 }
 
+/** Own a native dialog lifecycle, focus restoration and explicit dismissal. */
 export function Modal({
   title,
   children,
@@ -270,6 +278,7 @@ export function Modal({
   )
 }
 
+/** Expose a compact group of related selectable options. */
 export function Segmented<T extends string>({
   value,
   options,

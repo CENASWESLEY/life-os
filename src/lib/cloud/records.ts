@@ -35,6 +35,7 @@ export const pendingSchema = z.object({
 export type Pending = z.infer<typeof pendingSchema>
 export type Conflict = { key: string; local: Pending; remote: CloudRecord | null }
 export const recordKey = (kind: Kind, id: string) => `${kind}.${encodeURIComponent(id)}`
+/** Compare record values structurally without depending on object-key insertion order. */
 export function equal(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
@@ -54,6 +55,7 @@ export function equal(a: unknown, b: unknown): boolean {
   )
 }
 
+/** Encode application collections and singleton preferences/review into independently versioned Cloud records. */
 export function encode(data: LifeData): Records {
   const records: Records = new Map()
   for (const kind of kinds) {
@@ -67,6 +69,7 @@ export function encode(data: LifeData): Records {
   return records
 }
 
+/** Apply pending mutations to Cloud records and validate the resulting application snapshot. */
 export function decode(records: Records, pending: Pending[] = []): LifeData {
   const visible = new Map(records)
   for (const operation of pending) visible.set(operation.key, { ...operation, revision: 1 })
@@ -117,6 +120,7 @@ export function mergeValue(
   return { value, conflict: false }
 }
 
+/** Describe record mutations between two validated application snapshots. */
 export function changes(
   before: LifeData,
   after: LifeData,
@@ -134,6 +138,7 @@ export function changes(
   })
 }
 
+/** Import missing local IDs while retaining existing Cloud versions of duplicate IDs. */
 export function mergeMissing(local: LifeData, remote: LifeData): LifeData {
   const merged = structuredClone(remote)
   for (const kind of kinds) {

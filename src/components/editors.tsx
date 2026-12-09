@@ -35,6 +35,7 @@ type EditorProps = {
   onClose: () => void
 }
 
+/** Associate an editor label with its input content. */
 export function Field({
   label,
   children,
@@ -79,6 +80,7 @@ function AreaSelect({
   )
 }
 
+/** Render editor save/cancel actions and the explicit delete flow. */
 export function Footer({
   isNew,
   onClose,
@@ -125,6 +127,7 @@ export function Footer({
   )
 }
 
+/** Select the correct task, event, goal or note form for an editor target. */
 export function EntryEditor(props: EditorProps) {
   const [kind, setKind] = useState<EntryKind>(props.target.kind)
   const labels = { task: 'งาน', event: 'นัดหมาย', goal: 'เป้าหมาย', note: 'บันทึก' }
@@ -614,6 +617,7 @@ function NoteEditor({ target, data, onSave, onDelete, onClose }: EditorProps) {
   )
 }
 
+/** Expose the shared add-entry action without owning record persistence. */
 export function AddEntryButton({
   onClick,
   label = 'เพิ่มรายการ',

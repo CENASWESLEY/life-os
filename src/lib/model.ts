@@ -106,6 +106,7 @@ export const mealSchema = z.object({
   notes: z.string().max(10000),
   createdAt: timestampSchema,
 })
+/** Backward-compatible appearance and profile settings; all new fields have legacy-safe defaults. */
 export const preferencesSchema = z.object({
   profileName: z.string().trim().min(1).max(80).default('Supavit Mungmalee'),
   profilePhotoId: z.string().max(100).default(''),
@@ -145,6 +146,7 @@ export const preferencesSchema = z.object({
   wallpaper: z.boolean().default(true),
   motion: z.boolean().default(true),
 })
+/** Validate one saved local-calendar journal entry; its ID must equal daily-YYYY-MM-DD. */
 export const journalSchema = z
   .object({
     id: idSchema,
@@ -161,6 +163,7 @@ export const journalSchema = z
     (entry) => Boolean(entry.body.trim() || entry.title || entry.highlight || entry.mood),
     'เขียนบันทึกหรือเลือกอารมณ์ก่อนบันทึก',
   )
+/** Validate schema version 1, unique record IDs and goal references; missing legacy collections use defaults. */
 export const dataSchema = z
   .object({
     version: z.literal(1),
@@ -230,7 +233,9 @@ export type AgendaEntry = {
   done: boolean
 }
 
+/** Create an immutable browser-generated identity for a new record or uploaded photo. */
 export const uid = () => crypto.randomUUID()
+/** Create an independent empty dataset with defaults for the current schema version. */
 export function emptyData(): LifeData {
   return {
     version: 1,
@@ -246,6 +251,7 @@ export function emptyData(): LifeData {
   }
 }
 
+/** Create an unsaved task with a unique identity and no inferred deadline or completion time. */
 export function newTask(): Task {
   const id = uid()
   return {
@@ -267,6 +273,8 @@ export function newTask(): Task {
   }
 }
 
+/** Toggle completion and create at most one next recurring occurrence when closing a task.
+ * Reopening clears completedAt; it does not delete an already-created next occurrence. */
 export function toggleTask(data: LifeData, id: string, today = dateKey()): LifeData {
   const task = data.tasks.find((item) => item.id === id)
   if (!task) return data
@@ -297,6 +305,7 @@ export function toggleTask(data: LifeData, id: string, today = dateKey()): LifeD
   return { ...data, tasks }
 }
 
+/** Project dated events and explicitly scheduled tasks into calendar intervals. */
 export function agendaEntries(data: LifeData): AgendaEntry[] {
   return [
     ...data.events.map((event) => ({
@@ -326,6 +335,7 @@ export function agendaEntries(data: LifeData): AgendaEntry[] {
   ].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start || a.end - b.end)
 }
 
+/** Return IDs of overlapping entries; touching endpoints do not conflict. */
 export function conflictingEntries(entries: AgendaEntry[]): Set<string> {
   const conflicts = new Set<string>()
   const active = entries.filter((entry) => !entry.done)
@@ -342,6 +352,7 @@ export function conflictingEntries(entries: AgendaEntry[]): Set<string> {
   return conflicts
 }
 
+/** Create opt-in sample records relative to a local calendar date. */
 export function demoData(today = dateKey()): LifeData {
   const data = emptyData(),
     now = new Date().toISOString(),

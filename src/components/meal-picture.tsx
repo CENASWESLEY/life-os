@@ -2,6 +2,7 @@ import type { Meal } from '../lib/model'
 import { mealIllustration } from '../lib/culinary-art'
 import { StoredPhoto } from './photo'
 
+/** Prefer an uploaded meal photograph; otherwise render a stable decorative illustration without changing records. */
 export function MealPicture({
   meal,
   className = '',

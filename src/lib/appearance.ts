@@ -140,6 +140,8 @@ export const heroSlots = [
   ...[2, 3, 4, 5].map((number) => `overview-identity-${number}`),
 ]
 export type ImageFrame = { x: number; y: number; zoom: number }
+/** Resolve focal percentages and zoom for a slot, preserving legacy vertical positions.
+ * Matrix artwork defaults to the right edge; page/hero artwork may default to y=40. */
 export function imageFrame(
   preferences: {
     backgroundFrames?: Record<string, ImageFrame>
@@ -160,10 +162,12 @@ export function imageFrame(
     }
   )
 }
+/** Return the base-path-aware bundled image URL for a known appearance slot. */
 export function appearanceFallback(slot: string): string {
   const definition = appearanceSlots.find((item) => item.id === slot)
   return definition?.image ? `${import.meta.env.BASE_URL}${definition.image}` : ''
 }
+/** Collect uploaded preference photo IDs defensively, including profile and all hero slides. */
 export function preferencePhotoIds(value: {
   profilePhotoId?: unknown
   backgroundImages?: unknown

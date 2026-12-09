@@ -1,34 +1,29 @@
 import { useEffect, useState } from 'react'
 import { ImageOff } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { getPhoto, photoScope } from '../lib/photos'
+import { getPhoto } from '../lib/photos'
+import { usePhotoScope } from '../hooks/use-photo-scope'
 
-export function StoredPhoto({
-  id,
-  alt,
-  className = '',
-  style,
-  decorative = false,
-}: {
+type StoredPhotoProps = {
   id: string
   alt: string
   className?: string
   style?: CSSProperties
   decorative?: boolean
-}) {
+}
+
+/** Render a scoped uploaded photo and reset loading state when its namespace or ID changes. */
+export function StoredPhoto(props: StoredPhotoProps) {
+  const scope = usePhotoScope()
+  return <ScopedPhoto key={`${scope}:${props.id}`} {...props} />
+}
+
+function ScopedPhoto({ id, alt, className = '', style, decorative = false }: StoredPhotoProps) {
   const [url, setURL] = useState(''),
     [failed, setFailed] = useState(false)
-  const [scope, setScope] = useState(photoScope)
-  useEffect(() => {
-    const sync = () => setScope(photoScope())
-    window.addEventListener('life-os-photo-scope', sync)
-    return () => window.removeEventListener('life-os-photo-scope', sync)
-  }, [])
   useEffect(() => {
     let active = true,
       objectURL = ''
-    setURL('')
-    setFailed(false)
     getPhoto(id)
       .then((blob) => {
         if (!active) return
@@ -46,7 +41,7 @@ export function StoredPhoto({
       active = false
       if (objectURL) URL.revokeObjectURL(objectURL)
     }
-  }, [id, scope])
+  }, [id])
   return url ? (
     <img
       className={className}

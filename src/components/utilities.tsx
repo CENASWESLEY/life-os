@@ -1,3 +1,4 @@
+import type { SavePreferences } from '../lib/preference-revisions'
 import { FormPages, PagedList, Panel, ViewTabs } from './paging'
 import { useDeferredValue, useRef, useState } from 'react'
 import {
@@ -22,6 +23,7 @@ import { ProfileSettings } from './profile'
 import { AppearanceSettings } from './appearance'
 import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 
+/** Search stored records and open their corresponding editor or journal date. */
 export function SearchDialog({
   data,
   onClose,
@@ -128,6 +130,7 @@ export function SearchDialog({
   )
 }
 
+/** Coordinate preferences, backups, recovery, import and optional Cloud controls. */
 export function SettingsDialog({
   cloud,
   data,
@@ -147,7 +150,7 @@ export function SettingsDialog({
   onReset: () => void
   onClose: () => void
   onNotify: (message: string) => void
-  onPreferences: (patch: Partial<LifeData['preferences']>) => boolean
+  onPreferences: SavePreferences
 }) {
   const fileRef = useRef<HTMLInputElement>(null),
     [incoming, setIncoming] = useState<Backup | null>(null),
@@ -381,6 +384,7 @@ export function SettingsDialog({
   )
 }
 
+/** Edit the weekly reflection without inventing completed work or goal progress. */
 export function ReviewDialog({
   data,
   today,

@@ -28,6 +28,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check code standards
+        run: npm run lint
+      - name: Check TypeScript
+        run: npm run typecheck
       - name: Check data rules
         run: npm test
       - name: Build for the repository subdirectory

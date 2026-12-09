@@ -11,8 +11,11 @@ type PhotoContext = {
 let context: PhotoContext = { scope: 'local', persistent: true }
 const databases = new Map<string, Promise<IDBDatabase>>()
 const memoryPhotos = new Map<string, Map<string, Blob>>()
+/** Return the namespace separating local data and each connected Cloud identity. */
 export const photoScope = () => context.scope
+/** Whether the current device permits photo/draft persistence instead of memory-only storage. */
 export const persistentPhotos = () => context.persistent
+/** Collect unique uploaded-photo IDs referenced by meals, profile and custom backgrounds. */
 export function photoIds(data: LifeData): string[] {
   return [
     ...new Set(
@@ -22,6 +25,7 @@ export function photoIds(data: LifeData): string[] {
     ),
   ]
 }
+/** Switch the active photo namespace and notify consumers to discard previous-scope views. */
 export function setPhotoContext(next: PhotoContext = { scope: 'local', persistent: true }) {
   context = next
   window.dispatchEvent(new Event('life-os-photo-scope'))
@@ -48,6 +52,7 @@ function openDB(scope = context.scope): Promise<IDBDatabase> {
   }
   return databases.get(scope)!
 }
+/** Store a photo in the current persistent namespace or the session-only memory cache. */
 export async function putPhoto(id: string, blob: Blob): Promise<void> {
   await writePhotos(context, [{ id, blob }])
 }
@@ -69,6 +74,7 @@ async function writePhotos(
     transaction.onabort = () => reject(new Error('เก็บรูปไม่สำเร็จ กรุณาลองใหม่'))
   })
 }
+/** Read a scoped photo, downloading a missing Cloud object through authenticated access when configured. */
 export async function getPhoto(id: string): Promise<Blob | null> {
   const target = context
   const local = target.persistent
@@ -79,6 +85,7 @@ export async function getPhoto(id: string): Promise<Blob | null> {
   if (remote) await writePhotos(target, [{ id, blob: remote }])
   return remote
 }
+/** Read only the active local cache; never issue a Cloud download. */
 export async function getLocalPhoto(id: string): Promise<Blob | null> {
   return readStoredPhoto(id, 'local')
 }
@@ -90,6 +97,7 @@ async function readStoredPhoto(id: string, scope: string): Promise<Blob | null> 
     request.onerror = () => reject(new Error('อ่านรูปไม่ได้'))
   })
 }
+/** Remove photos in the active namespace except IDs explicitly retained for preferences. */
 export async function clearPhotos(keep: string[] = []): Promise<void> {
   if (!context.persistent) {
     const records = memoryPhotos.get(context.scope)
@@ -109,6 +117,8 @@ export async function clearPhotos(keep: string[] = []): Promise<void> {
     tx.onabort = () => reject(new Error('ล้างรูปไม่สำเร็จ'))
   })
 }
+/** Validate and compress an uploaded image before storing it.
+ * @throws For unsupported formats, oversized files or image decoding failures. */
 export async function preparePhoto(file: File): Promise<Blob> {
   if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type))
     throw new Error('เลือกรูป JPG, PNG, WebP หรือ AVIF')
@@ -149,6 +159,8 @@ function dataURL(blob: Blob): Promise<string> {
     reader.readAsDataURL(blob)
   })
 }
+/** Serialize validated data together with every referenced uploaded photo.
+ * @throws If a required photograph cannot be read; incomplete backups are not silently produced. */
 export async function makeBackup(data: LifeData): Promise<string> {
   const ids = photoIds(data)
   const photos = await Promise.all(
@@ -168,6 +180,8 @@ const photoSchema = z.object({
     .regex(/^data:image\/(jpeg|png|webp|avif);base64,[A-Za-z0-9+/=]+$/),
 })
 export type Backup = { data: LifeData; photos: z.infer<typeof photoSchema>[] }
+/** Validate a JSON backup, including photo payloads and all referenced photo IDs.
+ * @throws For invalid data or missing uploaded photographs; the import UI enforces its file-size limit. */
 export function readBackup(text: string): Backup {
   const raw = JSON.parse(text),
     data = dataSchema.parse(raw)
@@ -187,6 +201,7 @@ export function readBackup(text: string): Backup {
   }
   return { data, photos }
 }
+/** Restore validated backup photographs into the active photo namespace. */
 export async function restorePhotos(backup: Backup): Promise<void> {
   if (!backup.photos.length) return
   const target = context

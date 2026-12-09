@@ -25,6 +25,7 @@ import type { CSSProperties } from 'react'
 import { BackgroundPicture } from './appearance'
 import { GildedBorder } from './gilded-border'
 
+/** Coordinate daily writing, device-scoped drafts and searchable monthly/yearly journal books. */
 export function DailyJournal({
   data,
   today,

@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import type { SavePreferences } from '../lib/preference-revisions'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Camera, RotateCcw, Save } from 'lucide-react'
 import type { LifeData } from '../lib/model'
 import { uid } from '../lib/model'
 import { photoScope, preparePhoto, putPhoto } from '../lib/photos'
 import { StoredPhoto } from './photo'
 import { Button } from './ui'
+import { profileRevision } from '../lib/preference-revisions'
 
 type Preferences = LifeData['preferences']
+/** Render the user profile image with a shared crop, falling back to the bundled identity photograph. */
 export function ProfilePhoto({
   preferences,
   className = '',
@@ -37,12 +40,13 @@ export function ProfilePhoto({
   )
 }
 
+/** Edit a profile with scoped photo uploads and optimistic stale-form protection. */
 export function ProfileSettings({
   preferences,
   onSave,
 }: {
   preferences: Preferences
-  onSave: (patch: Partial<Preferences>) => boolean
+  onSave: SavePreferences
 }) {
   const [name, setName] = useState(preferences.profileName)
   const [photoId, setPhotoId] = useState(preferences.profilePhotoId)
@@ -54,6 +58,12 @@ export function ProfileSettings({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [baseRevision, setBaseRevision] = useState(() => profileRevision(preferences))
+  const latest = useRef(preferences)
+  useLayoutEffect(() => {
+    latest.current = preferences
+  }, [preferences])
+  const changedElsewhere = profileRevision(preferences) !== baseRevision
   const mounted = useRef(true)
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -106,13 +116,17 @@ export function ProfileSettings({
     try {
       if (pendingPhoto && photoId === pendingPhoto.id) await putPhoto(photoId, pendingPhoto.blob)
       if (!mounted.current || scope !== photoScope()) return
-      const success = onSave({
+      if (profileRevision(latest.current) !== baseRevision)
+        throw new Error('โปรไฟล์มีฉบับใหม่แล้ว กรุณาเปิดฉบับล่าสุดก่อนบันทึก')
+      const patch = {
         profileName: name.trim(),
         profilePhotoId: photoId,
         profilePhotoPosition: position,
         profilePhotoZoom: zoom,
-      })
+      }
+      const success = onSave(patch, { kind: 'profile', revision: baseRevision })
       if (success) {
+        setBaseRevision(profileRevision({ ...latest.current, ...patch }))
         setPendingPhoto(null)
         setSaved(true)
       } else setError('ยังบันทึกโปรไฟล์ไม่ได้ กรุณาตรวจสถานะข้อมูลแล้วลองอีกครั้ง')
@@ -223,6 +237,24 @@ export function ProfileSettings({
             {busy ? 'กำลังเตรียมรูป…' : 'บันทึกโปรไฟล์'}
           </Button>
           {saved && <span role="status">บันทึกโปรไฟล์แล้ว</span>}
+          {changedElsewhere && (
+            <Button
+              disabled={busy}
+              onClick={() => {
+                const current = latest.current
+                setName(current.profileName)
+                setPhotoId(current.profilePhotoId)
+                setPosition(current.profilePhotoPosition)
+                setZoom(current.profilePhotoZoom)
+                setPendingPhoto(null)
+                setBaseRevision(profileRevision(current))
+                setSaved(false)
+                setError('')
+              }}
+            >
+              เปิดโปรไฟล์ล่าสุด
+            </Button>
+          )}
         </div>
         {error && (
           <p className="form-error" role="alert">

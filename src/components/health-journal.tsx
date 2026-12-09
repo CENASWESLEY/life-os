@@ -67,6 +67,7 @@ function JournalSection({
   )
 }
 
+/** Review manual health records by day/month/year with an independent internal history scroller. */
 export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props) {
   const [date, setDate] = useState(today),
     [view, setView] = useState<View>('day')

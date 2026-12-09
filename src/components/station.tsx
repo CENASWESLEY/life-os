@@ -23,7 +23,8 @@ import { totalReps, workoutTitle } from '../lib/health-insights'
 import { HealthJournal } from './health-journal'
 import { addDays, dateKey, formatDate, humanDuration, timeLabel, weekStart } from '../lib/dates'
 import { Button, EmptyState, Progress, TaskRow } from './ui'
-import { Panel, PagedList, useBox, ViewTabs } from './paging'
+import { useBox } from '../hooks/use-box'
+import { Panel, PagedList, ViewTabs } from './paging'
 import { StoredPhoto } from './photo'
 import { StationCalendar } from './station-calendar'
 import { TaskTodayCard, TaskHistory } from './task-review'
@@ -60,6 +61,7 @@ const titles: Record<Page, [string, string]> = {
   journal: ['สมุดบันทึกชีวิต', 'เก็บวันนี้ไว้ แล้วกลับมาอ่านในวันข้างหน้า'],
 }
 
+/** Choose the bounded active-page composition and delegate record mutations to the app. */
 export function Station(props: StationProps) {
   const { page, today, onEdit, onHealth } = props
   const [healthDate, setHealthDate] = useState(today)

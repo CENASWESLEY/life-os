@@ -16,6 +16,7 @@ import { zodiacArtwork, zodiacForDate } from '../lib/zodiac'
 import type { EditorTarget } from './editors'
 import { BackgroundPicture } from './appearance'
 
+/** Cycle independent framed hero images while respecting manual pause, visibility and reduced motion. */
 export function HeroSlideshow({ preferences }: { preferences: LifeData['preferences'] }) {
   const custom = heroSlots.filter((slot) => preferences.backgroundImages[slot])
   const slots = custom.length ? custom : ['overview-identity']
@@ -95,6 +96,7 @@ export function HeroSlideshow({ preferences }: { preferences: LifeData['preferen
   )
 }
 
+/** Select a day and expose its real calendar entries and unscheduled tasks in the overview. */
 export function OverviewMonthCalendar({
   data,
   today,

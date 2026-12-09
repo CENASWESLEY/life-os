@@ -4,6 +4,7 @@ import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 import { loadData } from '../lib/storage'
 import { Button } from './ui'
 
+/** Expose device approval, pending/conflict state and explicit local-data migration controls. */
 export function CloudSettings({ cloud }: { cloud: CloudSync }) {
   const [local] = useState(loadData)
   const [confirmMigration, setConfirmMigration] = useState(false)

@@ -9,6 +9,7 @@ export const moods = [
   { id: 'hard', label: 'วันที่ยาก', value: 1 },
 ] as const
 
+/** Create an unsaved daily entry whose deterministic identity is tied to its local calendar date. */
 export function newJournal(date: string): JournalEntry {
   const now = new Date().toISOString()
   return {

@@ -36,6 +36,7 @@ export type PageProps = {
   onDemo: () => void
 }
 
+/** Retain the legacy Today composition; active navigation redirects its route to overview. */
 export function TodayPage({
   data,
   today,
@@ -244,6 +245,7 @@ function GoalCallout({
   )
 }
 
+/** Render the legacy task composition; active task routing uses the bounded Station workspace. */
 export function TasksPage({ data, today, onEdit, onToggle }: PageProps) {
   const [view, setView] = useState<'matrix' | 'list' | 'inbox'>('matrix'),
     [filter, setFilter] = useState<'active' | 'today' | 'overdue' | 'done'>('active')
@@ -364,6 +366,7 @@ export function TasksPage({ data, today, onEdit, onToggle }: PageProps) {
   )
 }
 
+/** Render the legacy goal composition retained alongside the Station workspace. */
 export function GoalsPage({ data, today, onEdit }: PageProps) {
   const [filter, setFilter] = useState<'active' | 'done'>('active')
   const goals = data.goals.filter((goal) =>
@@ -496,6 +499,7 @@ export function GoalsPage({ data, today, onEdit }: PageProps) {
   )
 }
 
+/** Retain the legacy note/library composition without adding it back to active navigation. */
 export function LibraryPage({ data, onEdit }: PageProps) {
   const [filter, setFilter] = useState<'all' | Note['kind']>('all'),
     [query, setQuery] = useState('')

@@ -1,3 +1,4 @@
+import type { SavePreferences } from '../lib/preference-revisions'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Camera, Check, Move, RotateCcw, Save, Trash2 } from 'lucide-react'
 import type { PointerEvent as ReactPointerEvent, CSSProperties } from 'react'
@@ -16,9 +17,9 @@ import { zodiacArtwork, zodiacForDate } from '../lib/zodiac'
 import { photoScope, preparePhoto, putPhoto } from '../lib/photos'
 import { BackgroundPicture } from './appearance'
 import { Button } from './ui'
+import { backgroundRevision } from '../lib/preference-revisions'
 
 type Preferences = LifeData['preferences']
-type SavePreferences = (patch: Partial<Preferences>) => boolean
 function fallbackFor(slot: string) {
   return (
     appearanceFallback(slot) ||
@@ -56,6 +57,7 @@ function slotAspect(slot: string) {
           : 2.4
 }
 
+/** Browse editable artwork slots and manage independent focal frames and up to five hero slides. */
 export function BackgroundCustomizer({
   preferences,
   onSave,
@@ -67,6 +69,7 @@ export function BackgroundCustomizer({
     [group, setGroup] = useState('ภาพหลักวนทุก 10 วินาที')
   const [dirty, setDirty] = useState(false),
     [nextSlot, setNextSlot] = useState('')
+  const [editorSession, setEditorSession] = useState(0)
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const input = useRef<HTMLInputElement>(null),
@@ -127,9 +130,22 @@ export function BackgroundCustomizer({
         images[remaining[index]] = photo.id
         frames[remaining[index]] = { x: 50, y: 50, zoom: 1 }
       })
-      if (!onSave({ backgroundImages: images, backgroundFrames: frames }))
+      if (
+        !onSave(
+          { backgroundImages: images, backgroundFrames: frames },
+          {
+            kind: 'backgrounds',
+            revisions: Object.fromEntries(
+              remaining
+                .slice(0, prepared.length)
+                .map((key) => [key, backgroundRevision(current, key)]),
+            ),
+          },
+        )
+      )
         throw new Error('บันทึกภาพไม่ได้ กรุณาตรวจสถานะข้อมูล')
       setSlot(remaining[0])
+      setEditorSession((session) => session + 1)
       setGroup('ภาพหลักวนทุก 10 วินาที')
       setDirty(false)
     } catch (cause) {
@@ -241,7 +257,7 @@ export function BackgroundCustomizer({
       )}
       <div ref={editor}>
         <ImageEditor
-          key={`${photoScope()}:${slot}`}
+          key={`${photoScope()}:${slot}:${editorSession}`}
           slot={slot}
           preferences={preferences}
           onSave={onSave}
@@ -277,6 +293,8 @@ function ImageEditor({
   onDirty: (dirty: boolean) => void
 }) {
   const [frame, setFrame] = useState(() => imageFrame(preferences, slot))
+  const [baseRevision, setBaseRevision] = useState(() => backgroundRevision(preferences, slot))
+  const changedElsewhere = backgroundRevision(preferences, slot) !== baseRevision
   const [pending, setPending] = useState<{ id: string; blob: Blob; url: string } | null>(null)
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -395,15 +413,17 @@ function ImageEditor({
       if (!alive.current || scope !== photoScope()) return
       const current = latest.current,
         images = { ...current.backgroundImages }
+      if (backgroundRevision(current, slot) !== baseRevision)
+        throw new Error('ภาพนี้มีฉบับใหม่แล้ว กรุณาเปิดภาพล่าสุดก่อนบันทึก')
       if (pending) images[slot] = pending.id
-      if (
-        !onSave({
-          backgroundImages: images,
-          backgroundPositions: { ...current.backgroundPositions, [slot]: frame.y },
-          backgroundFrames: { ...current.backgroundFrames, [slot]: frame },
-        })
-      )
+      const patch = {
+        backgroundImages: images,
+        backgroundPositions: { ...current.backgroundPositions, [slot]: frame.y },
+        backgroundFrames: { ...current.backgroundFrames, [slot]: frame },
+      }
+      if (!onSave(patch, { kind: 'backgrounds', revisions: { [slot]: baseRevision } }))
         throw new Error('ยังบันทึกภาพไม่ได้ กรุณาตรวจสถานะข้อมูล')
+      setBaseRevision(backgroundRevision({ ...current, ...patch }, slot))
       setPending(null)
       setSaved(true)
       onDirty(false)
@@ -414,6 +434,10 @@ function ImageEditor({
     }
   }
   function restore() {
+    if (backgroundRevision(latest.current, slot) !== baseRevision) {
+      setError('ภาพนี้มีฉบับใหม่แล้ว กรุณาเปิดภาพล่าสุดก่อนคืนภาพเดิม')
+      return
+    }
     const images = { ...latest.current.backgroundImages },
       frames = { ...latest.current.backgroundFrames },
       positions = { ...latest.current.backgroundPositions }
@@ -421,10 +445,20 @@ function ImageEditor({
     delete frames[slot]
     delete positions[slot]
     if (
-      onSave({ backgroundImages: images, backgroundFrames: frames, backgroundPositions: positions })
+      onSave(
+        { backgroundImages: images, backgroundFrames: frames, backgroundPositions: positions },
+        { kind: 'backgrounds', revisions: { [slot]: baseRevision } },
+      )
     ) {
+      const restored = {
+        ...latest.current,
+        backgroundImages: images,
+        backgroundFrames: frames,
+        backgroundPositions: positions,
+      }
       setPending(null)
-      setFrame({ x: 50, y: 50, zoom: 1 })
+      setFrame(imageFrame(restored, slot))
+      setBaseRevision(backgroundRevision(restored, slot))
       setSaved(true)
       onDirty(false)
       setError('')
@@ -572,6 +606,21 @@ function ImageEditor({
           จัดกึ่งกลาง
         </Button>
         {saved && <span role="status">บันทึกภาพพื้นหลังแล้ว</span>}
+        {changedElsewhere && (
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setPending(null)
+              setFrame(imageFrame(latest.current, slot))
+              setBaseRevision(backgroundRevision(latest.current, slot))
+              setSaved(false)
+              setError('')
+              onDirty(false)
+            }}
+          >
+            เปิดภาพล่าสุด
+          </Button>
+        )}
       </div>
       {error && (
         <p className="form-error" role="alert">

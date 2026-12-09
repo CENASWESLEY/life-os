@@ -27,6 +27,8 @@ function readTrust() {
   }
 }
 
+/** Own the app-level Cloud subscription, account lifecycle and scoped sync engine.
+ * Local data remains separate until the user explicitly migrates or imports it. */
 export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: () => void) {
   const configured = !!firebaseConfiguration.config
   const [account, setAccount] = useState<Account | null>(null)

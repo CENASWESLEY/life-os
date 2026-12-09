@@ -13,9 +13,11 @@ export const zodiacVolumes = [
   { id: 'scorpio', name: 'พิจิก', english: 'Scorpio', ground: '#331a3c' },
   { id: 'sagittarius', name: 'ธนู', english: 'Sagittarius', ground: '#1c2240' },
 ] as const
+/** Choose the decorative volume associated with a calendar month, not a personal astrological sign. */
 export function zodiacForDate(date: string) {
   return zodiacVolumes[Number(date.slice(5, 7)) - 1] || zodiacVolumes[0]
 }
+/** Return a base-path-aware bundled zodiac illustration URL. */
 export function zodiacArtwork(id: string) {
   return `${import.meta.env.BASE_URL}images/zodiac/${id}.webp`
 }

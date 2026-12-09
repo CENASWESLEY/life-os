@@ -9,6 +9,7 @@ import { Agenda, Button, EmptyState, PageHeading, Progress, SectionHeading } fro
 import { StoredPhoto } from './photo'
 import { ProfilePhoto } from './profile'
 
+/** Render the reusable legacy overview composition; the current route uses OverviewStudio. */
 export function OverviewPage({
   data,
   today,

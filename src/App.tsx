@@ -1,3 +1,4 @@
+import { applyPreferenceEdit } from './lib/preference-revisions'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   CircleCheck,
@@ -35,9 +36,10 @@ import { HealthEditor } from './components/health'
 import type { HealthTarget } from './components/health'
 import { Station } from './components/station'
 import { ProfilePhoto } from './components/profile'
-import { useAppearanceVariables } from './components/appearance'
+import { useAppearanceVariables } from './hooks/use-appearance-variables'
 import { preferencePhotoIds } from './lib/appearance'
-import { navigation, NavigationMenu, AmbientBackdrop } from './components/navigation'
+import { NavigationMenu, AmbientBackdrop } from './components/navigation'
+import { navigation } from './lib/navigation'
 import './App.css'
 import './life-v2.css'
 import './workspace.css'
@@ -78,7 +80,7 @@ export default function App() {
     [data, setData] = useState(loaded.data),
     dataRef = useRef(data)
   const [storageError, setStorageError] = useState(loaded.error),
-    recoveryRef = useRef(loaded.recovery)
+    [recovery, setRecovery] = useState(loaded.recovery)
   const [page, setPage] = useState<Page>(initialPage),
     [overlay, setOverlay] = useState<Overlay>(null),
     [notice, setNotice] = useState('')
@@ -101,7 +103,7 @@ export default function App() {
   const changeCloudAccount = useCallback(() => {
     close()
     const local = loadData()
-    recoveryRef.current = local.recovery
+    setRecovery(local.recovery)
     setStorageError(local.error)
   }, [close])
   const cloud = useCloudSync(acceptCloudData, changeCloudAccount)
@@ -147,7 +149,12 @@ export default function App() {
     }
   }, [])
 
-  function update(transform: (current: LifeData) => LifeData, message: string, replace = false) {
+  /** Persist a mutation; journal edits keep their draft and original revision if persistence fails. */
+  function update(
+    transform: (current: LifeData) => LifeData,
+    message: string,
+    { replace = false, retainInMemoryOnFailure = true } = {},
+  ) {
     const next = transform(dataRef.current)
     if (cloud.active) {
       if (cloud.busy) {
@@ -159,19 +166,24 @@ export default function App() {
       else notify('ยังบันทึกการเปลี่ยนแปลงนี้ไม่ได้ กรุณาตรวจสถานะ Cloud ในหน้าตั้งค่า')
       return saved
     }
-    dataRef.current = next
-    setData(next)
-    if (recoveryRef.current && !replace) {
+    const publish = () => {
+      dataRef.current = next
+      setData(next)
+    }
+    if (recovery && !replace) {
+      if (retainInMemoryOnFailure) publish()
       notify('เปลี่ยนแปลงในหน้านี้แล้ว แต่ยังไม่ได้บันทึกทับข้อมูลเดิม กรุณาดูหน้าตั้งค่า')
       return false
     }
     try {
       saveData(next)
-      recoveryRef.current = null
+      publish()
+      setRecovery(null)
       setStorageError('')
       notify(message)
       return true
     } catch {
+      if (retainInMemoryOnFailure) publish()
       setStorageError('บันทึกในเบราว์เซอร์ไม่สำเร็จ การเปลี่ยนแปลงอยู่ในหน้านี้ กรุณาส่งออกสำเนาในหน้าตั้งค่าก่อนปิด')
       notify('ยังบันทึกลงอุปกรณ์ไม่ได้ เปิดตั้งค่าเพื่อส่งออกข้อมูล')
       return false
@@ -342,6 +354,7 @@ export default function App() {
           journal: [...data.journal.filter((row) => row.date !== entry.date), entry],
         }),
         'บันทึกลงสมุดแล้ว',
+        { retainInMemoryOnFailure: false },
       )
     },
     onDeleteJournal: (entry: JournalEntry) => {
@@ -354,6 +367,7 @@ export default function App() {
       return update(
         (data) => ({ ...data, journal: data.journal.filter((row) => row.id !== entry.id) }),
         'ลบหน้าบันทึกแล้ว',
+        { retainInMemoryOnFailure: false },
       )
     },
   }
@@ -545,21 +559,25 @@ export default function App() {
           cloud={cloud}
           data={data}
           storageError={cloud.active ? '' : storageError}
-          recovery={cloud.active ? null : recoveryRef.current}
+          recovery={cloud.active ? null : recovery}
           onClose={close}
           onNotify={notify}
-          onPreferences={(patch) =>
-            update(
-              (current) => ({ ...current, preferences: { ...current.preferences, ...patch } }),
-              'บันทึกการตั้งค่าแล้ว',
-            )
-          }
-          onReplace={(next) => update(() => next, 'นำเข้าข้อมูลสำเร็จแล้ว', true)}
+          onPreferences={(patch, guard) => {
+            const preferences = applyPreferenceEdit(dataRef.current.preferences, patch, guard)
+            if (!preferences) {
+              notify('การตั้งค่านี้มีฉบับใหม่แล้ว กรุณาเปิดฉบับล่าสุดก่อนบันทึก')
+              return false
+            }
+            return update((current) => ({ ...current, preferences }), 'บันทึกการตั้งค่าแล้ว', {
+              retainInMemoryOnFailure: false,
+            })
+          }}
+          onReplace={(next) => update(() => next, 'นำเข้าข้อมูลสำเร็จแล้ว', { replace: true })}
           onReset={() => {
             const saved = update(
               (current) => ({ ...emptyData(), preferences: current.preferences }),
               'เริ่มพื้นที่ใหม่แล้ว',
-              true,
+              { replace: true },
             )
             if (saved && !cloud.active)
               void clearPhotos(preferencePhotoIds(dataRef.current.preferences)).catch(() =>

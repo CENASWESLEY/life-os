@@ -12,10 +12,12 @@ import {
   timeLabel,
   weekDates,
 } from '../lib/dates'
-import { layoutEvents } from './calendar'
-import { Panel, PagedList, useBox, ViewTabs } from './paging'
+import { layoutEvents } from '../lib/calendar-layout'
+import { useBox } from '../hooks/use-box'
+import { Panel, PagedList, ViewTabs } from './paging'
 import { EmptyState } from './ui'
 
+/** Adapt day/week/month/year calendar content to measured viewport space without document scrolling. */
 export function StationCalendar({
   data,
   today,

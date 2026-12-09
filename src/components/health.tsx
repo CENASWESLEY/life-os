@@ -23,6 +23,7 @@ export type HealthTarget = {
   sets?: number[]
 }
 
+/** Render the manual meal/workout editor while keeping image blobs separate from record references. */
 export function HealthEditor({
   target,
   data,
@@ -266,26 +267,31 @@ function MealForm({ target, data, today, onClose, onSave, onDelete }: HealthForm
         : String(existing.calories),
     ),
     [notes, setNotes] = useState(existing?.notes || '')
-  const [photo, setPhoto] = useState<Blob | null>(null),
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null),
     [photoRemoved, setPhotoRemoved] = useState(false),
-    [preview, setPreview] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const mounted = useRef(true)
+  const preview = photo?.url || ''
   useEffect(() => {
-    if (!photo) {
-      setPreview('')
-      return
+    mounted.current = true
+    return () => {
+      mounted.current = false
     }
-    const url = URL.createObjectURL(photo)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
+  }, [])
+  useEffect(() => {
+    return () => {
+      if (photo) URL.revokeObjectURL(photo.url)
+    }
   }, [photo])
   async function choose(file?: File) {
     if (!file) return
     setBusy(true)
     setError('')
     try {
-      setPhoto(await preparePhoto(file))
+      const blob = await preparePhoto(file)
+      if (!mounted.current) return
+      setPhoto({ blob, url: URL.createObjectURL(blob) })
       setPhotoRemoved(false)
     } catch (error) {
       setError(error instanceof Error ? error.message : 'เปิดรูปไม่สำเร็จ')
@@ -312,7 +318,7 @@ function MealForm({ target, data, today, onClose, onSave, onDelete }: HealthForm
         createdAt: existing?.createdAt || new Date().toISOString(),
       })
       if (!parsed.success) throw new Error('ตรวจสอบชื่ออาหาร วันที่ และแคลอรีอีกครั้ง')
-      if (photo) await putPhoto(photoId, photo)
+      if (photo) await putPhoto(photoId, photo.blob)
       onSave('meal', parsed.data)
     } catch (error) {
       setError(error instanceof Error ? error.message : 'เก็บบันทึกไม่สำเร็จ')

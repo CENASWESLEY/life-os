@@ -1,5 +1,6 @@
 import type { Meal } from './model'
 
+/** Build a bundled culinary asset URL that also works below the GitHub Pages base path. */
 export const culinaryArt = (name: string) =>
   `${import.meta.env.BASE_URL}images/culinary/${name}.webp`
 

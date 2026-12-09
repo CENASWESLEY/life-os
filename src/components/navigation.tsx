@@ -1,32 +1,8 @@
-import { useEffect, useRef } from 'react'
-import {
-  BookOpen,
-  NotebookPen,
-  CalendarDays,
-  CircleCheck,
-  Dumbbell,
-  Flag,
-  LayoutDashboard,
-  Utensils,
-  X,
-} from 'lucide-react'
+import { BookOpen, X } from 'lucide-react'
+import { navigation } from '../lib/navigation'
 import type { Page } from '../lib/model'
 
-export const navigation = [
-  { id: 'overview', label: 'ภาพรวม', icon: LayoutDashboard, description: 'ทุกส่วนของชีวิต' },
-  { id: 'calendar', label: 'ปฏิทิน', icon: CalendarDays, description: 'วัน สัปดาห์ เดือน และปี' },
-  { id: 'tasks', label: 'งาน', icon: CircleCheck, description: 'Inbox และ Eisenhower' },
-  { id: 'goals', label: 'เป้าหมาย', icon: Flag, description: 'ให้เวลากับสิ่งที่อยากเป็น' },
-  { id: 'exercise', label: 'ออกกำลังกาย', icon: Dumbbell, description: 'กิจกรรม เซ็ต และความสม่ำเสมอ' },
-  { id: 'food', label: 'อาหาร', icon: Utensils, description: 'มื้ออาหารและภาพบันทึก' },
-  {
-    id: 'journal',
-    label: 'สมุดบันทึก',
-    icon: NotebookPen,
-    description: 'เรื่องราวรายวัน เล่มรายเดือนและรายปี',
-  },
-] as const
-
+/** Render the modal route menu with focus handling and explicit dismissal. */
 export function NavigationMenu({
   open,
   page,
@@ -131,6 +107,7 @@ export function NavigationMenu({
   )
 }
 
+/** Render decorative layers and synchronize motion pausing with tab visibility and user preferences. */
 export function AmbientBackdrop({ enabled, motion }: { enabled: boolean; motion: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -156,3 +133,4 @@ export function AmbientBackdrop({ enabled, motion }: { enabled: boolean; motion:
     </div>
   )
 }
+import { useEffect, useRef } from 'react'

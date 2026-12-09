@@ -9,7 +9,7 @@ import {
   newTask,
   toggleTask,
 } from './model'
-import { layoutEvents } from '../components/calendar'
+import { layoutEvents } from './calendar-layout'
 
 describe('calendar dates', () => {
   it('uses unambiguous 24-hour labels and identifies the next midnight separately', () => {

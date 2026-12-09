@@ -59,28 +59,35 @@ function createRuntime() {
   }
   return { auth, db, storage }
 }
+/** Return the lazily initialized Firebase runtime for the current build configuration. */
 export function getRuntime() {
   return (runtime ||= createRuntime())
 }
+/** Subscribe to anonymous account changes and return the Firebase unsubscribe callback. */
 export function watchAccount(receive: (user: User | null) => void, fail: (error: Error) => void) {
   return onAuthStateChanged(getRuntime().auth, receive, fail)
 }
+/** Select trusted-device persistence or session-only anonymous authentication. */
 export async function configureAuthPersistence(trusted: boolean) {
   const { auth } = getRuntime()
   await setPersistence(auth, trusted ? browserLocalPersistence : browserSessionPersistence)
 }
+/** Connect an anonymous device identity; database rules still require explicit UID approval. */
 export async function connectDevice(trusted: boolean) {
   const { auth } = getRuntime()
   await configureAuthPersistence(trusted)
   return auth.currentUser || (await signInAnonymously(auth)).user
 }
+/** Sign out the current device without deleting remotely stored records. */
 export async function forgetDevice() {
   await signOut(getRuntime().auth)
 }
+/** Create the Cloud backend adapter for the active configured workspace. */
 export function backendFor(): CloudBackend {
   const { db, storage } = getRuntime()
   return createBackend(db, storage, CLOUD_WORKSPACE_ID)
 }
+/** Adapt authenticated Firestore and Storage operations to the sync engine backend contract. */
 export function createBackend(
   db: Firestore,
   storage: FirebaseStorage | null,

@@ -59,6 +59,7 @@ export type EngineOptions = {
   online: () => boolean
 }
 
+/** Translate backend failures into actionable UI messages without dropping pending writes. */
 export function cloudError(error: unknown): string {
   const code = (error as { code?: string })?.code || ''
   if (code === 'auth/operation-not-allowed') return 'ยังไม่ได้เปิด Anonymous Authentication ใน Firebase'
@@ -72,6 +73,7 @@ export function cloudError(error: unknown): string {
   return error instanceof Error ? error.message : 'ซิงก์ไม่สำเร็จ การเปลี่ยนแปลงที่รอส่งยังอยู่ในเครื่องนี้'
 }
 
+/** Coordinate scoped snapshots, immutable outbox operations, photo-first uploads and explicit conflict resolution. */
 export class SyncEngine {
   private records: Records = new Map()
   private pending = new Map<string, Pending>()
@@ -88,6 +90,7 @@ export class SyncEngine {
     this.options = options
   }
 
+  /** Restore cached state and begin the single backend subscription. */
   start() {
     try {
       const cached = this.options.persistence.readCache()
@@ -123,6 +126,7 @@ export class SyncEngine {
       this.fail(error)
     }
   }
+  /** Stop subscriptions and scheduled work without deleting persisted pending operations. */
   stop() {
     this.active = false
     clearTimeout(this.timer)
@@ -147,6 +151,7 @@ export class SyncEngine {
     )
     for (const id of this.conflicts.keys()) if (!this.pending.has(id)) this.conflicts.delete(id)
   }
+  /** Reload immutable queued operations added by other tabs and schedule another sync attempt. */
   refresh() {
     try {
       this.reloadQueue()
@@ -157,6 +162,7 @@ export class SyncEngine {
       this.fail(error)
     }
   }
+  /** Persist validated local mutations before exposing them as accepted changes. */
   stage(before: LifeData, after: LifeData) {
     dataSchema.parse(after)
     if (!this.ready) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
@@ -190,6 +196,7 @@ export class SyncEngine {
     this.error = ''
     this.refresh()
   }
+  /** Apply an explicit conflict choice; callers must identify the pending operation, not a collection index. */
   async resolve(operationId: string, choice: 'remote' | 'local') {
     const conflict = this.conflicts.get(operationId)
     if (!conflict) return
@@ -206,6 +213,7 @@ export class SyncEngine {
     this.conflicts.delete(operationId)
     this.refresh()
   }
+  /** Clear the current sync error and retry pending operations when connectivity permits. */
   retry() {
     clearTimeout(this.timer)
     this.unsubscribe?.()
@@ -227,6 +235,7 @@ export class SyncEngine {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => void this.flush(), 180)
   }
+  /** Upload referenced photos before attempting record transactions; colliding records remain pending. */
   async flush() {
     if (!this.active || this.syncing || !this.options.online()) return
     this.reloadQueue()

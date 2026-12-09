@@ -92,6 +92,7 @@ function InsightTile({
   )
 }
 
+/** Compose the main image, data-driven summaries, monthly calendar and unique journal entrance. */
 export function OverviewStudio({
   data,
   today,
@@ -404,6 +405,7 @@ function readTimer(): TimerState {
   }
   return { duration: 25, remaining: 1500, endsAt: null }
 }
+/** Manage the local focus timer independently of task completion and calendar records. */
 export function FocusSession() {
   const [timer, setTimer] = useState(readTimer),
     [now, setNow] = useState(Date.now)
@@ -501,6 +503,7 @@ export function FocusSession() {
   )
 }
 
+/** Show one goal and its explicit result progress with an edit action. */
 export function GoalSpotlight({
   goal,
   onEdit,
@@ -549,6 +552,7 @@ export function GoalSpotlight({
   )
 }
 
+/** Show weekly calendar time explicitly associated with goal work. */
 export function GoalPlanning({
   data,
   today,

@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc -b && vite build",
     "build:pages": "tsc -b && vite build --base=/life-os/",
-    "lint": "oxlint",
+    "lint": "oxlint --max-warnings 0",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -17,7 +17,9 @@
     "emulators": "firebase emulators:start --project demo-life-os --only auth,firestore,storage",
     "cloud:authorize-device": "node scripts/authorize-device.mjs",
     "cloud:revoke-device": "node scripts/authorize-device.mjs --remove",
-    "format": "prettier --write src tests *.ts *.json index.html README.md"
+    "format": "prettier --write src tests cloud-browser-tests cloud-tests deployment-tests *.ts *.json index.html README.md CODING_STANDARDS.md CHANGELOG.md CODE_REVIEW.md",
+    "format:check": "prettier --check src tests cloud-browser-tests cloud-tests deployment-tests *.ts *.json index.html README.md CODING_STANDARDS.md CHANGELOG.md CODE_REVIEW.md",
+    "typecheck": "tsc -b"
   },
   "engines": {
     "node": ">=22.12.0"

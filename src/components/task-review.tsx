@@ -28,6 +28,7 @@ function completionTime(task: Task) {
   return timeLabel(time.getHours() * 60 + time.getMinutes())
 }
 
+/** Show actual local-day closures separately from unfinished tasks planned or due today. */
 export function TaskTodayCard({
   props,
   onHistory,
@@ -113,6 +114,7 @@ export function TaskTodayCard({
   )
 }
 
+/** Review task creation and completion periods without inventing timestamps for legacy closures. */
 export function TaskHistory({
   props,
   initiallyCompleted = false,

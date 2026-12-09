@@ -13,6 +13,7 @@ const variables = [
   'VITE_FIREBASE_STORAGE_BUCKET',
   'VITE_FIREBASE_APP_ID',
 ] as const
+/** Read public Vite Firebase identifiers; a Storage bucket is optional for text-only sync. */
 export function readFirebaseConfig(env: Record<string, unknown>): {
   config: FirebaseConfig | null
   missing: string[]
