@@ -2,6 +2,8 @@
 
 The package version is **0.2.0**. The JSON data schema remains **1**. The entries below describe the current development branch and do not imply that either hosted site already runs this revision.
 
+The UX/UI integration branch is `codex/update-ux-ui-dec2025-life-studio`. “Dec2025” is the requested change-set label; engineering review and integration were performed in December 2026. GitHub Pages publishes after the integration reaches `main` and its deployment workflow succeeds.
+
 ## 0.2.0 — current development version
 
 ### Added

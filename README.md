@@ -4,7 +4,7 @@
 
 **เวอร์ชันแอป: `0.2.0` · เวอร์ชันข้อมูล JSON: `1` · เอกสารปรับปรุง: 9 ธันวาคม 2026**
 
-เอกสารนี้อธิบายโค้ดปัจจุบันใน `feature/profile-daily-journal` ซึ่งต่อยอดจาก `feature/firebase-cloud-sync` การ push branch หรืออัปเดต PR ไม่ได้เผยแพร่เว็บ production โดยอัตโนมัติ ดูรายละเอียดการเปลี่ยนแปลงใน [CHANGELOG.md](CHANGELOG.md)
+เอกสารนี้อธิบายชุดปรับปรุง UX/UI Dec2025 ใน `codex/update-ux-ui-dec2025-life-studio` ซึ่งรวมงานจาก `feature/profile-daily-journal` และฐาน `feature/firebase-cloud-sync` การ push feature branch หรืออัปเดต PR ไม่ได้เผยแพร่ production; การ merge เข้า `main` จะเริ่ม workflow ของ GitHub Pages ดูรายละเอียดการเปลี่ยนแปลงใน [CHANGELOG.md](CHANGELOG.md)
 
 ## เริ่มใช้งานในเครื่อง
 
@@ -13,7 +13,7 @@
 ```powershell
 git clone https://github.com/CENASWESLEY/life-os.git
 cd life-os
-git switch feature/profile-daily-journal
+git switch codex/update-ux-ui-dec2025-life-studio
 npm ci
 npm run dev
 ```
@@ -245,7 +245,7 @@ React components, hooks และ pure helpers แยก module กัน ใช
 - ลิงก์ GitHub Pages ที่กำหนดไว้: [cenaswesley.github.io/life-os](https://cenaswesley.github.io/life-os/)
 - ลิงก์ Sites เดิม: [supavit-life-os.supavit-mu.chatgpt.site](https://supavit-life-os.supavit-mu.chatgpt.site) สิทธิ์เข้าถึงของ hosting แยกจากการระบุตัวอุปกรณ์ Firebase
 - ทั้งสองเว็บต้องใช้บิลด์ที่เข้าใจ schema/record kinds เดียวกัน และใช้ Firebase project เดียวกันจึงจะซิงก์ร่วมกันได้
-- โค้ดใน branch ปัจจุบันยังต้องผ่านการ merge/deploy แยกต่างหาก อย่าใช้สถานะ push/PR แทนการตรวจเว็บที่เผยแพร่จริง
+- ตรวจสถานะ workflow และ commit ที่ deploy เสมอ การ push feature branch หรือเปิด PR ยังไม่ได้ยืนยันว่าเว็บออนไลน์อัปเดตแล้ว
 
 ## แก้ปัญหาที่พบบ่อย
 
