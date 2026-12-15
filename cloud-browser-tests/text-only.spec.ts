@@ -181,6 +181,7 @@ test('text-only migration preserves original photos and syncs work without Stora
       ),
     ).toBe(true)
     await desktop.reload()
+    await expect(desktop.locator('.cloud-status')).toContainText('ซิงก์กับ Cloud แล้ว')
     expect((await exportCurrent(desktop)).preferences.profilePhotoId).toBe(
       desktopBackup.preferences.profilePhotoId,
     )
