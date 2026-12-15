@@ -10,6 +10,7 @@ export const kinds = [
   'workouts',
   'meals',
   'journal',
+  'annualReviews',
   'preferences',
   'review',
 ] as const

@@ -163,6 +163,37 @@ export const journalSchema = z
     (entry) => Boolean(entry.body.trim() || entry.title || entry.highlight || entry.mood),
     'เขียนบันทึกหรือเลือกอารมณ์ก่อนบันทึก',
   )
+/** Validate editable annual drafts, including deterministic years and unique checklist identities. */
+export const annualReviewDraftSchema = z
+  .object({
+    id: idSchema,
+    year: z.number().int().min(1900).max(9999),
+    reflection: z.string().max(100000),
+    wins: z.string().max(10000),
+    lessons: z.string().max(10000),
+    goals: z
+      .array(z.object({ id: idSchema, title: z.string().max(200), done: z.boolean() }))
+      .max(200),
+    createdAt: timestampSchema,
+    updatedAt: timestampSchema,
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.id !== `annual-${entry.year}`)
+      ctx.addIssue({ code: 'custom', path: ['id'], message: 'รหัสรีวิวต้องตรงกับปี' })
+    if (new Set(entry.goals.map((goal) => goal.id)).size !== entry.goals.length)
+      ctx.addIssue({ code: 'custom', path: ['goals'], message: 'มีรหัสเป้าหมายซ้ำ' })
+  })
+/** Saved annual reviews require written content or at least one named yearly intention. */
+export const annualReviewSchema = annualReviewDraftSchema
+  .refine(
+    (entry) =>
+      Boolean(
+        entry.reflection.trim() || entry.wins.trim() || entry.lessons.trim() || entry.goals.length,
+      ),
+    'เขียนรีวิวหรือเพิ่มเป้าหมายก่อนบันทึก',
+  )
+  .refine((entry) => entry.goals.every((goal) => Boolean(goal.title.trim())), 'กรอกชื่อเป้าหมายให้ครบ')
+
 /** Validate schema version 1, unique record IDs and goal references; missing legacy collections use defaults. */
 export const dataSchema = z
   .object({
@@ -174,6 +205,7 @@ export const dataSchema = z
     workouts: z.array(workoutSchema).max(20000).default([]),
     meals: z.array(mealSchema).max(20000).default([]),
     journal: z.array(journalSchema).max(40000).default([]),
+    annualReviews: z.array(annualReviewSchema).max(8100).default([]),
     preferences: preferencesSchema.default(() => preferencesSchema.parse({})),
     review: z.object({
       reflection: z.string().max(50000),
@@ -190,6 +222,7 @@ export const dataSchema = z
       'workouts',
       'meals',
       'journal',
+      'annualReviews',
     ] as const) {
       const ids = data[key].map((item) => item.id)
       if (new Set(ids).size !== ids.length)
@@ -210,6 +243,7 @@ export type LifeData = z.infer<typeof dataSchema>
 export type Workout = z.infer<typeof workoutSchema>
 export type Meal = z.infer<typeof mealSchema>
 export type JournalEntry = z.infer<typeof journalSchema>
+export type AnnualReview = z.infer<typeof annualReviewSchema>
 export type Page =
   | 'overview'
   | 'today'
@@ -246,6 +280,7 @@ export function emptyData(): LifeData {
     workouts: [],
     meals: [],
     journal: [],
+    annualReviews: [],
     preferences: preferencesSchema.parse({}),
     review: { reflection: '', intention: '', savedAt: '' },
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dataSchema, emptyData, newTask } from '../model'
-import { assertCloudPhotoSupport, prepareCloudMigration } from './migration'
+import { prepareCloudMigration } from './migration'
 import { mergeMissing } from './records'
 
 function localSnapshot() {
@@ -38,13 +38,11 @@ describe('text-only Cloud migration', () => {
     expect(result.data.meals[0]).toEqual({ ...original.meals[0], photoId: '' })
     expect(result.data.tasks).toEqual(original.tasks)
     expect(() => dataSchema.parse(result.data)).not.toThrow()
-    expect(() => assertCloudPhotoSupport(emptyData(), result.data, false)).not.toThrow()
   })
 
   it('keeps uploaded photo references when Storage is configured', () => {
     const original = localSnapshot()
     expect(prepareCloudMigration(original, true)).toEqual({ data: original, omittedPhotos: 0 })
-    expect(() => assertCloudPhotoSupport(emptyData(), original, true)).not.toThrow()
   })
 
   it('keeps duplicate Cloud records during a text-only migration', () => {
@@ -55,19 +53,5 @@ describe('text-only Cloud migration', () => {
     expect(merged.tasks[0].title).toBe('Already updated on phone')
     expect(merged.meals[0].notes).toBe('Keep this note')
     expect(merged.meals[0].photoId).toBe('')
-  })
-
-  it('rejects new photo-bearing writes before queuing while allowing unrelated edits and removals', () => {
-    const before = emptyData()
-    const photos = localSnapshot()
-    expect(() => assertCloudPhotoSupport(before, photos, false)).toThrow('ซิงก์เฉพาะข้อความ')
-    expect(() =>
-      assertCloudPhotoSupport(before, { ...before, meals: photos.meals }, false),
-    ).toThrow('ซิงก์เฉพาะข้อความ')
-    const after = { ...photos, tasks: [{ ...photos.tasks[0], done: true }] }
-    expect(() => assertCloudPhotoSupport(photos, after, false)).not.toThrow()
-    expect(() =>
-      assertCloudPhotoSupport(photos, prepareCloudMigration(photos, false).data, false),
-    ).not.toThrow()
   })
 })

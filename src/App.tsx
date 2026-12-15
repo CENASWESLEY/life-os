@@ -22,12 +22,15 @@ import type {
   Task,
   Workout,
   JournalEntry,
+  AnnualReview,
 } from './lib/model'
 import { dataSchema, demoData, emptyData, toggleTask } from './lib/model'
 import { dateKey, formatDate, weekStart } from './lib/dates'
 import { loadData, saveData, STORAGE_KEY } from './lib/storage'
 import { clearPhotos } from './lib/photos'
 import { clearJournalDrafts } from './lib/journal-drafts'
+import { clearAnnualDrafts } from './lib/annual-review-drafts'
+import { applyAnnualReview } from './lib/annual-review'
 import { useCloudSync } from './lib/cloud/use-cloud-sync'
 import { EntryEditor } from './components/editors'
 import type { EditorTarget } from './components/editors'
@@ -357,6 +360,14 @@ export default function App() {
         { retainInMemoryOnFailure: false },
       )
     },
+    onSaveAnnualReview: (entry: AnnualReview, expectedUpdatedAt: string) => {
+      const next = applyAnnualReview(dataRef.current, entry, expectedUpdatedAt)
+      if (!next) {
+        notify('รีวิวปีนี้มีฉบับใหม่แล้ว กรุณาคัดลอกฉบับร่างก่อนเปิดฉบับล่าสุด')
+        return false
+      }
+      return update(() => next, 'บันทึกรีวิวและเป้าหมายรายปีแล้ว', { retainInMemoryOnFailure: false })
+    },
     onDeleteJournal: (entry: JournalEntry) => {
       if (
         dataRef.current.journal.find((row) => row.id === entry.id)?.updatedAt !== entry.updatedAt
@@ -586,6 +597,7 @@ export default function App() {
             if (saved) {
               try {
                 clearJournalDrafts()
+                clearAnnualDrafts()
               } catch {
                 notify('ล้างบันทึกแล้ว แต่ล้างฉบับร่างไม่สำเร็จ กรุณาลองใหม่')
               }

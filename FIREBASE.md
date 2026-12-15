@@ -13,9 +13,11 @@ The selected production setup uses the no-cost Spark plan with Anonymous Authent
 When `VITE_FIREBASE_STORAGE_BUCKET` is empty:
 
 - Explicit local migration sends text records and settings without uploaded profile, background or meal photo IDs. The original local dataset and its IndexedDB photos are preserved.
-- The Cloud migration panel explains how many unique photographs are excluded and offers **สำรองข้อมูลเดิมพร้อมรูป**. This exports the preserved local dataset with its local photographs even while Cloud is active; the ordinary export button exports the active Cloud dataset.
-- Subsequent photo-bearing changes are rejected before entering the outbox, so unsupported uploads cannot block ordinary text sync. Use the local workspace for uploaded photographs, or enable Storage later if the billing decision changes.
-- JSON imports containing uploaded photo references must first be restored into a local workspace, then migrated explicitly as text. They are not silently converted by the Cloud import path.
+- Profile/meal photographs, custom backgrounds, image frames and opacity are editable device-local settings. `DeviceImageStore` persists their metadata separately from shared records. Image-only changes do not require Cloud readiness or create outbox operations; incoming text snapshots retain this device's images.
+- The Cloud migration panel offers **สำรองข้อมูลเดิมพร้อมรูป**, which exports the preserved pre-Cloud local dataset. The ordinary export includes current shared text plus this device's image choices and blobs.
+- JSON imports restore photographs into the active device cache and store their references locally. Only the text projection enters the Cloud outbox. The other device keeps its own image choices.
+- Photos resolve only from this device's current cache or its original local photo database. No Firebase Storage check, upload or download is made in this mode. Trusted devices persist choices; session-only devices retain new photographs in memory.
+- Same-device tabs merge unrelated image slots and reject conflicting edits. A failed shared outbox write rolls back the accompanying image metadata when it is still this operation's version, without overwriting a later tab's choice.
 - The desktop and phone are approved separately. Clearing browser data, changing browser, using localhost or opening a different origin creates another identity and needs another approval.
 
 ## What the app does
@@ -24,7 +26,7 @@ When `VITE_FIREBASE_STORAGE_BUCKET` is empty:
 - The existing private Sites hosting gate may still require ChatGPT sign-in; this does not add a Firebase login screen or change the Site audience.
 - Firebase Anonymous Authentication identifies each browser/origin behind the scenes. Each approved device UID accesses `users/personal/records` and `users/personal/photos`. Anonymous sign-in alone grants no data access.
 - Each browser/origin needs one-time device approval. Two sites on two devices can require four approvals. Firebase verifies device tokens; a public Web app config or knowledge of another UID does not grant access.
-- Each task, event, goal, note, workout, meal and daily journal entry is one Firestore record. Journal IDs are deterministic per local calendar date (`daily-YYYY-MM-DD`), so simultaneous entries for the same day use the existing conflict flow. Preferences (including profile name, photo ID and crop) and weekly reflection are separate records. The client subscribes once at the app level, rather than reconnecting on every page change.
+- Each task, event, goal, note, workout, meal, daily journal entry and annual review is one Firestore record. Journal IDs use `daily-YYYY-MM-DD`; annual review IDs use `annual-YYYY`. Preferences and weekly reflection are separate records. In text-only mode the shared preference record excludes device image choices/framing. The client subscribes once at the app level, rather than reconnecting on every page change.
 - Changes are written to a device/project/workspace-scoped outbox before being sent. Trusted devices retain their identity and cached data between sessions. Other sessions use session storage and may need a new approval in a future session. Keep the tab open until pending changes have synced. Photos on an untrusted session stay in memory until uploaded.
 - Transactions compare the original, local and remote values. Independent field edits merge. Edits to the same field, or an edit versus a deletion, require a choice in settings. Tombstones retain deletion history.
 - Different browser tabs write immutable outbox operation IDs. Forgetting a device is disabled while changes remain pending. Clearing browser data or choosing **ลืมการเชื่อมต่อเครื่องนี้** creates a new UID on reconnect, which needs a fresh approval. Do not enable automatic cleanup of anonymous accounts when relying on long-lived device identities.
@@ -41,7 +43,7 @@ When `VITE_FIREBASE_STORAGE_BUCKET` is empty:
 4. For photo sync, enable **Cloud Storage** and create its bucket. Storage currently requires a linked billing account and the **Blaze** plan, even if usage stays within a no-cost quota. This branch does not enable billing. See [Firebase Storage billing requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024).
 5. Copy `.env.example` to `.env.local`. Fill `apiKey`, `authDomain`, `projectId`, and `appId` from **Project settings → Your apps → SDK setup and configuration**. Add `storageBucket` when enabling photo sync; text sync can start without it. These are public Web app identifiers. Never put Admin SDK/private-key credentials in `VITE_*` or the browser.
 6. Run `npm run dev`, open settings, select the personal-device option and press **เชื่อม Cloud บนเครื่องนี้**. Copy **รหัสอุปกรณ์**. Cloud access remains denied until the device is approved.
-7. Run `npm run cloud:authorize-device -- YOUR_DEVICE_UID` to append the UID to both rules files. The helper preserves previous approvals, validates input and rejects inconsistent rules. The checked-in placeholder permits no devices. Keep approved rules in source control.
+7. Run `npm run cloud:authorize-device -- YOUR_DEVICE_UID` to append the UID to both rules files. The helper preserves previous approvals, validates input and rejects inconsistent rules. The checked-in allowlist contains only the explicitly approved browsers. Keep approved rules in source control.
 8. Use Node.js 24 LTS for the CLI. Deploy the rules to your actual project explicitly:
 
    ```text
@@ -77,7 +79,13 @@ Use identical Firebase configuration on both builds. Each browser/origin's anony
 - Missing configuration leaves the app in its existing local/JSON mode. It does not pretend to be synced.
 - After deployment, verify anonymous device connection/approval, edits from each origin/device, offline recovery, private photo viewing, revocation and JSON export. Production device access/CORS cannot be verified until the real project exists.
 
-In a text-only build, local migration deliberately excludes uploaded photo references after showing that limitation. In a photo-enabled build, the sync engine uploads every referenced image before publishing the corresponding record; Storage must be ready first. Keep the original JSON export containing photos until both devices have verified the migrated data.
+In a text-only build, device images are overlaid on shared text and never enter new Cloud operations. In a photo-enabled build, the sync engine uploads every referenced image before publishing the corresponding record; Storage must be ready first. Keep the original JSON export containing photos until both devices have verified the migrated data.
+
+## Annual journal reviews
+
+Deploy `firestore.rules` with the `annualReviews` kind before releasing the corresponding frontend. Refresh both devices to this build; older strict Cloud decoders do not understand the new kind. The JSON version remains 1, and old backups default to an empty annual-review collection.
+
+Each year stores freeform reflection, wins, lessons and up to 200 named checklist intentions with checked state. Progress is calculated from checked items, without creating or completing ordinary tasks/goals automatically. Annual drafts remain device-scoped until explicit save, survive navigation/reload on trusted devices, and retain their base revision so concurrent edits require an explicit reload. Saved reviews/checklists appear in the exported yearly HTML book.
 
 ## Tests without a cloud project
 

@@ -2,8 +2,40 @@ import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { ownerRules } from '../cloud-tests/owner-rules'
+import { collection, getDocs } from 'firebase/firestore'
 
 const approved = new Set<string>()
+
+/** Inspect only demo emulator records to verify what the browser actually sent to Firestore. */
+export async function cloudRecords() {
+  const environment = await initializeTestEnvironment({
+    projectId: 'demo-life-os',
+    firestore: { host: '127.0.0.1', port: 8080 },
+  })
+  try {
+    return await environment.withSecurityRulesDisabled(async (context) => {
+      const snapshot = await getDocs(collection(context.firestore(), 'users/personal/records'))
+      return snapshot.docs.map((record) => record.data())
+    })
+  } finally {
+    await environment.cleanup()
+  }
+}
+
+/** Approve one anonymous UID only in the local demo emulator; preserve earlier test-device approvals. */
+export async function authorizeDevice(uid: string) {
+  approved.add(uid)
+  const environment = await initializeTestEnvironment({
+    projectId: 'demo-life-os',
+    firestore: {
+      host: '127.0.0.1',
+      port: 8080,
+      rules: ownerRules('firestore.rules', [...approved]),
+    },
+    storage: { host: '127.0.0.1', port: 9199, rules: ownerRules('storage.rules', [...approved]) },
+  })
+  await environment.cleanup()
+}
 
 /** Clear records only in the named demo emulator before an independent migration scenario. */
 export async function clearCloudTestRecords() {
@@ -29,17 +61,7 @@ export async function login(page: Page, authorize = true, origin = 'http://127.0
   dialog = await settings(page)
   const uid = await dialog.locator('.cloud-account-id code').innerText()
   if (authorize) {
-    approved.add(uid)
-    const environment = await initializeTestEnvironment({
-      projectId: 'demo-life-os',
-      firestore: {
-        host: '127.0.0.1',
-        port: 8080,
-        rules: ownerRules('firestore.rules', [...approved]),
-      },
-      storage: { host: '127.0.0.1', port: 9199, rules: ownerRules('storage.rules', [...approved]) },
-    })
-    await environment.cleanup()
+    await authorizeDevice(uid)
     await dialog.getByRole('button', { name: 'ตรวจสิทธิ์และซิงก์อีกครั้ง', exact: true }).click()
     await expect(page.locator('.cloud-status')).toContainText('ซิงก์กับ Cloud แล้ว')
   }

@@ -6,9 +6,15 @@ import { getLocalPhoto, getPhoto, putPhoto, setPhotoContext } from '../photos'
 import { CLOUD_WORKSPACE_ID, firebaseConfiguration } from './config'
 import { CloudPersistence, SyncEngine, cloudError } from './engine'
 import type { EngineState } from './engine'
-import { mergeMissing } from './records'
+import { changes, mergeMissing } from './records'
 import { preferencePhotoIds } from '../appearance'
-import { assertCloudPhotoSupport, prepareCloudMigration } from './migration'
+import { prepareCloudMigration } from './migration'
+import {
+  captureDeviceImages,
+  DeviceImageStore,
+  withDeviceImages,
+  withoutDeviceImages,
+} from './device-images'
 
 type Account = { uid: string }
 const initial: EngineState = {
@@ -39,6 +45,8 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
   const [busy, setBusy] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
   const engine = useRef<SyncEngine | null>(null)
+  const deviceImages = useRef<DeviceImageStore | null>(null)
+  const sharedSnapshot = useRef<LifeData | null>(null)
   const accountRef = useRef<Account | null>(null)
   const callbacks = useRef({ onData, onAccountChange })
   useEffect(() => {
@@ -49,6 +57,14 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
     [],
   )
   const isActive = useCallback(() => accountRef.current !== null, [])
+  const publish = useCallback((next: LifeData) => {
+    sharedSnapshot.current = next
+    callbacks.current.onData(
+      deviceImages.current
+        ? withDeviceImages(withoutDeviceImages(next), deviceImages.current.read())
+        : next,
+    )
+  }, [])
 
   useEffect(() => {
     if (!configured) return
@@ -66,26 +82,36 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
           }
           engine.current?.stop()
           engine.current = null
+          deviceImages.current = null
+          sharedSnapshot.current = null
           accountRef.current = user ? { uid: user.uid } : null
           setAccount(accountRef.current)
           setState(initial)
           callbacks.current.onAccountChange()
           if (!user) {
             setPhotoContext()
-            callbacks.current.onData(loadData().data)
+            publish(loadData().data)
             return
           }
           try {
-            callbacks.current.onData(emptyData())
             const scope = `${firebaseConfiguration.config!.projectId}:${CLOUD_WORKSPACE_ID}:${user.uid}`
             const persistent = readTrust()
             const backend = client.backendFor()
-            setPhotoContext({ scope, persistent, download: backend.downloadPhoto })
+            const storage = persistent ? localStorage : sessionStorage
+            deviceImages.current = photosEnabled
+              ? null
+              : new DeviceImageStore(storage, scope, captureDeviceImages(loadData().data))
+            setPhotoContext({
+              scope,
+              persistent,
+              download: photosEnabled ? backend.downloadPhoto : getLocalPhoto,
+            })
+            publish(emptyData())
             const next = new SyncEngine({
               backend,
-              persistence: new CloudPersistence(persistent ? localStorage : sessionStorage, scope),
+              persistence: new CloudPersistence(storage, scope),
               readPhoto: getPhoto,
-              onData: (data) => callbacks.current.onData(data),
+              onData: publish,
               onState: setState,
               online: () => navigator.onLine,
             })
@@ -101,9 +127,12 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
       active = false
       unsubscribe?.()
       engine.current?.stop()
+      engine.current = null
+      deviceImages.current = null
+      sharedSnapshot.current = null
       setPhotoContext()
     }
-  }, [configured, setError])
+  }, [configured, photosEnabled, publish, setError])
 
   useEffect(() => {
     const connection = () => {
@@ -112,6 +141,13 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
     }
     const storage = (event: StorageEvent) => {
       if (event.key?.startsWith('life-os:cloud:v1:')) engine.current?.refresh()
+      if (event.key === deviceImages.current?.key) {
+        try {
+          publish(sharedSnapshot.current || emptyData())
+        } catch (error) {
+          setError(error)
+        }
+      }
     }
     const unload = (event: BeforeUnloadEvent) => {
       if (!trusted && engine.current?.state.pending) {
@@ -129,7 +165,7 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
       window.removeEventListener('storage', storage)
       window.removeEventListener('beforeunload', unload)
     }
-  }, [trusted])
+  }, [trusted, publish, setError])
 
   async function connect() {
     setBusy(true)
@@ -160,9 +196,24 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
     try {
       if (account?.uid !== accountRef.current?.uid)
         throw new Error('การเชื่อมต่อเปลี่ยนระหว่างบันทึก กรุณาเปิดข้อมูลใหม่อีกครั้ง')
-      if (!engine.current?.state.ready) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
-      assertCloudPhotoSupport(before, after, photosEnabled)
-      engine.current.stage(before, after)
+      const current = engine.current
+      if (!current) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
+      if (deviceImages.current) {
+        const sharedBefore = withoutDeviceImages(before)
+        const sharedAfter = withoutDeviceImages(after)
+        const sharedChanged = changes(sharedBefore, sharedAfter).length > 0
+        if (sharedChanged && !current.state.ready) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
+        deviceImages.current.commit(before, after, () => {
+          if (sharedChanged) current.stage(sharedBefore, sharedAfter)
+          else {
+            publish(sharedSnapshot.current || sharedAfter)
+            setState(current.state)
+          }
+        })
+      } else {
+        if (!current.state.ready) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
+        current.stage(before, after)
+      }
       return true
     } catch (error) {
       setError(error)
@@ -207,7 +258,6 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
       }
       if (current !== engine.current) throw new Error('การเชื่อมต่อเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
       const latest = mergeMissing(source, current.data)
-      assertCloudPhotoSupport(current.data, latest, photosEnabled)
       current.stage(current.data, latest)
     } catch (error) {
       setError(error)

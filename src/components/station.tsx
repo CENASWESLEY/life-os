@@ -32,7 +32,7 @@ import { taskCompletedDay } from '../lib/task-history'
 const DailyJournal = lazy(() =>
   import('./daily-journal').then((module) => ({ default: module.DailyJournal })),
 )
-import type { JournalEntry } from '../lib/model'
+import type { AnnualReview, JournalEntry } from '../lib/model'
 
 export type StationProps = {
   data: LifeData
@@ -47,6 +47,7 @@ export type StationProps = {
   onJournal: (date: string) => void
   journalDate: string
   onSaveJournal: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
+  onSaveAnnualReview: (entry: AnnualReview, expectedUpdatedAt: string) => boolean
   onDeleteJournal: (entry: JournalEntry) => boolean
 }
 const titles: Record<Page, [string, string]> = {
@@ -123,6 +124,7 @@ export function Station(props: StationProps) {
               initialDate={props.journalDate}
               onSave={props.onSaveJournal}
               onDelete={props.onDeleteJournal}
+              onSaveAnnualReview={props.onSaveAnnualReview}
             />
           </Suspense>
         ) : page === 'overview' ? (

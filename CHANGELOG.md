@@ -6,11 +6,18 @@ The UX/UI integration branch is `codex/update-ux-ui-dec2025-life-studio`. “Dec
 
 ## 0.2.0 — current development version
 
+### Device-local images and annual reviews — 2026-12-15
+
+- Replaced the text-only photo rejection guard with device-local image preferences, meal-photo references, crop frames and opacity. Images can be changed without Firebase Storage checks; ordinary shared text still syncs.
+- Kept local images across incoming Cloud snapshots and reloads, preserved original-photo fallback, and included current device photographs in JSON exports/imports. Added same-device image conflict and rollback checks.
+- Added the journal's annual reflection/wins/lessons view, yearly intention checklist and completion percentage, device-scoped drafts, revision protection and yearly HTML book content.
+- Added backward-compatible `annualReviews` data/Cloud records and private-rule support; old version-1 backups default to an empty collection.
+
 ### Firebase activation — 2026-12-15
 
 - Connected the Life Os project configuration to local development and GitHub Pages; enabled-device access uses an explicit private allowlist. The selected Spark setup does not enable billing or Storage.
 - Added explicit text-only local migration that omits uploaded photo references without changing the original local data or photographs.
-- Added original-local JSON/photo export while Cloud is active, plus a pre-outbox guard for unsupported photo-bearing writes.
+- Added original-local JSON/photo export while Cloud is active. The initial unsupported-photo guard was subsequently replaced by device-local image storage above.
 - Added migration regressions and a separate Storage-free browser scenario alongside the existing photo-enabled emulator checks.
 
 ### Added

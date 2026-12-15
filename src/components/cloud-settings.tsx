@@ -4,7 +4,6 @@ import type { CloudSync } from '../lib/cloud/use-cloud-sync'
 import { downloadFile, loadData } from '../lib/storage'
 import { getLocalPhoto, makeBackup } from '../lib/photos'
 import { dateKey } from '../lib/dates'
-import { prepareCloudMigration } from '../lib/cloud/migration'
 import { Button } from './ui'
 
 /** Expose device approval, pending/conflict state and explicit local-data migration controls. */
@@ -14,7 +13,6 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
   const [copied, setCopied] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [backupError, setBackupError] = useState('')
-  const { omittedPhotos } = prepareCloudMigration(local.data, cloud.photosEnabled)
   const localCount =
     local.data.tasks.length +
     local.data.events.length +
@@ -22,17 +20,15 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
     local.data.notes.length +
     local.data.meals.length +
     local.data.workouts.length +
-    local.data.journal.length
+    local.data.journal.length +
+    local.data.annualReviews.length
   return (
     <section data-page-label="Cloud" className="settings-section cloud-settings">
       <h3>
         <Cloud size={18} /> ข้อมูลบน Cloud
       </h3>
       {cloud.configured && !cloud.photosEnabled && (
-        <p>
-          ซิงก์เฉพาะข้อความ · รูปโปรไฟล์ รูปอาหาร และภาพที่อัปโหลดเองยังไม่ซิงก์ข้ามเครื่อง รูปเดิมยังอยู่ในข้อมูล local
-          และไฟล์สำรองของเครื่องต้นทาง
-        </p>
+        <p>รูปภาพและตำแหน่งภาพตั้งแยกในแต่ละเครื่อง บันทึกและเปลี่ยนรูปได้ตามปกติ ส่วนข้อมูลข้อความซิงก์ร่วมกัน</p>
       )}
       {!cloud.configured ? (
         <p>ยังไม่ได้เปิดใช้งานการเชื่อมต่อ Firebase คุณบันทึกในเครื่องและใช้ไฟล์ JSON ได้เหมือนเดิม</p>
@@ -51,7 +47,11 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
             นี่คือเครื่องส่วนตัว เก็บสำเนาข้อมูลและรูปไว้ใช้ตอนออฟไลน์ได้
           </label>
           {!cloud.trusted && (
-            <p>รหัสอุปกรณ์และสำเนาจะอยู่เฉพาะเซสชันนี้ เซสชันใหม่จะต้องอนุญาตอีกครั้ง และควรซิงก์ข้อมูลก่อนปิดแท็บ</p>
+            <p>
+              รหัสอุปกรณ์และสำเนาจะอยู่เฉพาะเซสชันนี้ เซสชันใหม่จะต้องอนุญาตอีกครั้ง และควรซิงก์ข้อมูลก่อนปิดแท็บ
+              {!cloud.photosEnabled &&
+                ' รูปที่เพิ่มใหม่อยู่ในหน้านี้เท่านั้น หากต้องการเก็บรูปหลังโหลดหน้าใหม่ ให้เลือกเป็นเครื่องส่วนตัวก่อนเชื่อมต่อ'}
+            </p>
           )}
           <Button disabled={cloud.busy} onClick={() => void cloud.connect()}>
             <Link size={17} /> เชื่อม Cloud บนเครื่องนี้
@@ -91,12 +91,6 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
                 พบข้อมูลในเบราว์เซอร์เดิม {localCount} รายการ สามารถนำมารวมกับ Cloud ได้
                 รายการที่มีรหัสซ้ำจะเก็บข้อมูลบน Cloud ไว้
               </p>
-              {!cloud.photosEnabled && omittedPhotos > 0 && (
-                <p>
-                  การย้ายครั้งนี้จะส่งเฉพาะข้อความ ไม่ส่งรูปที่อัปโหลด {omittedPhotos} รูป
-                  ข้อมูลและรูปต้นฉบับในเครื่องเดิมยังอยู่ครบ ควรส่งออก JSON จากเครื่องเดิมเก็บไว้ก่อน
-                </p>
-              )}
               <Button
                 disabled={exporting || cloud.busy}
                 onClick={async () => {
@@ -151,7 +145,10 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
               <h4>
                 มีการแก้ไขพร้อมกัน:{' '}
                 {String(
-                  conflict.local.value?.title ||
+                  (conflict.local.kind === 'annualReviews'
+                    ? `ทบทวนปี ${conflict.local.value?.year || ''}`
+                    : '') ||
+                    conflict.local.value?.title ||
                     conflict.local.value?.activity ||
                     conflict.local.kind,
                 )}

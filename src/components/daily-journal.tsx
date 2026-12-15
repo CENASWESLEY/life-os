@@ -9,7 +9,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react'
-import type { JournalEntry, LifeData } from '../lib/model'
+import type { AnnualReview, JournalEntry, LifeData } from '../lib/model'
 import { journalSchema } from '../lib/model'
 import { addDays, addMonths, formatDate, monthDates } from '../lib/dates'
 import { moods, newJournal, summarizeJournal } from '../lib/journal'
@@ -24,20 +24,23 @@ import { ZodiacFrame } from './zodiac-frame'
 import type { CSSProperties } from 'react'
 import { BackgroundPicture } from './appearance'
 import { GildedBorder } from './gilded-border'
+import { AnnualReviewEditor } from './annual-review'
 
-/** Coordinate daily writing, device-scoped drafts and searchable monthly/yearly journal books. */
+/** Coordinate daily writing, annual intentions, device-scoped drafts and monthly/yearly journal books. */
 export function DailyJournal({
   data,
   today,
   initialDate,
   onSave,
   onDelete,
+  onSaveAnnualReview,
 }: {
   data: LifeData
   today: string
   initialDate: string
   onSave: (entry: JournalEntry, expectedUpdatedAt: string) => boolean
   onDelete: (entry: JournalEntry) => boolean
+  onSaveAnnualReview: (entry: AnnualReview, expectedUpdatedAt: string) => boolean
 }) {
   const [view, setView] = useState('daily')
   const [date, setDate] = useState(initialDate || today)
@@ -50,7 +53,11 @@ export function DailyJournal({
   useEffect(() => {
     layout.current?.scrollTo({ top: 0, behavior: 'instant' })
   }, [view, date, yearBook])
-  const period = view === 'yearly' ? date.slice(0, 4) : date.slice(0, 7)
+  const yearly = view === 'yearly' || view === 'review'
+  const period = yearly ? date.slice(0, 4) : date.slice(0, 7)
+  const annualReview = yearly
+    ? data.annualReviews.find((review) => review.year === Number(date.slice(0, 4)))
+    : undefined
   const summary = summarizeJournal(data.journal, period)
   const filtered = summary.pages.filter((entry) =>
     `${entry.title} ${entry.body} ${entry.highlight}`
@@ -94,9 +101,7 @@ export function DailyJournal({
   }
   function shift(direction: number) {
     setDate(
-      view === 'daily'
-        ? addDays(date, direction)
-        : addMonths(date, direction * (view === 'yearly' ? 12 : 1)),
+      view === 'daily' ? addDays(date, direction) : addMonths(date, direction * (yearly ? 12 : 1)),
     )
     setReadingDate('')
     setQuery('')
@@ -122,6 +127,7 @@ export function DailyJournal({
             { value: 'daily', label: 'รายวัน' },
             { value: 'monthly', label: 'รายเดือน' },
             { value: 'yearly', label: 'รายปี' },
+            { value: 'review', label: 'ทบทวนปี' },
           ]}
         />
         <div className="diary-period">
@@ -137,7 +143,7 @@ export function DailyJournal({
             <span className="sr-only">
               {view === 'daily' ? 'วันที่บันทึก' : view === 'monthly' ? 'เดือนของสมุด' : 'ปีของสมุด'}
             </span>
-            {view === 'yearly' ? (
+            {yearly ? (
               <input
                 key={date.slice(0, 4)}
                 type="number"
@@ -149,7 +155,7 @@ export function DailyJournal({
                 }}
                 onBlur={(event) => {
                   const year = Number(event.target.value)
-                  if (year >= 1900 && year <= 9999) {
+                  if (Number.isInteger(year) && year >= 1900 && year <= 9999) {
                     setDate(`${year}-01-01`)
                     setQuery('')
                   } else event.target.value = date.slice(0, 4)
@@ -282,11 +288,16 @@ export function DailyJournal({
                 onClick={() =>
                   downloadFile(
                     `life-os-journal-${period}.html`,
-                    journalBookHTML(data.preferences.profileName, periodLabel, summary.pages),
+                    journalBookHTML(
+                      data.preferences.profileName,
+                      periodLabel,
+                      summary.pages,
+                      annualReview,
+                    ),
                     'text/html;charset=utf-8',
                   )
                 }
-                disabled={!summary.pages.length}
+                disabled={!summary.pages.length && !annualReview}
               >
                 <Download size={16} />
                 ดาวน์โหลดเล่มนี้
@@ -303,6 +314,13 @@ export function DailyJournal({
             onDelete={onDelete}
             preferences={data.preferences}
           />
+        ) : view === 'review' ? (
+          <AnnualReviewEditor
+            key={`${photoScope()}:${date.slice(0, 4)}`}
+            year={Number(date.slice(0, 4))}
+            entry={annualReview}
+            onSave={onSaveAnnualReview}
+          />
         ) : view === 'yearly' && !yearBook ? (
           <section className="diary-shelf-panel">
             <div className="diary-section-heading">
@@ -310,6 +328,7 @@ export function DailyJournal({
                 <h2>สิบสองบทของปี {date.slice(0, 4)}</h2>
                 <p>แต่ละเดือนเป็นหนึ่งเล่ม แต่ละวันเป็นหนึ่งหน้า</p>
               </div>
+              <Button onClick={() => setView('review')}>เขียนรีวิวปีนี้</Button>
               <Button
                 disabled={!summary.pages.length}
                 onClick={() => {

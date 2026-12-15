@@ -162,7 +162,8 @@ export function SettingsDialog({
     next.notes.length +
     next.workouts.length +
     next.meals.length +
-    next.journal.length
+    next.journal.length +
+    next.annualReviews.length
   const [resetReady, setResetReady] = useState(false)
   const [busy, setBusy] = useState(false)
   async function readFile(file?: File) {
