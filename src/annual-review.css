@@ -1,0 +1,213 @@
+.annual-review-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--card-ground);
+  box-shadow: var(--card-depth);
+  border: 1px solid var(--line);
+}
+.annual-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent
+  );
+}
+.annual-review-heading svg {
+  color: var(--accent);
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.annual-review-heading span {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+.annual-review-heading h2 {
+  margin: 8px 0 4px;
+  font-size: 1.3rem;
+}
+.annual-review-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.annual-year-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.65;
+}
+.annual-review-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.annual-review-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 26px;
+  padding: 24px 26px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.annual-reflection {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+.annual-reflection label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.annual-review-panel textarea,
+.annual-review-panel input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--field-bg, var(--paper));
+  color: var(--ink);
+  font: inherit;
+}
+.annual-review-panel textarea {
+  resize: vertical;
+  line-height: 1.85;
+  min-height: 80px;
+}
+.annual-intentions {
+  min-width: 0;
+}
+.annual-goal-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.annual-goal-heading svg {
+  color: var(--accent);
+}
+.annual-goal-heading h3 {
+  flex: 1;
+  font-size: 0.9rem;
+}
+.annual-goal-heading strong {
+  color: var(--accent);
+}
+.annual-intentions progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.annual-progress-label,
+.annual-empty {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.annual-goal-compose {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 14px;
+}
+.annual-goal-compose .button {
+  flex-shrink: 0;
+}
+.annual-goal-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.annual-goal-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.annual-goal-list input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+  margin: 6px;
+}
+.annual-goal-list li input:not([type='checkbox']) {
+  border-color: transparent;
+  background: transparent;
+  padding: 8px 2px;
+  min-height: 38px;
+  font-size: 0.85rem;
+}
+.annual-goal-list li[data-done='true'] input:not([type='checkbox']) {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.annual-goal-list .button {
+  padding: 10px;
+  flex-shrink: 0;
+}
+.annual-review-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+}
+.annual-review-footer [role='status'] {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.annual-review-panel > form > .form-error {
+  margin: 0;
+  padding: 8px 24px 16px;
+}
+@media (max-width: 1100px) {
+  .annual-review-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .annual-review-panel {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .annual-review-content {
+    overflow: visible;
+    padding: 18px;
+    gap: 22px;
+  }
+  .annual-review-heading {
+    padding: 20px;
+  }
+  .annual-review-panel textarea,
+  .annual-review-panel input:not([type='checkbox']) {
+    font-size: 16px;
+  }
+  .annual-review-footer {
+    padding: 16px 18px;
+  }
+  .annual-review-footer .button {
+    width: 100%;
+  }
+}

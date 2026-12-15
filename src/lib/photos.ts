@@ -74,7 +74,7 @@ async function writePhotos(
     transaction.onabort = () => reject(new Error('เก็บรูปไม่สำเร็จ กรุณาลองใหม่'))
   })
 }
-/** Read a scoped photo, downloading a missing Cloud object through authenticated access when configured. */
+/** Read a scoped photo and resolve cache misses through the optional loader owned by that namespace. */
 export async function getPhoto(id: string): Promise<Blob | null> {
   const target = context
   const local = target.persistent
