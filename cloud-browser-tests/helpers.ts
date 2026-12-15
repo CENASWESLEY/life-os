@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { ownerRules } from '../cloud-tests/owner-rules'
 import { collection, getDocs } from 'firebase/firestore'
+import type { DocumentData } from 'firebase/firestore'
 
 const approved = new Set<string>()
 
@@ -13,10 +14,12 @@ export async function cloudRecords() {
     firestore: { host: '127.0.0.1', port: 8080 },
   })
   try {
-    return await environment.withSecurityRulesDisabled(async (context) => {
+    let records: DocumentData[] = []
+    await environment.withSecurityRulesDisabled(async (context) => {
       const snapshot = await getDocs(collection(context.firestore(), 'users/personal/records'))
-      return snapshot.docs.map((record) => record.data())
+      records = snapshot.docs.map((record) => record.data())
     })
+    return records
   } finally {
     await environment.cleanup()
   }
