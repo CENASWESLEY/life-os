@@ -1,6 +1,22 @@
 # Firebase cloud sync without an app login screen
 
-Branch: `feature/firebase-cloud-sync`. The existing production sites keep using `main` until this branch is merged and deployed. No real Firebase project, billing account, or production data has been created or changed by this implementation.
+Firebase support is included in `main`. Production activation is configured separately from the application code: both devices must use the same project configuration, and each browser must be explicitly approved before it can access the shared data.
+
+The project in `.firebaserc` is `life-os-a1f76` (Life Os). Local development reads its public Web app configuration from the ignored `.env.local`; GitHub Pages reads the equivalent repository Actions variables. Credentials from `firebase login` stay outside the repository. Emulator commands explicitly target `demo-life-os` and never use the production project.
+
+Creating a Web app and setting its configuration does not finish activation. Enable Anonymous Authentication, deploy the private rules, approve each device, and explicitly migrate the chosen local dataset. Photo sync additionally requires an active Storage bucket and its rules/CORS setup. No billing upgrade is performed by the application.
+
+## Current deployment: Spark / text-only
+
+The selected production setup uses the no-cost Spark plan with Anonymous Authentication and the existing Standard Firestore database. Storage and billing remain disabled. The project uses its free Firestore quota; exceeding that quota requires waiting for its reset rather than an automatic paid upgrade. Monitor usage in Firebase Console. See [Firestore quotas](https://firebase.google.com/docs/firestore/quotas) and [Firebase pricing](https://firebase.google.com/pricing).
+
+When `VITE_FIREBASE_STORAGE_BUCKET` is empty:
+
+- Explicit local migration sends text records and settings without uploaded profile, background or meal photo IDs. The original local dataset and its IndexedDB photos are preserved.
+- The Cloud migration panel explains how many unique photographs are excluded and offers **สำรองข้อมูลเดิมพร้อมรูป**. This exports the preserved local dataset with its local photographs even while Cloud is active; the ordinary export button exports the active Cloud dataset.
+- Subsequent photo-bearing changes are rejected before entering the outbox, so unsupported uploads cannot block ordinary text sync. Use the local workspace for uploaded photographs, or enable Storage later if the billing decision changes.
+- JSON imports containing uploaded photo references must first be restored into a local workspace, then migrated explicitly as text. They are not silently converted by the Cloud import path.
+- The desktop and phone are approved separately. Clearing browser data, changing browser, using localhost or opening a different origin creates another identity and needs another approval.
 
 ## What the app does
 
@@ -30,10 +46,17 @@ Branch: `feature/firebase-cloud-sync`. The existing production sites keep using 
 
    ```text
    npx firebase login
-   npx firebase deploy --project YOUR_PROJECT_ID --only firestore:rules,storage
+   npx firebase deploy --project YOUR_PROJECT_ID --only firestore:rules
    ```
 
    Do not switch the production database to open/test-mode rules.
+
+   Once Storage has been enabled and its bucket created, deploy its rules separately:
+
+   ```text
+   npx firebase deploy --project YOUR_PROJECT_ID --only storage
+   ```
+
 9. Configure authenticated image downloads on the bucket using `storage.cors.json`, for example from a machine with Google Cloud CLI or Cloud Shell:
 
    ```text
@@ -48,11 +71,13 @@ To revoke a device, run `npm run cloud:revoke-device -- DEVICE_UID`, then deploy
 
 Use identical Firebase configuration on both builds. Each browser/origin's anonymous UID must be approved in the deployed rules.
 
-- **GitHub Pages:** Add the five variables from `.env.example` under repository **Settings → Secrets and variables → Actions → Variables**. The Pages workflow injects them only at build time. Merge this branch and let the workflow build/deploy `/life-os/`.
+- **GitHub Pages:** Add the four required variables from `.env.example` under repository **Settings → Secrets and variables → Actions → Variables**, plus `VITE_FIREBASE_STORAGE_BUCKET` when Storage is ready. The Pages workflow injects them only at build time. Run **Deploy Life OS to GitHub Pages → Run workflow** on `main` after changing variables; an already deployed build does not pick up new variables automatically.
 - **Sites:** Build with the same five values in the Site checkout's ignored `.env.local`; run the normal root-path build and publish a new Site version through Sites. Keep the existing Site ID/access settings. The Site checkout created earlier is `C:/Users/supav/Documents/Codex/2026-11-28/new-chat/sites/life-os`.
 - Keep `VITE_FIREBASE_USE_EMULATORS=false` in production. The client refuses emulator mode in a production build.
 - Missing configuration leaves the app in its existing local/JSON mode. It does not pretend to be synced.
 - After deployment, verify anonymous device connection/approval, edits from each origin/device, offline recovery, private photo viewing, revocation and JSON export. Production device access/CORS cannot be verified until the real project exists.
+
+In a text-only build, local migration deliberately excludes uploaded photo references after showing that limitation. In a photo-enabled build, the sync engine uploads every referenced image before publishing the corresponding record; Storage must be ready first. Keep the original JSON export containing photos until both devices have verified the migrated data.
 
 ## Tests without a cloud project
 
@@ -67,6 +92,8 @@ npm run test:pages
 ```
 
 The emulator commands target **demo-life-os** with no cloud billing. Tests cover unapproved devices, other workspace paths, collection listing, transaction conflicts, deletion races, revisions, and private photos. Browser tests use real anonymous connections with different UIDs, approve them in emulator rules, and verify shared data/offline recovery/photo backups. There is no custom-token sign-in fixture.
+
+The Cloud browser command runs the photo-enabled scenarios on port `5190`, then starts a separate text-only run on `5191`. The Vite processes run sequentially to respect the project lock; both runs reset only the `demo-life-os` emulator data. The text-only scenario also verifies that the original local-photo backup remains complete while the shared dataset excludes those private image references.
 
 References: [Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions), [Anonymous Authentication](https://firebase.google.com/docs/auth/web/anonymous-auth), [Rules unit tests](https://firebase.google.com/docs/rules/unit-tests).
 

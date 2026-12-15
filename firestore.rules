@@ -4,7 +4,7 @@ service cloud.firestore {
     function owner(uid) {
       return request.auth != null
         && uid == 'personal'
-        && request.auth.uid in ['REPLACE_WITH_DEVICE_UID'];
+        && request.auth.uid in ["3UbjobPZYSVu3ywJ13stWIxVQIq2","eih8borB0IO1RzwIsf8kqbSDKH82"];
     }
     function validRecord(value) {
       return value.keys().hasAll(['kind', 'id', 'value', 'revision', 'updatedAt'])
