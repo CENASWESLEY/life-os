@@ -47,8 +47,12 @@ describe('device authorization setup helper', () => {
     expect(read('firestore.rules')).toBe(before)
     writeFileSync(
       join(folder, 'storage.rules'),
-      read('storage.rules').replace('REPLACE_WITH_DEVICE_UID', 'different-device'),
+      read('storage.rules').replace(
+        /request\.auth\.uid in \[[\s\S]*?\]/,
+        'request.auth.uid in ["different-device"]',
+      ),
     )
+    expect(read('storage.rules')).toContain('different-device')
     expect(run('device-A').status).not.toBe(0)
     expect(read('firestore.rules')).toBe(before)
   })
