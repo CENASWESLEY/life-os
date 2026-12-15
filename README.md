@@ -194,7 +194,7 @@ npm run test:cloud
 npm run test:cloud:e2e
 ```
 
-Emulator ports: Auth `9099`, Firestore `8080`, Storage `9199`, UI `4000` หากต้องหยุด dev server เดิมเพื่อให้การทดสอบ Cloud เปิด server ของตัวเอง ให้กลับมารัน `npm run dev` หลังตรวจเสร็จ รัน browser test suites ตามลำดับเพื่อไม่ให้ใช้ `test-results/` ร่วมกันพร้อมกัน
+Emulator ports: Auth `9099`, Firestore `8080`, Storage `9199`, UI `4000` คำสั่งทดสอบ Cloud browser รันโหมดรวมรูปที่พอร์ต `5190` แล้วจึงรันโหมดข้อความที่ `5191` ตามลำดับ เพื่อไม่ให้ Vite แย่ง project lock หากต้องหยุด dev server เดิมเพื่อให้การทดสอบ Cloud เปิด server ของตัวเอง ให้กลับมารัน `npm run dev` หลังตรวจเสร็จ รัน browser test suites ตามลำดับเพื่อไม่ให้ใช้ `test-results/` ร่วมกันพร้อมกัน
 
 ## โครงสร้างโค้ด
 

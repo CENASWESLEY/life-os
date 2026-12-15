@@ -93,6 +93,8 @@ npm run test:pages
 
 The emulator commands target **demo-life-os** with no cloud billing. Tests cover unapproved devices, other workspace paths, collection listing, transaction conflicts, deletion races, revisions, and private photos. Browser tests use real anonymous connections with different UIDs, approve them in emulator rules, and verify shared data/offline recovery/photo backups. There is no custom-token sign-in fixture.
 
+The Cloud browser command runs the photo-enabled scenarios on port `5190`, then starts a separate text-only run on `5191`. The Vite processes run sequentially to respect the project lock; both runs reset only the `demo-life-os` emulator data. The text-only scenario also verifies that the original local-photo backup remains complete while the shared dataset excludes those private image references.
+
 References: [Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions), [Anonymous Authentication](https://firebase.google.com/docs/auth/web/anonymous-auth), [Rules unit tests](https://firebase.google.com/docs/rules/unit-tests).
 
 ## Dependency notes
