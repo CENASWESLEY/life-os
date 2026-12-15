@@ -1,0 +1,54 @@
+import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
+import { ownerRules } from '../cloud-tests/owner-rules'
+
+const approved = new Set<string>()
+
+/** Clear records only in the named demo emulator before an independent migration scenario. */
+export async function clearCloudTestRecords() {
+  const environment = await initializeTestEnvironment({
+    projectId: 'demo-life-os',
+    firestore: { host: '127.0.0.1', port: 8080 },
+  })
+  try {
+    await environment.clearFirestore()
+  } finally {
+    await environment.cleanup()
+  }
+}
+
+/** Connect an isolated browser to demo-life-os and optionally approve its anonymous UID.
+ * Never use these emulator-only approvals against a real project. */
+export async function login(page: Page, authorize = true, origin = 'http://127.0.0.1:5190') {
+  await page.goto(`${origin}/#overview`)
+  let dialog = await settings(page)
+  await expect(dialog.getByRole('button', { name: /เข้าสู่ระบบ|Google/ })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'เชื่อม Cloud บนเครื่องนี้', exact: true }).click()
+  await expect(page.locator('.cloud-status')).toContainText('Cloud ต้องการการตรวจสอบ')
+  dialog = await settings(page)
+  const uid = await dialog.locator('.cloud-account-id code').innerText()
+  if (authorize) {
+    approved.add(uid)
+    const environment = await initializeTestEnvironment({
+      projectId: 'demo-life-os',
+      firestore: {
+        host: '127.0.0.1',
+        port: 8080,
+        rules: ownerRules('firestore.rules', [...approved]),
+      },
+      storage: { host: '127.0.0.1', port: 9199, rules: ownerRules('storage.rules', [...approved]) },
+    })
+    await environment.cleanup()
+    await dialog.getByRole('button', { name: 'ตรวจสิทธิ์และซิงก์อีกครั้ง', exact: true }).click()
+    await expect(page.locator('.cloud-status')).toContainText('ซิงก์กับ Cloud แล้ว')
+  }
+  await dialog.getByRole('button', { name: 'ปิดหน้าต่าง', exact: true }).click()
+  return uid
+}
+
+/** Open the app settings dialog using its stable accessible profile action. */
+export async function settings(page: Page) {
+  await page.getByRole('button', { name: / · ตั้งค่าและข้อมูล$/ }).click()
+  return page.getByRole('dialog')
+}

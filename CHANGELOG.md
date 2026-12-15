@@ -6,6 +6,13 @@ The UX/UI integration branch is `codex/update-ux-ui-dec2025-life-studio`. “Dec
 
 ## 0.2.0 — current development version
 
+### Firebase activation — 2026-12-15
+
+- Connected the Life Os project configuration to local development and GitHub Pages; enabled-device access uses an explicit private allowlist. The selected Spark setup does not enable billing or Storage.
+- Added explicit text-only local migration that omits uploaded photo references without changing the original local data or photographs.
+- Added original-local JSON/photo export while Cloud is active, plus a pre-outbox guard for unsupported photo-bearing writes.
+- Added migration regressions and a separate Storage-free browser scenario alongside the existing photo-enabled emulator checks.
+
 ### Added
 
 - Editable profile name/photo and custom artwork with drag/zoom framing, five hero images and ten-second rotation.

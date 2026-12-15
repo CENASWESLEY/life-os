@@ -8,6 +8,7 @@ import { CloudPersistence, SyncEngine, cloudError } from './engine'
 import type { EngineState } from './engine'
 import { mergeMissing } from './records'
 import { preferencePhotoIds } from '../appearance'
+import { assertCloudPhotoSupport, prepareCloudMigration } from './migration'
 
 type Account = { uid: string }
 const initial: EngineState = {
@@ -31,6 +32,7 @@ function readTrust() {
  * Local data remains separate until the user explicitly migrates or imports it. */
 export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: () => void) {
   const configured = !!firebaseConfiguration.config
+  const photosEnabled = !!firebaseConfiguration.config?.storageBucket
   const [account, setAccount] = useState<Account | null>(null)
   const [state, setState] = useState<EngineState>(initial)
   const [trusted, setTrusted] = useState(readTrust)
@@ -159,6 +161,7 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
       if (account?.uid !== accountRef.current?.uid)
         throw new Error('การเชื่อมต่อเปลี่ยนระหว่างบันทึก กรุณาเปิดข้อมูลใหม่อีกครั้ง')
       if (!engine.current?.state.ready) throw new Error('กำลังเปิดข้อมูล Cloud กรุณารอสักครู่')
+      assertCloudPhotoSupport(before, after, photosEnabled)
       engine.current.stage(before, after)
       return true
     } catch (error) {
@@ -176,7 +179,8 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
     try {
       const local = loadData()
       if (local.error) throw new Error('อ่านข้อมูลในเครื่องไม่ได้ กรุณาตรวจสำเนาข้อมูลเดิมก่อน')
-      const merged = mergeMissing(local.data, current.data)
+      const source = prepareCloudMigration(local.data, photosEnabled).data
+      const merged = mergeMissing(source, current.data)
       const existingMeals = new Set(current.data.meals.map((meal) => meal.id))
       const user = accountRef.current?.uid
       const existingPreferencePhotos = new Set(preferencePhotoIds(current.data.preferences))
@@ -192,9 +196,7 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
         if (existingMeals.has(meal.id)) continue
         if (
           !meal.photoId ||
-          !local.data.meals.some(
-            (record) => record.id === meal.id && record.photoId === meal.photoId,
-          )
+          !source.meals.some((record) => record.id === meal.id && record.photoId === meal.photoId)
         )
           continue
         const blob = await getLocalPhoto(meal.photoId)
@@ -204,7 +206,9 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
         await putPhoto(meal.photoId, blob)
       }
       if (current !== engine.current) throw new Error('การเชื่อมต่อเปลี่ยนระหว่างย้ายข้อมูล กรุณาลองใหม่')
-      current.stage(current.data, mergeMissing(local.data, current.data))
+      const latest = mergeMissing(source, current.data)
+      assertCloudPhotoSupport(current.data, latest, photosEnabled)
+      current.stage(current.data, latest)
     } catch (error) {
       setError(error)
     } finally {
@@ -238,6 +242,7 @@ export function useCloudSync(onData: (data: LifeData) => void, onAccountChange: 
 
   return {
     configured,
+    photosEnabled,
     account,
     state,
     trusted,

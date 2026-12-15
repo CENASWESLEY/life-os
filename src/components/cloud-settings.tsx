@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Cloud, Copy, Link, Unlink, RefreshCw, UploadCloud } from 'lucide-react'
+import { Cloud, Copy, Download, Link, Unlink, RefreshCw, UploadCloud } from 'lucide-react'
 import type { CloudSync } from '../lib/cloud/use-cloud-sync'
-import { loadData } from '../lib/storage'
+import { downloadFile, loadData } from '../lib/storage'
+import { getLocalPhoto, makeBackup } from '../lib/photos'
+import { dateKey } from '../lib/dates'
+import { prepareCloudMigration } from '../lib/cloud/migration'
 import { Button } from './ui'
 
 /** Expose device approval, pending/conflict state and explicit local-data migration controls. */
@@ -9,6 +12,9 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
   const [local] = useState(loadData)
   const [confirmMigration, setConfirmMigration] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [backupError, setBackupError] = useState('')
+  const { omittedPhotos } = prepareCloudMigration(local.data, cloud.photosEnabled)
   const localCount =
     local.data.tasks.length +
     local.data.events.length +
@@ -22,6 +28,12 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
       <h3>
         <Cloud size={18} /> ข้อมูลบน Cloud
       </h3>
+      {cloud.configured && !cloud.photosEnabled && (
+        <p>
+          ซิงก์เฉพาะข้อความ · รูปโปรไฟล์ รูปอาหาร และภาพที่อัปโหลดเองยังไม่ซิงก์ข้ามเครื่อง รูปเดิมยังอยู่ในข้อมูล local
+          และไฟล์สำรองของเครื่องต้นทาง
+        </p>
+      )}
       {!cloud.configured ? (
         <p>ยังไม่ได้เปิดใช้งานการเชื่อมต่อ Firebase คุณบันทึกในเครื่องและใช้ไฟล์ JSON ได้เหมือนเดิม</p>
       ) : !cloud.account ? (
@@ -79,6 +91,36 @@ export function CloudSettings({ cloud }: { cloud: CloudSync }) {
                 พบข้อมูลในเบราว์เซอร์เดิม {localCount} รายการ สามารถนำมารวมกับ Cloud ได้
                 รายการที่มีรหัสซ้ำจะเก็บข้อมูลบน Cloud ไว้
               </p>
+              {!cloud.photosEnabled && omittedPhotos > 0 && (
+                <p>
+                  การย้ายครั้งนี้จะส่งเฉพาะข้อความ ไม่ส่งรูปที่อัปโหลด {omittedPhotos} รูป
+                  ข้อมูลและรูปต้นฉบับในเครื่องเดิมยังอยู่ครบ ควรส่งออก JSON จากเครื่องเดิมเก็บไว้ก่อน
+                </p>
+              )}
+              <Button
+                disabled={exporting || cloud.busy}
+                onClick={async () => {
+                  setExporting(true)
+                  setBackupError('')
+                  try {
+                    const original = loadData()
+                    if (original.error) throw new Error(original.error)
+                    const backup = await makeBackup(original.data, getLocalPhoto)
+                    downloadFile(`life-os-local-${dateKey()}.json`, backup)
+                  } catch (error) {
+                    setBackupError(error instanceof Error ? error.message : 'สำรองข้อมูลเดิมไม่สำเร็จ')
+                  } finally {
+                    setExporting(false)
+                  }
+                }}
+              >
+                <Download size={17} /> {exporting ? 'กำลังเตรียมสำเนาเดิม…' : 'สำรองข้อมูลเดิมพร้อมรูป'}
+              </Button>
+              {backupError && (
+                <p className="form-error" role="alert">
+                  {backupError}
+                </p>
+              )}
               {confirmMigration ? (
                 <div className="button-row">
                   <Button

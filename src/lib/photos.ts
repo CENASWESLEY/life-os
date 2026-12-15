@@ -160,12 +160,16 @@ function dataURL(blob: Blob): Promise<string> {
   })
 }
 /** Serialize validated data together with every referenced uploaded photo.
+ * @param loadPhoto Read from the matching namespace; use getLocalPhoto for a preserved local dataset while Cloud is active.
  * @throws If a required photograph cannot be read; incomplete backups are not silently produced. */
-export async function makeBackup(data: LifeData): Promise<string> {
+export async function makeBackup(
+  data: LifeData,
+  loadPhoto: (id: string) => Promise<Blob | null> = getPhoto,
+): Promise<string> {
   const ids = photoIds(data)
   const photos = await Promise.all(
     ids.map(async (id) => {
-      const blob = await getPhoto(id)
+      const blob = await loadPhoto(id)
       if (!blob) throw new Error('มีรูปที่หาไม่พบ กรุณาตรวจรูปโปรไฟล์ พื้นหลัง และอาหารก่อนส่งออก')
       return { id, data: await dataURL(blob) }
     }),
