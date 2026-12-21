@@ -15,6 +15,7 @@ The UX/UI integration branch is `codex/update-ux-ui-dec2025-life-studio`. “Dec
 - Align the food content with its page title and improve spacing between settings image categories, upload controls, gallery and crop editor.
 - Add browser regressions for New Year rollover, preserved historical selections/drafts, all six record editors, stale deletion, annual-only data and cancelled imports. Keep package version 0.2.0 and JSON schema 1.
 - Restrict Vite dependency discovery to the app's `index.html` and ignore scratch/test-report folders while watching, preventing trace HTML from slowing startup or reloading open app pages.
+- Hide unmeasured form fields until pagination is ready and preserve the focused field and its value when pages reflow after resizing. Add a regression that reproduces the formerly hidden goal-progress input and retain CI failure traces for seven days.
 
 ### Device-local images and annual reviews — 2026-12-15
 

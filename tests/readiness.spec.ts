@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { emptyData, newTask } from '../src/lib/model'
 import type { LifeData } from '../src/lib/model'
 import { newAnnualReview } from '../src/lib/annual-review'
-import { settingsPart } from './helpers'
+import { fillField, settingsPart } from './helpers'
 
 const today = '2026-12-31'
 const createdAt = '2026-12-31T03:00:00.000Z'
@@ -246,6 +246,29 @@ test('annual-review-only data is not mistaken for an empty workspace', async ({ 
       () => JSON.parse(localStorage.getItem('life-os:data:v1')!).annualReviews[0].reflection,
     ),
   ).toBe('My first yearly plan')
+})
+
+test('a focused goal field stays visible and retains its value when form pages reflow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await seed(page, recordData())
+  await openRecord(page, records[2])
+  const dialog = page.getByRole('dialog')
+  await fillField(dialog, 'ทำได้แล้ว', '4')
+  const field = dialog.getByLabel('ทำได้แล้ว', { exact: true })
+  await expect(field).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 568 })
+  await expect(field).toBeVisible()
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('4')
+  await dialog.getByRole('button', { name: 'บันทึก', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('life-os:data:v1')!).goals[0].current,
+    ),
+  ).toBe(4)
 })
 
 test('closing settings during an asynchronous photo import cancels the dataset replacement', async ({

@@ -24,18 +24,18 @@ Regression coverage in `tests/readiness.spec.ts` exercises all six editors, stal
 
 ### Verification — 2026-12-21
 
-The first GitHub run exposed a goal-progress interaction failure that did not reproduce in three isolated local runs. The scenario now blurs the edited number input before submitting, verifies its value, waits for editor acceptance, and checks persisted progress as well as the original progress-bar assertion. Both ordinary and stale-goal flows passed three repeated local runs. Readiness helpers open the search UI through its button; CI preserves failed browser diagnostics for seven days if a cross-browser failure recurs.
+GitHub traces identified a pagination race: an initially unmeasured field could appear available before being hidden on its final page. A separate regression reproduced the underlying focus issue by shrinking an open goal form from 1440×900 to 390×568. `FormPages` now hides fields until its first measurement, exposes layout readiness, and follows the focused field when groups reflow. The formerly failing resize scenario, ordinary goal creation/progress, and small-screen required-field flow each passed three repeated local runs. The save scenario also verifies the edited input, accepted save, persisted value and original progress-bar assertion. Helpers wait for measured pagination and open search through its button; CI preserves failed browser diagnostics for seven days.
 
-| Check                                         | Result                                                                                                                                                      |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prettier, Oxlint, strict TypeScript           | Passed; zero lint warnings                                                                                                                                  |
-| Unit tests                                    | 67 passed across 15 files                                                                                                                                   |
-| Ordinary browser scenarios                    | 72 distinct scenarios validated through the full run and focused reruns; final stable 15-case run passed, including all three themes and six viewport sizes |
-| Firebase rules/transactions                   | 7 passed locally with Java 21 and `demo-life-os` emulators                                                                                                  |
-| Two-browser Cloud scenarios                   | 3 passed: offline/reconnect/migration, optional private photo transfer, and device-local pictures with text-only sync and annual reviews                    |
-| Production build and Pages subdirectory smoke | Passed; all seven routes and production assets load under `/life-os/`                                                                                       |
-| Production dependency audit                   | `npm audit --omit=dev`: zero reported vulnerabilities                                                                                                       |
-| Mobile stale-editor notice                    | Checked at 390×844: no document overflow, draft retained, reload/save/cancel controls reachable                                                             |
+| Check                                         | Result                                                                                                                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prettier, Oxlint, strict TypeScript           | Passed; zero lint warnings                                                                                                                                 |
+| Unit tests                                    | 67 passed across 15 files                                                                                                                                  |
+| Ordinary browser scenarios                    | 73 distinct scenarios validated through the full run and focused reruns, including all three themes/six viewport sizes and three repeated form-reflow runs |
+| Firebase rules/transactions                   | 7 passed locally with Java 21 and `demo-life-os` emulators                                                                                                 |
+| Two-browser Cloud scenarios                   | 3 passed: offline/reconnect/migration, optional private photo transfer, and device-local pictures with text-only sync and annual reviews                   |
+| Production build and Pages subdirectory smoke | Passed; all seven routes and production assets load under `/life-os/`                                                                                      |
+| Production dependency audit                   | `npm audit --omit=dev`: zero reported vulnerabilities                                                                                                      |
+| Mobile stale-editor notice                    | Checked at 390×844: no document overflow, draft retained, reload/save/cancel controls reachable                                                            |
 
 The production account, device approvals and Firebase rules were not changed by this review. The modifications remain local until committed and deployed.
 
