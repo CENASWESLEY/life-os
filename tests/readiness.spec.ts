@@ -164,7 +164,7 @@ async function openRecord(page: Page, record: (typeof records)[number]) {
       .filter({ hasText: `Review ${record.kind}` })
       .click()
   } else {
-    await page.keyboard.press('Control+k')
+    await page.getByRole('button', { name: 'ค้นหาทั้งระบบ', exact: true }).click()
     await page.getByRole('searchbox', { name: 'ค้นหาทั้งระบบ' }).fill(`Review ${record.kind}`)
     await page
       .locator('.search-result')

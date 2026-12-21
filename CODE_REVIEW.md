@@ -24,6 +24,8 @@ Regression coverage in `tests/readiness.spec.ts` exercises all six editors, stal
 
 ### Verification — 2026-12-21
 
+The first GitHub run exposed a goal-progress interaction failure that did not reproduce in three isolated local runs. The scenario now blurs the edited number input before submitting, verifies its value, waits for editor acceptance, and checks persisted progress as well as the original progress-bar assertion. Both ordinary and stale-goal flows passed three repeated local runs. Readiness helpers open the search UI through its button; CI preserves failed browser diagnostics for seven days if a cross-browser failure recurs.
+
 | Check                                         | Result                                                                                                                                                      |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Prettier, Oxlint, strict TypeScript           | Passed; zero lint warnings                                                                                                                                  |

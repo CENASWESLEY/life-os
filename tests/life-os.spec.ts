@@ -69,7 +69,17 @@ test('creates goals and journal entries, finds content, and preserves linked tas
   await dialog.getByRole('button', { name: 'เก็บไว้', exact: true }).click()
   await page.getByRole('button', { name: 'อัปเดตความคืบหน้า', exact: true }).click()
   await fillField(dialog, 'ทำได้แล้ว', '2')
+  const completed = dialog.getByLabel('ทำได้แล้ว', { exact: true })
+  await expect(completed).toHaveValue('2')
+  await completed.press('Tab')
+  await expect(completed).toHaveValue('2')
   await dialog.getByRole('button', { name: 'บันทึก', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('life-os:data:v1')!).goals[0].current),
+    )
+    .toBe(2)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
   await page.getByRole('button', { name: 'อัปเดตความคืบหน้า', exact: true }).click()
   await dialog.getByRole('button', { name: 'ลบรายการ', exact: true }).click()
