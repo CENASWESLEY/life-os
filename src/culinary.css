@@ -44,6 +44,9 @@
 .food-journal {
   --accent: var(--culinary-gold);
 }
+.food-journal .health-scroll {
+  padding-left: 0;
+}
 .food-journal .journal-toolbar {
   position: relative;
 }
@@ -340,11 +343,6 @@
   :root:not([data-motion='off']) .food-journal .orbit-meal:hover .orbit-food-art {
     transform: translate3d(-3px, -2px, 0) scale(1.04);
     opacity: 1;
-  }
-}
-@media (min-width: 1200px) {
-  .food-journal .health-scroll {
-    padding-left: clamp(40px, 6vw, 100px);
   }
 }
 @media (max-width: 1100px) {

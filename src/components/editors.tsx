@@ -16,7 +16,7 @@ import {
 } from '../lib/model'
 import type { EntryKind, Goal, LifeData, LifeEvent, Note, Task } from '../lib/model'
 import { dateKey, minutes } from '../lib/dates'
-import { Button, Modal, Segmented } from './ui'
+import { Button, EditorChangeNotice, Modal, Segmented } from './ui'
 
 export type EditorTarget = {
   kind: EntryKind
@@ -33,6 +33,8 @@ type EditorProps = {
   onSave: (kind: EntryKind, entry: Task | LifeEvent | Goal | Note) => void
   onDelete: (kind: EntryKind, id: string) => void
   onClose: () => void
+  conflict?: boolean
+  onReload: () => void
 }
 
 /** Associate an editor label with its input content. */
@@ -138,6 +140,7 @@ export function EntryEditor(props: EditorProps) {
       drawer={!!props.target.id}
       instant={props.instant}
     >
+      {props.conflict && <EditorChangeNotice onReload={props.onReload} />}
       {!props.target.id && (
         <Segmented
           label="ประเภทข้อมูล"

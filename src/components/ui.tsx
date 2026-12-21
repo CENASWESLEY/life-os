@@ -26,6 +26,16 @@ export function Button({
   )
 }
 
+/** Keep a stale editor's draft visible until the user explicitly opens the latest record. */
+export function EditorChangeNotice({ onReload }: { onReload: () => void }) {
+  return (
+    <div className="editor-change-notice" role="alert">
+      <p>รายการนี้ถูกแก้ไขหรือลบจากอีกหน้าต่างหรือเครื่อง คัดลอกสิ่งที่เขียนไว้ก่อนเปิดฉบับล่าสุด</p>
+      <Button onClick={onReload}>เปิดรายการล่าสุด</Button>
+    </div>
+  )
+}
+
 /** Render the shared page heading and optional primary action. */
 export function PageHeading({
   title,

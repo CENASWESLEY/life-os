@@ -25,6 +25,7 @@ import type { CSSProperties } from 'react'
 import { BackgroundPicture } from './appearance'
 import { GildedBorder } from './gilded-border'
 import { AnnualReviewEditor } from './annual-review'
+import { useCalendarDate } from '../hooks/use-calendar-date'
 
 /** Coordinate daily writing, annual intentions, device-scoped drafts and monthly/yearly journal books. */
 export function DailyJournal({
@@ -43,7 +44,7 @@ export function DailyJournal({
   onSaveAnnualReview: (entry: AnnualReview, expectedUpdatedAt: string) => boolean
 }) {
   const [view, setView] = useState('daily')
-  const [date, setDate] = useState(initialDate || today)
+  const [date, setDate] = useCalendarDate(today, initialDate || today)
   const [readingDate, setReadingDate] = useState('')
   const [yearBook, setYearBook] = useState(false)
   const [query, setQuery] = useState('')

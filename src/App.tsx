@@ -60,10 +60,37 @@ import './studio-refinements.css'
 import './overview-experience.css'
 import './culinary.css'
 import { zodiacArtwork, zodiacForDate } from './lib/zodiac'
+import { equal } from './lib/cloud/records'
+
+type EditableKind = EntryKind | HealthTarget['kind']
+type EditableRecord = Task | LifeEvent | Goal | Note | Meal | Workout
+
+/** Read the record being edited; its immutable snapshot guards saves and deletions. */
+function editableRecord(
+  data: LifeData,
+  kind: EditableKind,
+  id?: string,
+): EditableRecord | undefined {
+  const collection = {
+    task: 'tasks',
+    event: 'events',
+    goal: 'goals',
+    note: 'notes',
+    meal: 'meals',
+    workout: 'workouts',
+  } as const
+  return data[collection[kind]].find((record) => record.id === id)
+}
 
 type Overlay =
-  | { type: 'edit'; target: EditorTarget; instant?: boolean }
-  | { type: 'health'; target: HealthTarget }
+  | {
+      type: 'edit'
+      target: EditorTarget
+      instant?: boolean
+      original?: EditableRecord
+      generation?: number
+    }
+  | { type: 'health'; target: HealthTarget; original?: EditableRecord; generation?: number }
   | { type: 'search' | 'settings' | 'review' }
   | null
 function initialPage(): Page {
@@ -89,13 +116,19 @@ export default function App() {
     [notice, setNotice] = useState('')
   const [today, setToday] = useState(dateKey)
   const appearanceVariables = useAppearanceVariables(data.preferences)
-  const [journalDate, setJournalDate] = useState(dateKey)
+  const [journalDate, setJournalDate] = useState('')
   const [menuOpen, setMenuOpen] = useState(false),
     [menuInstant, setMenuInstant] = useState(false)
   const pageTitle = navigation.find((item) => item.id === page)!.label
   const notify = useCallback((message: string) => setNotice(message), [])
   const edit = useCallback(
-    (target: EditorTarget, instant = false) => setOverlay({ type: 'edit', target, instant }),
+    (target: EditorTarget, instant = false) =>
+      setOverlay({
+        type: 'edit',
+        target,
+        instant,
+        original: editableRecord(dataRef.current, target.kind, target.id),
+      }),
     [],
   )
   const close = useCallback(() => setOverlay(null), [])
@@ -112,9 +145,41 @@ export default function App() {
   const cloud = useCloudSync(acceptCloudData, changeCloudAccount)
   const { isActive: isCloudActive } = cloud
   const editHealth = useCallback(
-    (target: HealthTarget) => setOverlay({ type: 'health', target }),
+    (target: HealthTarget) =>
+      setOverlay({
+        type: 'health',
+        target,
+        original: editableRecord(dataRef.current, target.kind, target.id),
+      }),
     [],
   )
+
+  const editorConflict =
+    (overlay?.type === 'edit' || overlay?.type === 'health') &&
+    !!overlay.target.id &&
+    (!overlay.original ||
+      !equal(overlay.original, editableRecord(data, overlay.target.kind, overlay.target.id)))
+
+  function acceptEditorWrite(kind: EditableKind, id: string) {
+    if (overlay?.type !== 'edit' && overlay?.type !== 'health') return false
+    const current = editableRecord(dataRef.current, kind, id)
+    const valid = overlay.target.id
+      ? overlay.target.id === id && !!overlay.original && equal(overlay.original, current)
+      : !current
+    if (!valid) notify('รายการนี้มีการเปลี่ยนแปลงแล้ว คัดลอกฉบับร่างก่อนเปิดฉบับล่าสุด')
+    return valid
+  }
+
+  function reloadEditor() {
+    if (overlay?.type !== 'edit' && overlay?.type !== 'health') return
+    const original = editableRecord(dataRef.current, overlay.target.kind, overlay.target.id)
+    if (!original) {
+      close()
+      notify('รายการนี้ถูกลบแล้ว')
+      return
+    }
+    setOverlay({ ...overlay, original, generation: (overlay.generation || 0) + 1 })
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = data.preferences.theme
@@ -200,11 +265,24 @@ export default function App() {
   }
 
   useEffect(() => {
+    const midnight = new Date()
+    midnight.setHours(24, 0, 0, 0)
+    const timer = setTimeout(
+      () => setToday(dateKey()),
+      Math.max(1, midnight.getTime() - Date.now()),
+    )
+    return () => clearTimeout(timer)
+  }, [today])
+
+  useEffect(() => {
     const hashChange = () => {
       if (location.hash !== '#main-content') setPage(initialPage())
     }
     window.addEventListener('hashchange', hashChange)
-    const clock = setInterval(() => setToday(dateKey()), 30000)
+    const refreshDay = () => setToday(dateKey())
+    const clock = setInterval(refreshDay, 30000)
+    window.addEventListener('focus', refreshDay)
+    document.addEventListener('visibilitychange', refreshDay)
     const crossTab = (event: StorageEvent) => {
       if (isCloudActive()) return
       if (event.key !== STORAGE_KEY || event.newValue === null) return
@@ -220,6 +298,8 @@ export default function App() {
     window.addEventListener('storage', crossTab)
     return () => {
       clearInterval(clock)
+      window.removeEventListener('focus', refreshDay)
+      document.removeEventListener('visibilitychange', refreshDay)
       window.removeEventListener('hashchange', hashChange)
       window.removeEventListener('storage', crossTab)
     }
@@ -253,6 +333,7 @@ export default function App() {
   }, [pageTitle])
 
   function saveEntry(kind: EntryKind, entry: Task | LifeEvent | Goal | Note) {
+    if (!acceptEditorWrite(kind, entry.id)) return
     const saved = update((current) => {
       const key = { task: 'tasks', event: 'events', goal: 'goals', note: 'notes' }[kind] as
         'tasks' | 'events' | 'goals' | 'notes'
@@ -267,6 +348,7 @@ export default function App() {
     if (saved || !cloud.active) close()
   }
   function deleteEntry(kind: EntryKind, id: string) {
+    if (!acceptEditorWrite(kind, id)) return
     const saved = update((current) => {
       if (kind === 'goal')
         return {
@@ -284,6 +366,7 @@ export default function App() {
     if (saved || !cloud.active) close()
   }
   function saveHealth(kind: HealthTarget['kind'], entry: Workout | Meal) {
+    if (!acceptEditorWrite(kind, entry.id)) return
     const saved = update((current) => {
       if (kind === 'workout') {
         const item = entry as Workout
@@ -305,6 +388,7 @@ export default function App() {
     if (saved || !cloud.active) close()
   }
   function deleteHealth(kind: HealthTarget['kind'], id: string) {
+    if (!acceptEditorWrite(kind, id)) return
     const saved = update(
       (current) =>
         kind === 'workout'
@@ -323,7 +407,8 @@ export default function App() {
         dataRef.current.notes.length +
         dataRef.current.workouts.length +
         dataRef.current.meals.length +
-        dataRef.current.journal.length >
+        dataRef.current.journal.length +
+        dataRef.current.annualReviews.length >
       0
     )
       return
@@ -533,13 +618,15 @@ export default function App() {
       )}
       {overlay?.type === 'edit' && (
         <EntryEditor
-          key={`${overlay.target.kind}-${overlay.target.id || 'new'}`}
+          key={`${overlay.target.kind}-${overlay.target.id || 'new'}-${overlay.generation || 0}`}
           target={overlay.target}
           instant={overlay.instant}
           data={data}
           onSave={saveEntry}
           onDelete={deleteEntry}
           onClose={close}
+          conflict={editorConflict}
+          onReload={reloadEditor}
         />
       )}
       {overlay?.type === 'search' && (
@@ -556,13 +643,15 @@ export default function App() {
       )}
       {overlay?.type === 'health' && (
         <HealthEditor
-          key={overlay.target.id || overlay.target.kind}
+          key={`${overlay.target.id || overlay.target.kind}-${overlay.generation || 0}`}
           target={overlay.target}
           data={data}
           today={today}
           onSave={saveHealth}
           onDelete={deleteHealth}
           onClose={close}
+          conflict={editorConflict}
+          onReload={reloadEditor}
         />
       )}
       {overlay?.type === 'settings' && (

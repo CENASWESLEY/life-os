@@ -6,6 +6,16 @@ The UX/UI integration branch is `codex/update-ux-ui-dec2025-life-studio`. “Dec
 
 ## 0.2.0 — current development version
 
+### Readiness review for 2027 — 2026-12-21
+
+- Follow the current local day in food, exercise and journal views across midnight/year boundaries, preserve explicitly selected historical/future dates and retain the previous day's journal draft. Refresh the local day on window focus and visibility changes.
+- Guard task, appointment, goal, note, meal and workout saves/deletions against changes made since opening the editor. Keep stale form inputs visible and require an explicit reload; remotely deleted records cannot be resurrected by a stale save.
+- Ignore a meal save after its uploading editor unmounts, and cancel dataset replacement when settings closes or the photo namespace changes during a backup photo import.
+- Treat annual-review-only workspaces as populated, preventing sample-data setup from replacing yearly plans.
+- Align the food content with its page title and improve spacing between settings image categories, upload controls, gallery and crop editor.
+- Add browser regressions for New Year rollover, preserved historical selections/drafts, all six record editors, stale deletion, annual-only data and cancelled imports. Keep package version 0.2.0 and JSON schema 1.
+- Restrict Vite dependency discovery to the app's `index.html` and ignore scratch/test-report folders while watching, preventing trace HTML from slowing startup or reloading open app pages.
+
 ### Device-local images and annual reviews — 2026-12-15
 
 - Replaced the text-only photo rejection guard with device-local image preferences, meal-photo references, crop frames and opacity. Images can be changed without Firebase Storage checks; ordinary shared text still syncs.
