@@ -197,7 +197,8 @@ export function ViewTabs<T extends string>({
   )
 }
 
-/** Group form fields into viewport-sized sections without remounting entered values. */
+/** Group mounted fields into measured pages, preserving the focused field through reflow.
+ * Initial fields stay hidden until pagination is ready, avoiding transient all-fields visibility. */
 export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormElement>) {
   const nodes = Children.toArray(children),
     footer = nodes.at(-1)
@@ -225,7 +226,7 @@ export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormEle
     )
   const bodyRef = useRef<HTMLDivElement>(null),
     [part, setPart] = useState(0),
-    [groups, setGroups] = useState<number[][]>([fields.map((_, index) => index)])
+    [groups, setGroups] = useState<number[][]>([[]])
   const [hint, setHint] = useState('')
   const active = Math.min(part, groups.length - 1)
   const activeRef = useRef(active)
@@ -240,6 +241,8 @@ export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormEle
       if (height < 1) return
       body.style.setProperty('--form-body-height', `${height}px`)
       const elements = [...body.children] as HTMLElement[]
+      const focused = document.activeElement
+      const focusedIndex = elements.findIndex((node) => node.contains(focused))
       body.classList.add('is-measuring')
       for (const node of elements) node.hidden = false
       const next: number[][] = [],
@@ -257,10 +260,19 @@ export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormEle
         used += value
       })
       if (page.length) next.push(page)
+      const focusedPage = next.findIndex((indices) => indices.includes(focusedIndex))
+      const nextActive =
+        focusedPage >= 0 ? focusedPage : Math.min(activeRef.current, Math.max(0, next.length - 1))
+      if (nextActive !== activeRef.current) {
+        activeRef.current = nextActive
+        setPart(nextActive)
+      }
       body.classList.remove('is-measuring')
       elements.forEach((node, index) => {
-        node.hidden = !next[Math.min(activeRef.current, next.length - 1)]?.includes(index)
+        node.hidden = !next[nextActive]?.includes(index)
       })
+      if (focusedIndex >= 0 && focused instanceof HTMLElement && document.activeElement !== focused)
+        focused.focus({ preventScroll: true })
       setGroups((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next))
     }
     measure()
@@ -280,6 +292,7 @@ export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormEle
     <form
       {...props}
       className={`form-paged ${props.className || ''}`}
+      data-layout-ready={groups.some((group) => group.length > 0)}
       onInvalidCapture={(event) => {
         const target = event.target as HTMLInputElement,
           group = target.closest<HTMLElement>('[data-form-group]')
@@ -319,7 +332,12 @@ export function FormPages({ children, ...props }: FormHTMLAttributes<HTMLFormEle
       {errors.length > 0 && <div className="form-errors-fixed">{errors}</div>}
       <div className="form-page-content" ref={bodyRef}>
         {fields.map((node, index) => (
-          <div key={index} data-form-group={index} className="form-step-group">
+          <div
+            key={index}
+            data-form-group={index}
+            className="form-step-group"
+            hidden={!groups[active]?.includes(index)}
+          >
             {node}
           </div>
         ))}

@@ -1,4 +1,45 @@
-# Code review — 2026-12-09
+# Code review — 2026-12-21
+
+## Readiness review for 2027
+
+Reviewed local persistence and JSON/photo imports, current-day selection, ordinary record editors, annual-review-only workspaces, Cloud merge/outbox behavior, and production subdirectory loading. Tests use isolated browser contexts and the `demo-life-os` Firebase emulators; they do not edit the user's production records.
+
+| Priority | Confirmed problem                                                                                                                                                           | Resolution                                                                                                                                                                                                                                                  |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1       | A stale task/event/goal/note/meal/workout form could overwrite a newer record after an incoming snapshot. A remotely deleted record could also be recreated by an old form. | Capture the original record when opening the editor and compare it with the actual mutation source immediately before saving or deleting, including after meal-photo writes. Reject stale writes, retain form inputs and provide an explicit reload action. |
+| P2       | Food/exercise selected dates and capture actions remained on December 31 after the header advanced to January 1. The journal's default initial date also stayed behind.     | Share a calendar-selection hook that follows the current day until explicitly pinned to a different date. Schedule local midnight refreshes, retain focus/visibility and clock-change recovery, and retain each day's journal draft.                        |
+| P2       | Closing settings while backup photos were being decoded did not cancel the pending dataset replacement.                                                                     | Check mounted ownership and the original photo namespace after restoration, before replacing records. Ignore meal saves after their editor unmounts.                                                                                                        |
+| P2       | Annual-review-only data was treated as an empty workspace, allowing sample-data setup to replace annual plans.                                                              | Include annual reviews in both the sample-data mutation guard and overview empty-state checks.                                                                                                                                                              |
+
+The verification run also exposed Vite scanning report HTML as additional application entries and reloading pages when traces changed. Dependency discovery now starts only from `index.html`; the watcher ignores scratch and test-report folders. Browser reports for this review are written outside the project.
+
+Regression coverage in `tests/readiness.spec.ts` exercises all six editors, stale deletion/resurrection, New Year before the ordinary polling interval, historical-date pinning, preserved journal drafts, annual-only data, and cancellation during photo decoding. This review adds no runtime dependency and keeps package version 0.2.0 / data schema 1.
+
+### Remaining limits
+
+- In the free text-only Cloud configuration, uploaded pictures and unsaved journal drafts remain device-local. The optional photo-enabled emulator scenario does not enable paid Storage in production.
+- The import UI accepts backups up to 50 MiB. A photo-heavy year can exceed that size; split/archive backup support is a follow-up before relying on a very large single-file photo backup.
+- The existing application and Firebase chunks still exceed Vite's 500 kB advisory threshold. Production build/smoke checks pass; this is not a measured mobile performance guarantee.
+- Offline sync checks cover an already loaded app. A local review neither deploys the updated build nor proves that the two real devices are on the same version.
+
+### Verification — 2026-12-21
+
+GitHub traces identified a pagination race: an initially unmeasured field could appear available before being hidden on its final page. A separate regression reproduced the underlying focus issue by shrinking an open goal form from 1440×900 to 390×568. `FormPages` now hides fields until its first measurement, exposes layout readiness, and follows the focused field when groups reflow. The formerly failing resize scenario, ordinary goal creation/progress, and small-screen required-field flow each passed three repeated local runs. The save scenario also verifies the edited input, accepted save, persisted value and original progress-bar assertion. Helpers wait for measured pagination and open search through its button; CI preserves failed browser diagnostics for seven days.
+
+| Check                                         | Result                                                                                                                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prettier, Oxlint, strict TypeScript           | Passed; zero lint warnings                                                                                                                                 |
+| Unit tests                                    | 67 passed across 15 files                                                                                                                                  |
+| Ordinary browser scenarios                    | 73 distinct scenarios validated through the full run and focused reruns, including all three themes/six viewport sizes and three repeated form-reflow runs |
+| Firebase rules/transactions                   | 7 passed locally with Java 21 and `demo-life-os` emulators                                                                                                 |
+| Two-browser Cloud scenarios                   | 3 passed: offline/reconnect/migration, optional private photo transfer, and device-local pictures with text-only sync and annual reviews                   |
+| Production build and Pages subdirectory smoke | Passed; all seven routes and production assets load under `/life-os/`                                                                                      |
+| Production dependency audit                   | `npm audit --omit=dev`: zero reported vulnerabilities                                                                                                      |
+| Mobile stale-editor notice                    | Checked at 390×844: no document overflow, draft retained, reload/save/cancel controls reachable                                                            |
+
+The production account, device approvals and Firebase rules were not changed by this review. The modifications remain local until committed and deployed.
+
+## Previous UX/UI review — 2026-12-09
 
 ## Scope
 

@@ -1,6 +1,6 @@
 import type { SavePreferences } from '../lib/preference-revisions'
 import { FormPages, PagedList, Panel, ViewTabs } from './paging'
-import { useDeferredValue, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useRef, useState } from 'react'
 import {
   BookOpen,
   CalendarDays,
@@ -15,7 +15,7 @@ import type { LifeData } from '../lib/model'
 import type { EditorTarget } from './editors'
 import { addDays, dateKey, formatDate, weekStart } from '../lib/dates'
 import { downloadFile } from '../lib/storage'
-import { makeBackup, readBackup, restorePhotos } from '../lib/photos'
+import { makeBackup, photoScope, readBackup, restorePhotos } from '../lib/photos'
 import type { Backup } from '../lib/photos'
 import { Button, EmptyState, Modal, TaskRow } from './ui'
 import { CloudSettings } from './cloud-settings'
@@ -166,6 +166,13 @@ export function SettingsDialog({
     next.annualReviews.length
   const [resetReady, setResetReady] = useState(false)
   const [busy, setBusy] = useState(false)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   async function readFile(file?: File) {
     setError('')
     setIncoming(null)
@@ -328,8 +335,10 @@ export function SettingsDialog({
                   onClick={async () => {
                     setBusy(true)
                     setError('')
+                    const scope = photoScope()
                     try {
                       await restorePhotos(incoming)
+                      if (!mounted.current || scope !== photoScope()) return
                       if (onReplace(incoming.data) === false) return
                       setIncoming(null)
                     } catch {

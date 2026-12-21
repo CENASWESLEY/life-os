@@ -132,7 +132,8 @@ export function OverviewStudio({
     !data.notes.length &&
     !data.meals.length &&
     !data.workouts.length &&
-    !data.journal.length
+    !data.journal.length &&
+    !data.annualReviews.length
   const completedOn = (day: string) =>
     data.tasks.filter(
       (item) => item.done && item.completedAt && dateKey(new Date(item.completedAt)) === day,

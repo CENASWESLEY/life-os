@@ -310,7 +310,8 @@
 .appearance-category-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  margin-block: 20px 16px;
 }
 .appearance-category-tabs button {
   font-size: 0.75rem;
@@ -327,6 +328,10 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 20px;
+}
+.slideshow-upload-bar > .button {
+  flex-shrink: 0;
 }
 .slideshow-upload-bar > span {
   display: flex;
@@ -345,6 +350,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  margin-bottom: 24px;
 }
 .appearance-image-grid > button {
   padding: 0;
@@ -401,7 +407,7 @@
 .image-focus-editor {
   border-top: 1px solid var(--line);
   padding-top: 20px;
-  margin-top: 5px;
+  margin-top: 0;
 }
 .image-focus-editor > header {
   display: flex;

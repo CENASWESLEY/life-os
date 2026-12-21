@@ -2,6 +2,8 @@ import { expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 export async function showField(dialog: Locator, field: Locator) {
+  const form = dialog.locator('.form-paged')
+  if (await form.count()) await expect(form).toHaveAttribute('data-layout-ready', 'true')
   if (await field.isVisible()) return
   const previous = dialog.getByRole('button', { name: 'ก่อนหน้า', exact: true })
   for (let index = 0; index < 25 && (await previous.isEnabled()); index++) await previous.click()

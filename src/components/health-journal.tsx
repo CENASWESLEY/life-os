@@ -26,6 +26,7 @@ import { ViewTabs } from './paging'
 import { MealPicture } from './meal-picture'
 import { culinaryArt } from '../lib/culinary-art'
 import { trainingGroups } from '../lib/training'
+import { useCalendarDate } from '../hooks/use-calendar-date'
 
 type View = 'day' | 'month' | 'year'
 type RecordItem = Meal | Workout
@@ -69,8 +70,8 @@ function JournalSection({
 
 /** Review manual health records by day/month/year with an independent internal history scroller. */
 export function HealthJournal({ data, today, kind, onEdit, onDateChange }: Props) {
-  const [date, setDate] = useState(today),
-    [view, setView] = useState<View>('day')
+  const [date, setDate] = useCalendarDate(today)
+  const [view, setView] = useState<View>('day')
   const [mealFilter, setMealFilter] = useState('all')
   const scrollRef = useRef<HTMLDivElement>(null),
     historyRef = useRef<HTMLDivElement>(null)

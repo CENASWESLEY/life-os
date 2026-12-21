@@ -8,8 +8,8 @@ import { mealSchema, uid, workoutSchema } from '../lib/model'
 import { mealLabels } from '../lib/fitness'
 import { parseSets, workoutTitle } from '../lib/health-insights'
 import { trainingGroups, trainingNames } from '../lib/training'
-import { preparePhoto, putPhoto } from '../lib/photos'
-import { Button, Modal } from './ui'
+import { photoScope, preparePhoto, putPhoto } from '../lib/photos'
+import { Button, EditorChangeNotice, Modal } from './ui'
 import { Field, Footer } from './editors'
 import { StoredPhoto } from './photo'
 
@@ -31,6 +31,8 @@ export function HealthEditor({
   onClose,
   onSave,
   onDelete,
+  conflict,
+  onReload,
 }: {
   target: HealthTarget
   data: LifeData
@@ -38,6 +40,8 @@ export function HealthEditor({
   onClose: () => void
   onSave: (kind: HealthTarget['kind'], entry: Workout | Meal) => void
   onDelete: (kind: HealthTarget['kind'], id: string) => void
+  conflict?: boolean
+  onReload: () => void
 }) {
   return (
     <Modal
@@ -45,6 +49,7 @@ export function HealthEditor({
       onClose={onClose}
       drawer={!!target.id}
     >
+      {conflict && <EditorChangeNotice onReload={onReload} />}
       {target.kind === 'workout' ? (
         <WorkoutForm
           target={target}
@@ -304,6 +309,7 @@ function MealForm({ target, data, today, onClose, onSave, onDelete }: HealthForm
     if (busy) return
     setBusy(true)
     setError('')
+    const scope = photoScope()
     try {
       const photoId = photo ? uid() : photoRemoved ? '' : existing?.photoId || ''
       const parsed = mealSchema.safeParse({
@@ -319,6 +325,7 @@ function MealForm({ target, data, today, onClose, onSave, onDelete }: HealthForm
       })
       if (!parsed.success) throw new Error('ตรวจสอบชื่ออาหาร วันที่ และแคลอรีอีกครั้ง')
       if (photo) await putPhoto(photoId, photo.blob)
+      if (!mounted.current || scope !== photoScope()) return
       onSave('meal', parsed.data)
     } catch (error) {
       setError(error instanceof Error ? error.message : 'เก็บบันทึกไม่สำเร็จ')

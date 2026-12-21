@@ -44,7 +44,8 @@ export function OverviewPage({
     !data.goals.length &&
     !data.workouts.length &&
     !data.meals.length &&
-    !data.journal.length
+    !data.journal.length &&
+    !data.annualReviews.length
   return (
     <>
       <PageHeading

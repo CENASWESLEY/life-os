@@ -1,5 +1,6 @@
 import { OverviewStudio, FocusSession, GoalSpotlight, GoalPlanning } from './studio-parts'
 import { lazy, Suspense, useState } from 'react'
+import { useCalendarDate } from '../hooks/use-calendar-date'
 import {
   BookOpen,
   CircleCheck,
@@ -65,7 +66,7 @@ const titles: Record<Page, [string, string]> = {
 /** Choose the bounded active-page composition and delegate record mutations to the app. */
 export function Station(props: StationProps) {
   const { page, today, onEdit, onHealth } = props
-  const [healthDate, setHealthDate] = useState(today)
+  const [healthDate, setHealthDate] = useCalendarDate(today)
   const action =
     page === 'food'
       ? () => onHealth({ kind: 'meal', date: healthDate })
